@@ -34,21 +34,25 @@ object VideoPicker {
      * fits. Above 1080p there is only VP9, which is taken when the phone [decodable] says it plays it (in hardware, see
      * the app) and the budget allows; else what [maxHeight] of 1080 would have given. At the height chosen the one with
      * most bitrate that still fits. When nothing fits (the video has only larger streams, or only dearer ones) the
-     * smallest available one is used rather than none at all. HDR streams are never taken: the picture is drawn as SDR.
+     * smallest available one is used rather than none at all. HDR streams are taken only when [hdr] says the display shows them (the phone's picture is
+     * drawn as SDR, so it never does); then at a height the HDR stream is preferred before the bitrate decides.
      */
     fun pick(
         sources: List<VideoSource>,
         maxHeight: Int,
         budgetKbps: Long = 0,
+        hdr: Boolean = false,
         decodable: (VideoSource) -> Boolean = { true },
     ): VideoSource? {
-        val usable = sources.filter { !it.isHdr && decodable(it) }
+        val usable = sources.filter { (hdr || !it.isHdr) && decodable(it) }
+        fun best(streams: List<VideoSource>) =
+            streams.maxWithOrNull(compareBy<VideoSource>({ hdr && it.isHdr }, { it.bitrateKbps }))
         if (usable.isEmpty()) return null
         fun fits(source: VideoSource, limit: Int) = source.height <= limit && (budgetKbps <= 0 || source.bitrateKbps <= budgetKbps)
         if (maxHeight > H264_MAX_HEIGHT) {
             val taller = usable.filter { it.height > H264_MAX_HEIGHT && fits(it, maxHeight) }
             taller.maxOfOrNull { it.height }?.let { height ->
-                return taller.filter { it.height == height }.maxByOrNull { it.bitrateKbps }
+                return best(taller.filter { it.height == height })
             }
         }
         val limit = minOf(maxHeight, H264_MAX_HEIGHT)
@@ -56,12 +60,12 @@ object VideoPicker {
         if (fitting.isEmpty()) return usable.minWithOrNull(compareBy({ it.height }, { it.bitrateKbps }))
         val pool = fitting.filter { it.isH264 }.ifEmpty { fitting }
         val tallest = pool.maxOf { it.height }
-        return pool.filter { it.height == tallest }.maxByOrNull { it.bitrateKbps }
+        return best(pool.filter { it.height == tallest })
     }
 
     /** The streams that go into the manifest of a song: all the picture can be played from on this phone. */
-    fun playable(sources: List<VideoSource>, decodable: (VideoSource) -> Boolean): List<VideoSource> =
-        sources.filter { !it.isHdr && decodable(it) }
+    fun playable(sources: List<VideoSource>, hdr: Boolean = false, decodable: (VideoSource) -> Boolean): List<VideoSource> =
+        sources.filter { (hdr || !it.isHdr) && decodable(it) }
 
     /** The heights of [sources] that can be chosen, lowest first. */
     fun heights(sources: List<VideoSource>): List<Int> = sources.map { it.height }.distinct().sorted()

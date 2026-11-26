@@ -102,13 +102,13 @@ class StreamCache(
      * comes from the same resolve as the audio. The address of a stream is kept by the stream it is of, not by the
      * limits that picked it, as those change with the network from one song to the next.
      */
-    fun videoManifest(videoId: String, maxHeight: Int, budgetKbps: Long, decodable: (VideoSource) -> Boolean): String {
+    fun videoManifest(videoId: String, maxHeight: Int, budgetKbps: Long, decodable: (VideoSource) -> Boolean, hdr: Boolean = false): String {
         synchronized(locks.getOrPut(videoId) { Any() }) {
             var lastProblem = "unknown"
             for (attempt in 1..MAX_ATTEMPTS) {
                 val entry = entry(videoId)
-                val playable = VideoPicker.playable(entry.videos, decodable)
-                val pick = VideoPicker.pick(playable, VideoPicker.startCeiling(maxHeight, budgetKbps), budgetKbps)
+                val playable = VideoPicker.playable(entry.videos, hdr, decodable)
+                val pick = VideoPicker.pick(playable, VideoPicker.startCeiling(maxHeight, budgetKbps), budgetKbps, hdr = hdr)
                     ?: throw IOException("$videoId has no video stream")
                 val key = "$videoId#${pick.itag}"
                 if (videoEntries[key]?.let { System.currentTimeMillis() - it.resolvedAtMs < MAX_AGE_MS } != true) {

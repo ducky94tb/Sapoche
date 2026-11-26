@@ -102,6 +102,27 @@ class VideoPickerTest {
         assertEquals(listOf(source(1080, kbps = 4300)), VideoPicker.playable(sources) { true })
     }
 
+    private val hdrAndSdr2160 = listOf(
+        vp9(2160, 20000, codec = "vp09.02.51.10.01.09.16.09.00"),
+        vp9(2160, 18000),
+    )
+
+    @Test
+    fun `hdr streams are not picked when the display has no hdr`() {
+        assertEquals("vp09.00.50.08", VideoPicker.pick(hdrAndSdr2160, 2160)?.codec)
+    }
+
+    @Test
+    fun `with hdr allowed the hdr stream of the same height is picked`() {
+        assertEquals("vp09.02.51.10.01.09.16.09.00", VideoPicker.pick(hdrAndSdr2160, 2160, hdr = true)?.codec)
+    }
+
+    @Test
+    fun `playable keeps hdr streams only when asked`() {
+        assertEquals(1, VideoPicker.playable(hdrAndSdr2160) { true }.size)
+        assertEquals(2, VideoPicker.playable(hdrAndSdr2160, hdr = true) { true }.size)
+    }
+
     @Test
     fun `VP9 written as plain vp9 is taken like the one with its profile`() {
         val sources = listOf(source(1080, kbps = 4300), vp9(2160, 18000, codec = "vp9"))
