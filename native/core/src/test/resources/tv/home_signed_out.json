@@ -1,0 +1,116 @@
+{
+ "contents": {
+  "tvBrowseRenderer": {
+   "content": {
+    "tvSurfaceContentRenderer": {
+     "content": {
+      "sectionListRenderer": {
+       "contents": [
+        {
+         "searchBarRenderer": {
+          "hack": true
+         }
+        },
+        {
+         "feedNudgeRenderer": {
+          "title": {
+           "runs": [
+            {
+             "text": "Make YouTube your own"
+            }
+           ],
+           "accessibility": {
+            "accessibilityData": {
+             "label": "Make YouTube your own"
+            }
+           }
+          },
+          "subtitle": {
+           "runs": [
+            {
+             "text": "Sign in to see the latest videos tailored to your interests, or search to find videos while signed-out."
+            }
+           ],
+           "accessibility": {
+            "accessibilityData": {
+             "label": "Sign in to see the latest videos tailored to your interests, or search to find videos while signed-out."
+            }
+           }
+          },
+          "primaryButton": {
+           "buttonRenderer": {
+            "isDisabled": false,
+            "text": {
+             "runs": [
+              {
+               "text": "Sign in"
+              }
+             ],
+             "accessibility": {
+              "accessibilityData": {
+               "label": "Sign in"
+              }
+             }
+            },
+            "command": {
+             "commandExecutorCommand": {
+              "commands": [
+               {
+                "signInEndpoint": {
+                 "nextEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "FEwhat_to_watch"
+                  }
+                 }
+                }
+               },
+               {
+                "feedbackEndpoint": {
+                 "feedbackToken": "AB9zfpKTvtSkyawkXXV2-tHCw_s_sbQD4cHmJJMYeYSbgDcLGniYY0rvaQpIuT4oPWFsCfpISMSPFBj9BhFIAO6fVRxquDx56p0gXiS37lojGa64SptDDzIVUYnXwl8ku8bGVXUiV-CTJwSux2fe1qpUYpWozZnU17AoOQWlVsLS-EtYd9jCjSVPU04wUJKvhJVPf5j0-P3Jvy3_xJXMftuXuZCyfPb9Ew"
+                }
+               }
+              ]
+             }
+            }
+           }
+          },
+          "impressionEndpoint": {
+           "feedbackEndpoint": {
+            "feedbackToken": "AB9zfpL6VV4ePDPpy2SwxvWlUCiHiBzpX18JvTLBeIgjZQw1tXViOxD5ogeoqnm35p7Hy0nMqAsNHxzP_XkHIgSfo11DqAelm_xivJ9Z1GntG9xKbMKwQaCIdpEH6_ZU9CseSbfIIUiMe_L4hnhBc22HrFa2QmJKHxVpSoJVugy_VC1JgmTn83Iyt7m8XOt0CEgUPJv9MFh27m-gjgK0CN6UelJ4ckrtzA"
+           }
+          },
+          "style": "FEED_NUDGE_STYLE_BUTTONS",
+          "applyModernizedStyle": true,
+          "enableHorizontalButtons": false,
+          "contentsLocation": "FEED_NUDGE_CONTENTS_LOCATION_LEFT",
+          "trimStyle": "FEED_NUDGE_TRIM_STYLE_NO_TRIM",
+          "backgroundStyle": "FEED_NUDGE_BACKGROUND_STYLE_ACCENT_GRADIENT",
+          "disableDropShadow": false
+         }
+        }
+       ]
+      }
+     },
+     "targetId": "browse-feedFEtopics"
+    }
+   }
+  }
+ },
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "entityKey": "EgZ0b3BiYXIg9QEoAQ%3D%3D",
+     "type": "ENTITY_MUTATION_TYPE_DELETE",
+     "options": {
+      "persistenceOption": "ENTITY_PERSISTENCE_OPTION_INMEMORY_AND_PERSIST"
+     }
+    }
+   ],
+   "timestamp": {
+    "seconds": "1795709660",
+    "nanos": 257407024
+   }
+  }
+ }
+}

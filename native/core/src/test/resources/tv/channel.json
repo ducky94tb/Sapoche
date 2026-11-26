@@ -1,0 +1,2741 @@
+{
+ "contents": {
+  "tvBrowseRenderer": {
+   "content": {
+    "tvSurfaceContentRenderer": {
+     "content": {
+      "sectionListRenderer": {
+       "contents": [
+        {
+         "shelfRenderer": {
+          "content": {
+           "horizontalListRenderer": {
+            "items": [
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_DEFAULT",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/heGVXBfb7ig/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLC1CNQyoBb3Bzxsb8doGMbLfOd-NQ",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "5 hours, 1 second"
+                      }
+                     },
+                     "simpleText": "5:00:01"
+                    },
+                    "style": "DEFAULT",
+                    "icon": {
+                     "iconType": "AUDIO"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Great things are done by a series of small things brought together. 🎃 Fall Jazz LoFi for Study"
+                 },
+                 "lines": [
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "runs": [
+                         {
+                          "text": "chill chill journal",
+                          "navigationEndpoint": {
+                           "browseEndpoint": {
+                            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                            "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                           }
+                          }
+                         }
+                        ]
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "4K"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "accessibility": {
+                         "accessibilityData": {
+                          "label": "5.1 thousand views"
+                         }
+                        },
+                        "simpleText": "5.1K views"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "•"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "1 month ago"
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               },
+               "onSelectCommand": {
+                "watchEndpoint": {
+                 "videoId": "heGVXBfb7ig",
+                 "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "heGVXBfb7ig",
+               "contentType": "TILE_CONTENT_TYPE_VIDEO",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "heGVXBfb7ig",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/heGVXBfb7ig/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLC1CNQyoBb3Bzxsb8doGMbLfOd-NQ",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "title": {
+                  "simpleText": "Great things are done by a series of small things brought together. 🎃 Fall Jazz LoFi for Study"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "watchEndpoint": {
+                        "videoId": "heGVXBfb7ig",
+                        "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_DEFAULT",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/9kzE8isXlQY/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDM5ceO1b-r8GjO8pvLxp_PQ8JPaQ",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "3 hours, 25 minutes, 33 seconds"
+                      }
+                     },
+                     "simpleText": "3:25:33"
+                    },
+                    "style": "DEFAULT",
+                    "icon": {
+                     "iconType": "AUDIO"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Less talk....  more action. / Lo-fi for study, work ( with Rain sounds)"
+                 },
+                 "lines": [
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "runs": [
+                         {
+                          "text": "chill chill journal",
+                          "navigationEndpoint": {
+                           "browseEndpoint": {
+                            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                            "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                           }
+                          }
+                         }
+                        ]
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "accessibility": {
+                         "accessibilityData": {
+                          "label": "14 million views"
+                         }
+                        },
+                        "simpleText": "14M views"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "•"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "1 year ago"
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               },
+               "onSelectCommand": {
+                "watchEndpoint": {
+                 "videoId": "9kzE8isXlQY",
+                 "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "onFocusCommand": {
+                "showHintCommand": {
+                 "shouldShowHint": true
+                }
+               },
+               "contentId": "9kzE8isXlQY",
+               "contentType": "TILE_CONTENT_TYPE_VIDEO",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "9kzE8isXlQY",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/9kzE8isXlQY/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDM5ceO1b-r8GjO8pvLxp_PQ8JPaQ",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "title": {
+                  "simpleText": "Less talk....  more action. / Lo-fi for study, work ( with Rain sounds)"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "watchEndpoint": {
+                        "videoId": "9kzE8isXlQY",
+                        "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_DEFAULT",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/BYTxPFj44uo/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDWO-Di9k7JUJoFmqwfj6E29ILUiw",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "3 hours, 31 minutes, 19 seconds"
+                      }
+                     },
+                     "simpleText": "3:31:19"
+                    },
+                    "style": "DEFAULT",
+                    "icon": {
+                     "iconType": "AUDIO"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Why the rush? - lo-fi beats for work/study / cat jazz"
+                 },
+                 "lines": [
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "runs": [
+                         {
+                          "text": "chill chill journal",
+                          "navigationEndpoint": {
+                           "browseEndpoint": {
+                            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                            "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                           }
+                          }
+                         }
+                        ]
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "accessibility": {
+                         "accessibilityData": {
+                          "label": "6.3 million views"
+                         }
+                        },
+                        "simpleText": "6.3M views"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "•"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "1 year ago"
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               },
+               "onSelectCommand": {
+                "watchEndpoint": {
+                 "videoId": "BYTxPFj44uo",
+                 "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "BYTxPFj44uo",
+               "contentType": "TILE_CONTENT_TYPE_VIDEO",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "BYTxPFj44uo",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/BYTxPFj44uo/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDWO-Di9k7JUJoFmqwfj6E29ILUiw",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "title": {
+                  "simpleText": "Why the rush? - lo-fi beats for work/study / cat jazz"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "watchEndpoint": {
+                        "videoId": "BYTxPFj44uo",
+                        "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_DEFAULT",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/NLm16IV9kvE/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDmqhaXaxORfdaUK3YVWfT6ZPPqDw",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "5 hours, 1 second"
+                      }
+                     },
+                     "simpleText": "5:00:01"
+                    },
+                    "style": "DEFAULT",
+                    "icon": {
+                     "iconType": "AUDIO"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Give It a Try, My Friend 🎃 Halloween Jazz LoFi for Study, Coffee Break"
+                 },
+                 "lines": [
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "runs": [
+                         {
+                          "text": "chill chill journal",
+                          "navigationEndpoint": {
+                           "browseEndpoint": {
+                            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                            "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                           }
+                          }
+                         }
+                        ]
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "4K"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "CC"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "accessibility": {
+                         "accessibilityData": {
+                          "label": "23 thousand views"
+                         }
+                        },
+                        "simpleText": "23K views"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "•"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "4 weeks ago"
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               },
+               "onSelectCommand": {
+                "watchEndpoint": {
+                 "videoId": "NLm16IV9kvE",
+                 "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "NLm16IV9kvE",
+               "contentType": "TILE_CONTENT_TYPE_VIDEO",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "NLm16IV9kvE",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/NLm16IV9kvE/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDmqhaXaxORfdaUK3YVWfT6ZPPqDw",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "title": {
+                  "simpleText": "Give It a Try, My Friend 🎃 Halloween Jazz LoFi for Study, Coffee Break"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "watchEndpoint": {
+                        "videoId": "NLm16IV9kvE",
+                        "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                        "playerParams": "0gcJCUYIAYcqIYzv",
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            ],
+            "visibleItemCount": 4
+           }
+          },
+          "headerRenderer": {
+           "shelfHeaderRenderer": {
+            "avatarLockup": {
+             "avatarLockupRenderer": {
+              "title": {
+               "runs": [
+                {
+                 "text": "For You"
+                }
+               ]
+              },
+              "size": "AVATAR_LOCKUP_SIZE_SMALL"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "shelfRenderer": {
+          "endpoint": {
+           "browseEndpoint": {
+            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+            "params": "EgZ2aWRlb3MYAyAAcALyBg0KCzoEIgIIBKIBAggB",
+            "canonicalBaseUrl": "/@chillchilljournal"
+           }
+          },
+          "content": {
+           "horizontalListRenderer": {
+            "items": [
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_DEFAULT",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/8QmI9GVHVSc/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLD33PmmLajtWStunOezd7tH5hTYNQ",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayResumePlaybackRenderer": {
+                    "percentDurationWatched": 0,
+                    "videoPlaybackPositionToggleEntityKey": "Egs4UW1JOUdWSFZTYyDpAigB"
+                   }
+                  },
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "5 hours, 48 minutes, 34 seconds"
+                      }
+                     },
+                     "simpleText": "5:48:34"
+                    },
+                    "style": "DEFAULT",
+                    "icon": {
+                     "iconType": "AUDIO"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Give Tomorrow a Chance, My Friend 📚 Deep Focus | Jazz LoFi for Productivity"
+                 },
+                 "lines": [
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "runs": [
+                         {
+                          "text": "chill chill journal",
+                          "navigationEndpoint": {
+                           "browseEndpoint": {
+                            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                            "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                           }
+                          }
+                         }
+                        ]
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "4K"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "CC"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "accessibility": {
+                         "accessibilityData": {
+                          "label": "1.2 thousand views"
+                         }
+                        },
+                        "simpleText": "1.2K views"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "•"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "5 hours ago"
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               },
+               "onSelectCommand": {
+                "watchEndpoint": {
+                 "videoId": "8QmI9GVHVSc",
+                 "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                 "playerParams": "0gcJCUYIAYcqIYzv",
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "onFocusCommand": {
+                "showHintCommand": {
+                 "shouldShowHint": true
+                }
+               },
+               "contentId": "8QmI9GVHVSc",
+               "contentType": "TILE_CONTENT_TYPE_VIDEO",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "8QmI9GVHVSc",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/8QmI9GVHVSc/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLD33PmmLajtWStunOezd7tH5hTYNQ",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "title": {
+                  "simpleText": "Give Tomorrow a Chance, My Friend 📚 Deep Focus | Jazz LoFi for Productivity"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "watchEndpoint": {
+                        "videoId": "8QmI9GVHVSc",
+                        "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_DEFAULT",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/bYxIv2ArzHY/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDTgqYD1PjHfNxszODTZEvxSNM6Lw",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayResumePlaybackRenderer": {
+                    "percentDurationWatched": 0,
+                    "videoPlaybackPositionToggleEntityKey": "EgtiWXhJdjJBcnpIWSDpAigB"
+                   }
+                  },
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "5 hours, 1 minute, 9 seconds"
+                      }
+                     },
+                     "simpleText": "5:01:09"
+                    },
+                    "style": "DEFAULT",
+                    "icon": {
+                     "iconType": "AUDIO"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Make Every Moment Count Today 📚 Deep Focus | Jazz LoFi for Productivity"
+                 },
+                 "lines": [
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "runs": [
+                         {
+                          "text": "chill chill journal",
+                          "navigationEndpoint": {
+                           "browseEndpoint": {
+                            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                            "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                           }
+                          }
+                         }
+                        ]
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "4K"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "CC"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "accessibility": {
+                         "accessibilityData": {
+                          "label": "10 thousand views"
+                         }
+                        },
+                        "simpleText": "10K views"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "•"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "1 day ago"
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               },
+               "onSelectCommand": {
+                "watchEndpoint": {
+                 "videoId": "bYxIv2ArzHY",
+                 "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "bYxIv2ArzHY",
+               "contentType": "TILE_CONTENT_TYPE_VIDEO",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "bYxIv2ArzHY",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/bYxIv2ArzHY/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDTgqYD1PjHfNxszODTZEvxSNM6Lw",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "title": {
+                  "simpleText": "Make Every Moment Count Today 📚 Deep Focus | Jazz LoFi for Productivity"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "watchEndpoint": {
+                        "videoId": "bYxIv2ArzHY",
+                        "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_DEFAULT",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Ej3DTbuthaM/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLBhBVHYMZ2jRErptamrN8LAi_3HMA",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayResumePlaybackRenderer": {
+                    "percentDurationWatched": 0,
+                    "videoPlaybackPositionToggleEntityKey": "EgtFajNEVGJ1dGhhTSDpAigB"
+                   }
+                  },
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "5 hours, 42 minutes, 13 seconds"
+                      }
+                     },
+                     "simpleText": "5:42:13"
+                    },
+                    "style": "DEFAULT",
+                    "icon": {
+                     "iconType": "AUDIO"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Little by Little, My Friend 📚 Deep Focus | Jazz LoFi for Productivity"
+                 },
+                 "lines": [
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "runs": [
+                         {
+                          "text": "chill chill journal",
+                          "navigationEndpoint": {
+                           "browseEndpoint": {
+                            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                            "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                           }
+                          }
+                         }
+                        ]
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "4K"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "CC"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "accessibility": {
+                         "accessibilityData": {
+                          "label": "9.7 thousand views"
+                         }
+                        },
+                        "simpleText": "9.7K views"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "•"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "2 days ago"
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               },
+               "onSelectCommand": {
+                "watchEndpoint": {
+                 "videoId": "Ej3DTbuthaM",
+                 "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "Ej3DTbuthaM",
+               "contentType": "TILE_CONTENT_TYPE_VIDEO",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "Ej3DTbuthaM",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/Ej3DTbuthaM/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLBhBVHYMZ2jRErptamrN8LAi_3HMA",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "title": {
+                  "simpleText": "Little by Little, My Friend 📚 Deep Focus | Jazz LoFi for Productivity"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "watchEndpoint": {
+                        "videoId": "Ej3DTbuthaM",
+                        "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_DEFAULT",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/1VQ92DYGyzg/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLCOvtlPOKwFxWcOUxDRQRkbz2fZHg",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "thumbnailOverlays": [
+                  {
+                   "thumbnailOverlayTimeStatusRenderer": {
+                    "text": {
+                     "accessibility": {
+                      "accessibilityData": {
+                       "label": "5 hours, 59 minutes, 15 seconds"
+                      }
+                     },
+                     "simpleText": "5:59:15"
+                    },
+                    "style": "DEFAULT",
+                    "icon": {
+                     "iconType": "AUDIO"
+                    }
+                   }
+                  }
+                 ]
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Let's Face Today with Courage, My Friend 🍁 Fall Jazz LoFi for Productivity | Deep Focus"
+                 },
+                 "lines": [
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "runs": [
+                         {
+                          "text": "chill chill journal",
+                          "navigationEndpoint": {
+                           "browseEndpoint": {
+                            "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                            "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                           }
+                          }
+                         }
+                        ]
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  },
+                  {
+                   "lineRenderer": {
+                    "items": [
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "4K"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "badge": {
+                        "metadataBadgeRenderer": {
+                         "style": "BADGE_STYLE_TYPE_SIMPLE",
+                         "label": "CC"
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "accessibility": {
+                         "accessibilityData": {
+                          "label": "12 thousand views"
+                         }
+                        },
+                        "simpleText": "12K views"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "•"
+                       }
+                      }
+                     },
+                     {
+                      "lineItemRenderer": {
+                       "text": {
+                        "simpleText": "3 days ago"
+                       }
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 ]
+                }
+               },
+               "onSelectCommand": {
+                "watchEndpoint": {
+                 "videoId": "1VQ92DYGyzg",
+                 "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "1VQ92DYGyzg",
+               "contentType": "TILE_CONTENT_TYPE_VIDEO",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "1VQ92DYGyzg",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/1VQ92DYGyzg/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLCOvtlPOKwFxWcOUxDRQRkbz2fZHg",
+                    "width": 640,
+                    "height": 360
+                   }
+                  ]
+                 },
+                 "title": {
+                  "simpleText": "Let's Face Today with Courage, My Friend 🍁 Fall Jazz LoFi for Productivity | Deep Focus"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "watchEndpoint": {
+                        "videoId": "1VQ92DYGyzg",
+                        "params": "wAEB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            ],
+            "continuations": [
+             {
+              "nextContinuationData": {
+               "continuation": "4qmFsgKXChIYVUNpQzJ3ZmJrZ3I4RFU1dU9RRno5T3JRGvoJa2dFZENPQUhHaGhWUTJsRE1uZG1ZbXRuY2poRVZUVjFUMUZHZWpsUGNsR1lBUUhxQTVJSFFXTldPRlprV0dvNVFrTklOMFIzWW5kTGNtOVZTalZGUTJkaFZFSjJhR2haWXpoYWJ6TmhWRzFxUmtKbVVtVnBOV0U0VTFZMU1rRmlabDlKUnpOc1NVcExUREpZZUdOTlVrSnBVblJ1YWpkSVpuZHNlbFY0ZFc5QlZHbE5jR3RLTTFkSmNVOHljR0UxYkhOeU9YSnViSFY0UWtwUlMwVnhaME40YlROVFdHMU1TbWN6VTBrdFVIUnRRMlk1VEVocVdESkVNbFUyUTNsYVMyZHZNamxhU1hGNU5GWklkRm80VW1KSU5pMXVPRUUyZDNKbmNtcG5WMWxFWkRGRFp6UlVWa04xV1U1elZ6ZzNNM0JqYjNOTVpYQlVVVTlrVjFGTFpUZFVWSEZQY3pSQk1sOUlRbDgzU21GV2JURTVkbkIzVmpSU1ExbGxPVVo2TFhkclNrRnpUblpKTlZscFFVcFVjVE5MVW5KeU1VWjBUamQzVkhsR2RtdG1XbWN4TkV0T1FWVXRlbWs0YkRod2JrNVZiekV6ZVZWeGNqVlJTVWw1VWtkSFJtUjBiVU56TURsTE1VUXljVVJ4U0dSblgzbE1kV28zWWpsT1FucEJZMjFGU25WMGIyRlVSMlZGVGpGalJVUm5lVkowWkVjNWVGb3RhVEo0U1dGMGFXVlVSSFowVEdsTGJsOTZkWEpoTjFCclpHWmhVRkpmYm5CNk1URjFibmxrTjBOWE9WaFljVVZCWWtoNGJYSnJWalozWDJOc1FUbFBjRTF2T0dWTWRFWnlRMVpuTW1sMU9FNXBTa1ZCZWs1Vk5XTnlSakp0ZWpkUVV6WmFTbk16VlZaRGNWcHpTVzh5T0dobU5XaFFXSFpaZVdsNk4yVlVaRVZ5T0VSeWRIUjBaMkZ1V21sTmIxSlZTMk5qVlhsc1JVZEtOM1JvVkRNNWRUUjVNRTg1YURCWVVHdFliblJZVVRKa05YcE5kbkUzTUhCU2JYVmlObGxTYTB3eE1VTnVWRVJHTkhkSmNWUm5SMVJKZWxreGNsQnVNR1JEY2psbldGUkdXSEZLYjFGZlVuWkdkVkJxU0d0VllqUmhZVmxLYlVSWFdscGhNVGd6U3pSRE0xWjZiWHB3YlMxb2NucEdWbHBTT0RKVVVEY3hNWE55WlU5UlRIRTRXUzB5VFdKaVRHaHdiMkZQYURjd1JrOTVOMjlXWkdGRFNWVTViemxrTW5OVmVFcEhVa2hRYmtsMmRtNVRkSFpqTW5kdVVIa3RSV1pXTTNCaldFOUxWVkoxV2pNd1UzZzJOV1J0VERGbGFHVnpaM2RNY3pOWWVWbzRjVmh3T1dOdVltOTNSbEJ6ZVhWeE1rWnZWV3BIVHpnMFRtWkZSVXBoT1VwRFFqRm5iMEZPZEhkck4xcHpaWHA1YUVOQlRrZEpablJPVVV3eFRVZEhlRUZNU0cxVGR6Vm1NelphV1VGeWJUZGpNMjVUVFU1d1duSkpSelpIVmxCQ1dWVmhPVEZVVkRseVQyaG1OWEJOZEU5RVpGUnBRbVUyV21ORWNYWlVaRFZqWVZkaGEybEZRak5FYzNCTVlrTnNMWFZ5VmpCWE0wUlJOR2xaZFcwMk5scERMWGMlM0Q%3D"
+              }
+             }
+            ],
+            "visibleItemCount": 4
+           }
+          },
+          "headerRenderer": {
+           "shelfHeaderRenderer": {
+            "avatarLockup": {
+             "avatarLockupRenderer": {
+              "title": {
+               "runs": [
+                {
+                 "text": "Videos",
+                 "navigationEndpoint": {
+                  "browseEndpoint": {
+                   "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                   "params": "EgZ2aWRlb3MYAyAAcALyBg0KCzoEIgIIBKIBAggB",
+                   "canonicalBaseUrl": "/@chillchilljournal"
+                  }
+                 }
+                }
+               ]
+              },
+              "size": "AVATAR_LOCKUP_SIZE_SMALL"
+             }
+            }
+           }
+          }
+         }
+        },
+        {
+         "shelfRenderer": {
+          "content": {
+           "horizontalListRenderer": {
+            "items": [
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_SHORTS",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/oar2.jpg?sqp=-oaymwEWCMsBEOgCSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLDRZ7sTRnJV7uHJzmNPB7agPC_CpQ",
+                    "width": 203,
+                    "height": 360
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/oar2.jpg?sqp=-oaymwEZCMsBELECSFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLCaNAFFIb7QyZRH0YwJlSzNrYfGNw",
+                    "width": 203,
+                    "height": 305
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/oar2.jpg?sqp=-oaymwEWCJUDENAFSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLBYKNA3MkTzyvcn5GkDqsccsfQzLQ",
+                    "width": 405,
+                    "height": 720
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/oar2.jpg?sqp=-oaymwEZCJUDEOAESFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLAIsRAUMsG-rvHdx4_Uv8ZbMC5U-w",
+                    "width": 405,
+                    "height": 608
+                   }
+                  ],
+                  "isOriginalAspectRatio": true
+                 }
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "Study music for you 📚 #music #lofi #beatstostudy"
+                 }
+                }
+               },
+               "onSelectCommand": {
+                "reelWatchEndpoint": {
+                 "videoId": "QlJsoaDFtFg",
+                 "playerParams": "8AEByAMkuAQRogYVAQMpuovouAAVBPU-ZHpiLXqgMl2BkAcC",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/frame0.jpg",
+                    "width": 1080,
+                    "height": 1920
+                   }
+                  ],
+                  "isOriginalAspectRatio": true,
+                  "darkColorPalette": {
+                   "section1Color": 1780531,
+                   "section2Color": 1318950,
+                   "section3Color": 857369,
+                   "primaryTitleColor": 15070975,
+                   "secondaryTitleColor": 10731212,
+                   "iconActivatedColor": 15070975,
+                   "iconInactiveColor": 7768723
+                  }
+                 },
+                 "overlay": {},
+                 "params": "CBEwAroBGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D",
+                 "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                 "sequenceParams": "GosDCgtRbEpzb2FERnRGZxgAIAEoAUL1AggAECMa3wKiB9sCCtgCQWNWOFZkVm9lX3NsUElIY2hLN0g0dnZSZVhoOGlubkZxSHNzUzBIcnhzZEtUWlhxWS1YTDNpLVplaUpvamlPbVh2LVdpT0pSTVVQT3ZKZjRhbmxPcE5Ob1kydzNqMjc2Q3daQkw4dGtTbk45bkRjQkpXNU5ZMTg4a2RvUDBuR0g2eERnSUU5TkVDRkNZd1JBYkgxMVhfdUMwM2ZMUVZ4dTRDR1JnYU01ZEJfcV84djM2a0F2VUpWYzRKcmtTakhDb2UyVFJDcmdoRTlhX2NhRUREX0lvSXV1LXQxaXU0ckF0OEpBc3c4dnFqQ1dqZzdPZGMwMExIeHg0blY3TEFIS1luLU11dU5OclNBQ2NJdWpVVUVPbG1Cc2llMUZ0NDA1Sy03QVRDUDFDVzFKcHZxVVhFSWJ2Q093OG9aRnd2Y3VkTG5lSUEyQm00SXdMUmg5NmR1UjhqcG8qDQoLUWxKc29hREZ0RmcqAhgROhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclFoAZABDQ%3D%3D",
+                 "loggingContext": {
+                  "vssLoggingContext": {
+                   "serializedContextData": "CgIIDA%3D%3D"
+                  },
+                  "qoeLoggingContext": {
+                   "serializedContextData": "CgIIDA%3D%3D"
+                  }
+                 },
+                 "ustreamerConfig": "CAw=",
+                 "watchEndpointSource": "REEL_WATCH_ENDPOINT_SOURCE_SHORTS_CHANNEL_SHELF",
+                 "videoType": "REEL_VIDEO_TYPE_VIDEO",
+                 "experienceConfig": {},
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "QlJsoaDFtFg",
+               "contentType": "TILE_CONTENT_TYPE_SHORTS",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "QlJsoaDFtFg",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/oar2.jpg?sqp=-oaymwEWCMsBEOgCSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLDRZ7sTRnJV7uHJzmNPB7agPC_CpQ",
+                    "width": 203,
+                    "height": 360
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/oar2.jpg?sqp=-oaymwEZCMsBELECSFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLCaNAFFIb7QyZRH0YwJlSzNrYfGNw",
+                    "width": 203,
+                    "height": 305
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/oar2.jpg?sqp=-oaymwEWCJUDENAFSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLBYKNA3MkTzyvcn5GkDqsccsfQzLQ",
+                    "width": 405,
+                    "height": 720
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/oar2.jpg?sqp=-oaymwEZCJUDEOAESFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLAIsRAUMsG-rvHdx4_Uv8ZbMC5U-w",
+                    "width": 405,
+                    "height": 608
+                   }
+                  ],
+                  "isOriginalAspectRatio": true
+                 },
+                 "title": {
+                  "simpleText": "Study music for you 📚 #music #lofi #beatstostudy"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "reelWatchEndpoint": {
+                        "videoId": "QlJsoaDFtFg",
+                        "playerParams": "8AEByAMkuAQRogYVAQMpuovouAAVBPU-ZHpiLXqgMl2BkAcC",
+                        "thumbnail": {
+                         "thumbnails": [
+                          {
+                           "url": "https://i.ytimg.com/vi/QlJsoaDFtFg/frame0.jpg",
+                           "width": 1080,
+                           "height": 1920
+                          }
+                         ],
+                         "isOriginalAspectRatio": true,
+                         "darkColorPalette": {
+                          "section1Color": 1780531,
+                          "section2Color": 1318950,
+                          "section3Color": 857369,
+                          "primaryTitleColor": 15070975,
+                          "secondaryTitleColor": 10731212,
+                          "iconActivatedColor": 15070975,
+                          "iconInactiveColor": 7768723
+                         }
+                        },
+                        "overlay": {},
+                        "params": "CBEwAroBGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D",
+                        "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                        "sequenceParams": "GosDCgtRbEpzb2FERnRGZxgAIAEoAUL1AggAECMa3wKiB9sCCtgCQWNWOFZkVm9lX3NsUElIY2hLN0g0dnZSZVhoOGlubkZxSHNzUzBIcnhzZEtUWlhxWS1YTDNpLVplaUpvamlPbVh2LVdpT0pSTVVQT3ZKZjRhbmxPcE5Ob1kydzNqMjc2Q3daQkw4dGtTbk45bkRjQkpXNU5ZMTg4a2RvUDBuR0g2eERnSUU5TkVDRkNZd1JBYkgxMVhfdUMwM2ZMUVZ4dTRDR1JnYU01ZEJfcV84djM2a0F2VUpWYzRKcmtTakhDb2UyVFJDcmdoRTlhX2NhRUREX0lvSXV1LXQxaXU0ckF0OEpBc3c4dnFqQ1dqZzdPZGMwMExIeHg0blY3TEFIS1luLU11dU5OclNBQ2NJdWpVVUVPbG1Cc2llMUZ0NDA1Sy03QVRDUDFDVzFKcHZxVVhFSWJ2Q093OG9aRnd2Y3VkTG5lSUEyQm00SXdMUmg5NmR1UjhqcG8qDQoLUWxKc29hREZ0RmcqiwEKDQoLUWxKc29hREZ0RmcKDQoLSDJKRmlTZnpsbTAKDQoLNVRPZkJRcl9jN3MKDQoLRjNqV2VWbnRISEkKDQoLVWZleWliNjdVLXMKDQoLU05XWXE0NTRvQUUKDQoLZ3B6enphOUNNWTQKDQoLdVQ0eHNfbWZzOG8KDQoLM01rMndhMzNCQ1UQABgROhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclFoAZABDQ%3D%3D",
+                        "loggingContext": {
+                         "vssLoggingContext": {
+                          "serializedContextData": "CgIIDA%3D%3D"
+                         },
+                         "qoeLoggingContext": {
+                          "serializedContextData": "CgIIDA%3D%3D"
+                         }
+                        },
+                        "ustreamerConfig": "CAw=",
+                        "watchEndpointSource": "REEL_WATCH_ENDPOINT_SOURCE_SHORTS_CHANNEL_SHELF",
+                        "videoType": "REEL_VIDEO_TYPE_VIDEO",
+                        "experienceConfig": {},
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "styling": {
+                "arrangement": "TILE_ARRANGEMENT_VERTICAL",
+                "headerAspectRatio": "TILE_HEADER_ASPECT_RATIO_SHORT",
+                "scale": "TILE_SCALE_SM",
+                "effects": {
+                 "focusAppearance": "FOCUS_APPEARANCE_RING",
+                 "hoverAppearance": "HOVER_APPEARANCE_RING"
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_SHORTS",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/oar2.jpg?sqp=-oaymwEWCMsBEOgCSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLDCx3jm4VMs2PVeI5eiyIkRK5xkIQ",
+                    "width": 203,
+                    "height": 360
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/oar2.jpg?sqp=-oaymwEZCMsBELECSFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLAWplxPG3Wp9GVa54o9hCdaoVCBcA",
+                    "width": 203,
+                    "height": 305
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/oar2.jpg?sqp=-oaymwEWCJUDENAFSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLAfihy91DgASSPBFRCi1RYT509sRw",
+                    "width": 405,
+                    "height": 720
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/oar2.jpg?sqp=-oaymwEZCJUDEOAESFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLDg5JXhgCbrdFg6PT8F18Y6YPxb7w",
+                    "width": 405,
+                    "height": 608
+                   }
+                  ],
+                  "isOriginalAspectRatio": true
+                 }
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "I like this sound with Lofi music.. #beatstostudy #jazz #lofi #chillhop"
+                 }
+                }
+               },
+               "onSelectCommand": {
+                "reelWatchEndpoint": {
+                 "videoId": "H2JFiSfzlm0",
+                 "playerParams": "8AEByAMkuAQRogYVAQMpuou0uDSdYDM3cnoj2zQF8CBmkAcC",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/frame0.jpg",
+                    "width": 720,
+                    "height": 1280
+                   }
+                  ],
+                  "isOriginalAspectRatio": true,
+                  "darkColorPalette": {
+                   "section1Color": 3682594,
+                   "section2Color": 2630424,
+                   "section3Color": 1644047,
+                   "primaryTitleColor": 16774885,
+                   "secondaryTitleColor": 13418403,
+                   "iconActivatedColor": 16774885,
+                   "iconInactiveColor": 9208688
+                  }
+                 },
+                 "overlay": {},
+                 "params": "CBEwAroBGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D",
+                 "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                 "sequenceParams": "GosDCgtIMkpGaVNmemxtMBgBIAEoAUL1AggBECMa3wKiB9sCCtgCQWNWOFZkVU0zOFd0V0RNYWltdWFUb0lhVDdFbUtMRFpfUUw2ckdpOEgtM01vTjNWZ3A0dDNWTG90dTUxNDZSTmVkMnBqc3kwUzVJdHhDWDJVeGpaa2NXWDF5QkppQmFpblBGZFRqUEhRV0VIYzZhVjRhd0dGOWlqVXJfVHZqaV9ObUF3ZTdhZWxnWHFnd0NrNldTc3M3eG1Vc3hYenEzbTZWQVNPVVVpY1NRU1Y3RnNsZTNpTXlqRHJkcWxERWh2b3h0bE9maWZUd2pnV2F4N0dZbmk1SFJmYnYxQTR6X3FKdm5tbWFmT3djRDF0aERUMmY1dG1TMmdvQVlQeU9seEVRNU91Q3VqeTBGU0M2RlB2Sm0zcENtSURrWk1QbUdJRlVYSlg4VW5qNkMtMGVtN3BIbzItOFI1TDMzbkV4b0tnOE5WWHBFU1M0Sk4yUVVLVVVrUi13NGgqDQoLSDJKRmlTZnpsbTAqAhgROhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclFoAZABDQ%3D%3D",
+                 "loggingContext": {
+                  "vssLoggingContext": {
+                   "serializedContextData": "CgIIDA%3D%3D"
+                  },
+                  "qoeLoggingContext": {
+                   "serializedContextData": "CgIIDA%3D%3D"
+                  }
+                 },
+                 "ustreamerConfig": "CAw=",
+                 "watchEndpointSource": "REEL_WATCH_ENDPOINT_SOURCE_SHORTS_CHANNEL_SHELF",
+                 "videoType": "REEL_VIDEO_TYPE_VIDEO",
+                 "experienceConfig": {},
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "H2JFiSfzlm0",
+               "contentType": "TILE_CONTENT_TYPE_SHORTS",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "H2JFiSfzlm0",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/oar2.jpg?sqp=-oaymwEWCMsBEOgCSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLDCx3jm4VMs2PVeI5eiyIkRK5xkIQ",
+                    "width": 203,
+                    "height": 360
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/oar2.jpg?sqp=-oaymwEZCMsBELECSFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLAWplxPG3Wp9GVa54o9hCdaoVCBcA",
+                    "width": 203,
+                    "height": 305
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/oar2.jpg?sqp=-oaymwEWCJUDENAFSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLAfihy91DgASSPBFRCi1RYT509sRw",
+                    "width": 405,
+                    "height": 720
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/oar2.jpg?sqp=-oaymwEZCJUDEOAESFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLDg5JXhgCbrdFg6PT8F18Y6YPxb7w",
+                    "width": 405,
+                    "height": 608
+                   }
+                  ],
+                  "isOriginalAspectRatio": true
+                 },
+                 "title": {
+                  "simpleText": "I like this sound with Lofi music.. #beatstostudy #jazz #lofi #chillhop"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "reelWatchEndpoint": {
+                        "videoId": "H2JFiSfzlm0",
+                        "playerParams": "8AEByAMkuAQRogYVAQMpuou0uDSdYDM3cnoj2zQF8CBmkAcC",
+                        "thumbnail": {
+                         "thumbnails": [
+                          {
+                           "url": "https://i.ytimg.com/vi/H2JFiSfzlm0/frame0.jpg",
+                           "width": 720,
+                           "height": 1280
+                          }
+                         ],
+                         "isOriginalAspectRatio": true,
+                         "darkColorPalette": {
+                          "section1Color": 3682594,
+                          "section2Color": 2630424,
+                          "section3Color": 1644047,
+                          "primaryTitleColor": 16774885,
+                          "secondaryTitleColor": 13418403,
+                          "iconActivatedColor": 16774885,
+                          "iconInactiveColor": 9208688
+                         }
+                        },
+                        "overlay": {},
+                        "params": "CBEwAroBGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D",
+                        "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                        "sequenceParams": "GosDCgtIMkpGaVNmemxtMBgBIAEoAUL1AggBECMa3wKiB9sCCtgCQWNWOFZkVU0zOFd0V0RNYWltdWFUb0lhVDdFbUtMRFpfUUw2ckdpOEgtM01vTjNWZ3A0dDNWTG90dTUxNDZSTmVkMnBqc3kwUzVJdHhDWDJVeGpaa2NXWDF5QkppQmFpblBGZFRqUEhRV0VIYzZhVjRhd0dGOWlqVXJfVHZqaV9ObUF3ZTdhZWxnWHFnd0NrNldTc3M3eG1Vc3hYenEzbTZWQVNPVVVpY1NRU1Y3RnNsZTNpTXlqRHJkcWxERWh2b3h0bE9maWZUd2pnV2F4N0dZbmk1SFJmYnYxQTR6X3FKdm5tbWFmT3djRDF0aERUMmY1dG1TMmdvQVlQeU9seEVRNU91Q3VqeTBGU0M2RlB2Sm0zcENtSURrWk1QbUdJRlVYSlg4VW5qNkMtMGVtN3BIbzItOFI1TDMzbkV4b0tnOE5WWHBFU1M0Sk4yUVVLVVVrUi13NGgqDQoLSDJKRmlTZnpsbTAqiwEKDQoLUWxKc29hREZ0RmcKDQoLSDJKRmlTZnpsbTAKDQoLNVRPZkJRcl9jN3MKDQoLRjNqV2VWbnRISEkKDQoLVWZleWliNjdVLXMKDQoLU05XWXE0NTRvQUUKDQoLZ3B6enphOUNNWTQKDQoLdVQ0eHNfbWZzOG8KDQoLM01rMndhMzNCQ1UQARgROhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclFoAZABDQ%3D%3D",
+                        "loggingContext": {
+                         "vssLoggingContext": {
+                          "serializedContextData": "CgIIDA%3D%3D"
+                         },
+                         "qoeLoggingContext": {
+                          "serializedContextData": "CgIIDA%3D%3D"
+                         }
+                        },
+                        "ustreamerConfig": "CAw=",
+                        "watchEndpointSource": "REEL_WATCH_ENDPOINT_SOURCE_SHORTS_CHANNEL_SHELF",
+                        "videoType": "REEL_VIDEO_TYPE_VIDEO",
+                        "experienceConfig": {},
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "styling": {
+                "arrangement": "TILE_ARRANGEMENT_VERTICAL",
+                "headerAspectRatio": "TILE_HEADER_ASPECT_RATIO_SHORT",
+                "scale": "TILE_SCALE_SM",
+                "effects": {
+                 "focusAppearance": "FOCUS_APPEARANCE_RING",
+                 "hoverAppearance": "HOVER_APPEARANCE_RING"
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_SHORTS",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/oar2.jpg?sqp=-oaymwEWCMsBEOgCSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLCWXMaGbTQz7HVzLgwy3aLq0E3XHg",
+                    "width": 203,
+                    "height": 360
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/oar2.jpg?sqp=-oaymwEZCMsBELECSFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLAFU01mY3c4LX3fwkHQ6xtyKL1K9Q",
+                    "width": 203,
+                    "height": 305
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/oar2.jpg?sqp=-oaymwEWCJUDENAFSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLBI6h5mxg2Sw0w5nReuryuy8ZI2dg",
+                    "width": 405,
+                    "height": 720
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/oar2.jpg?sqp=-oaymwEZCJUDEOAESFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLD2KiER1ZCJCbz9gr4o8jqt-2ax_A",
+                    "width": 405,
+                    "height": 608
+                   }
+                  ],
+                  "isOriginalAspectRatio": true
+                 }
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "A happy new year 2026 #beatstostudy #music #lofi"
+                 }
+                }
+               },
+               "onSelectCommand": {
+                "reelWatchEndpoint": {
+                 "videoId": "5TOfBQr_c7s",
+                 "playerParams": "8AEByAMkuAQRogYVAQMpuovEjkURHbpKPHC4X7wULslCkAcC",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/frame0.jpg",
+                    "width": 720,
+                    "height": 1280
+                   }
+                  ],
+                  "isOriginalAspectRatio": true,
+                  "darkColorPalette": {
+                   "section1Color": 3680021,
+                   "section2Color": 2628623,
+                   "section3Color": 1643017,
+                   "primaryTitleColor": 16773861,
+                   "secondaryTitleColor": 13416611,
+                   "iconActivatedColor": 16773861,
+                   "iconInactiveColor": 9667958
+                  }
+                 },
+                 "overlay": {},
+                 "params": "CBEwAroBGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D",
+                 "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                 "sequenceParams": "GosDCgs1VE9mQlFyX2M3cxgCIAEoAUL1AggCECMa3wKiB9sCCtgCQWNWOFZkV0Y2OVZSMmloUm9FSU00UjZYR3ZNeVg5M0JRV2w3QVBDd3RwQWVqUE4tTnVlZXhiVmZGVk1sTWU5WmRrcHFaWGN3V216NC1HVnYxQjEzM2VzQnpWQ01qMWNac2ZIWWhEcGtJS1ZlR1VTM2hwR2UxUFllZkdXeXdqRlR4QUtOdC1LeVhsZkc2TVFqTWhHTnJicktZMm81d1pWcEc1NzliR01fdDd1c3FiQWZlNmp3U2g4V1FybTlhNXlhZEg2SDB4ZXJTem9YUGxhZFJEY19wakhyeVVtVkpGTmI1anlLb1hXLV9OUm5NSTI1bElsazF3eDRYUUtFQlJBcnV5M2c2TVlsVUxpQm93X0dLUFJ5bUt3ZTYzRmtGTDNtZGlVcVYzXzVUVi1iUzNTNks4S3NvdnREZU9lVG4yX3BhTmVsZm5mTnBoWHRhYXEzQTJhV0FCZGEqDQoLNVRPZkJRcl9jN3MqAhgROhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclFoAZABDQ%3D%3D",
+                 "loggingContext": {
+                  "vssLoggingContext": {
+                   "serializedContextData": "CgIIDA%3D%3D"
+                  },
+                  "qoeLoggingContext": {
+                   "serializedContextData": "CgIIDA%3D%3D"
+                  }
+                 },
+                 "ustreamerConfig": "CAw=",
+                 "watchEndpointSource": "REEL_WATCH_ENDPOINT_SOURCE_SHORTS_CHANNEL_SHELF",
+                 "videoType": "REEL_VIDEO_TYPE_VIDEO",
+                 "experienceConfig": {},
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "5TOfBQr_c7s",
+               "contentType": "TILE_CONTENT_TYPE_SHORTS",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "5TOfBQr_c7s",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/oar2.jpg?sqp=-oaymwEWCMsBEOgCSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLCWXMaGbTQz7HVzLgwy3aLq0E3XHg",
+                    "width": 203,
+                    "height": 360
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/oar2.jpg?sqp=-oaymwEZCMsBELECSFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLAFU01mY3c4LX3fwkHQ6xtyKL1K9Q",
+                    "width": 203,
+                    "height": 305
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/oar2.jpg?sqp=-oaymwEWCJUDENAFSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLBI6h5mxg2Sw0w5nReuryuy8ZI2dg",
+                    "width": 405,
+                    "height": 720
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/oar2.jpg?sqp=-oaymwEZCJUDEOAESFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLD2KiER1ZCJCbz9gr4o8jqt-2ax_A",
+                    "width": 405,
+                    "height": 608
+                   }
+                  ],
+                  "isOriginalAspectRatio": true
+                 },
+                 "title": {
+                  "simpleText": "A happy new year 2026 #beatstostudy #music #lofi"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "reelWatchEndpoint": {
+                        "videoId": "5TOfBQr_c7s",
+                        "playerParams": "8AEByAMkuAQRogYVAQMpuovEjkURHbpKPHC4X7wULslCkAcC",
+                        "thumbnail": {
+                         "thumbnails": [
+                          {
+                           "url": "https://i.ytimg.com/vi/5TOfBQr_c7s/frame0.jpg",
+                           "width": 720,
+                           "height": 1280
+                          }
+                         ],
+                         "isOriginalAspectRatio": true,
+                         "darkColorPalette": {
+                          "section1Color": 3680021,
+                          "section2Color": 2628623,
+                          "section3Color": 1643017,
+                          "primaryTitleColor": 16773861,
+                          "secondaryTitleColor": 13416611,
+                          "iconActivatedColor": 16773861,
+                          "iconInactiveColor": 9667958
+                         }
+                        },
+                        "overlay": {},
+                        "params": "CBEwAroBGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D",
+                        "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                        "sequenceParams": "GosDCgs1VE9mQlFyX2M3cxgCIAEoAUL1AggCECMa3wKiB9sCCtgCQWNWOFZkV0Y2OVZSMmloUm9FSU00UjZYR3ZNeVg5M0JRV2w3QVBDd3RwQWVqUE4tTnVlZXhiVmZGVk1sTWU5WmRrcHFaWGN3V216NC1HVnYxQjEzM2VzQnpWQ01qMWNac2ZIWWhEcGtJS1ZlR1VTM2hwR2UxUFllZkdXeXdqRlR4QUtOdC1LeVhsZkc2TVFqTWhHTnJicktZMm81d1pWcEc1NzliR01fdDd1c3FiQWZlNmp3U2g4V1FybTlhNXlhZEg2SDB4ZXJTem9YUGxhZFJEY19wakhyeVVtVkpGTmI1anlLb1hXLV9OUm5NSTI1bElsazF3eDRYUUtFQlJBcnV5M2c2TVlsVUxpQm93X0dLUFJ5bUt3ZTYzRmtGTDNtZGlVcVYzXzVUVi1iUzNTNks4S3NvdnREZU9lVG4yX3BhTmVsZm5mTnBoWHRhYXEzQTJhV0FCZGEqDQoLNVRPZkJRcl9jN3MqiwEKDQoLUWxKc29hREZ0RmcKDQoLSDJKRmlTZnpsbTAKDQoLNVRPZkJRcl9jN3MKDQoLRjNqV2VWbnRISEkKDQoLVWZleWliNjdVLXMKDQoLU05XWXE0NTRvQUUKDQoLZ3B6enphOUNNWTQKDQoLdVQ0eHNfbWZzOG8KDQoLM01rMndhMzNCQ1UQAhgROhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclFoAZABDQ%3D%3D",
+                        "loggingContext": {
+                         "vssLoggingContext": {
+                          "serializedContextData": "CgIIDA%3D%3D"
+                         },
+                         "qoeLoggingContext": {
+                          "serializedContextData": "CgIIDA%3D%3D"
+                         }
+                        },
+                        "ustreamerConfig": "CAw=",
+                        "watchEndpointSource": "REEL_WATCH_ENDPOINT_SOURCE_SHORTS_CHANNEL_SHELF",
+                        "videoType": "REEL_VIDEO_TYPE_VIDEO",
+                        "experienceConfig": {},
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "styling": {
+                "arrangement": "TILE_ARRANGEMENT_VERTICAL",
+                "headerAspectRatio": "TILE_HEADER_ASPECT_RATIO_SHORT",
+                "scale": "TILE_SCALE_SM",
+                "effects": {
+                 "focusAppearance": "FOCUS_APPEARANCE_RING",
+                 "hoverAppearance": "HOVER_APPEARANCE_RING"
+                }
+               }
+              }
+             },
+             {
+              "tileRenderer": {
+               "style": "TILE_STYLE_YTLR_SHORTS",
+               "header": {
+                "tileHeaderRenderer": {
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/oar2.jpg?sqp=-oaymwEWCMsBEOgCSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLBAcjn830KYYFaMf6J2D3hLXQQQWA",
+                    "width": 203,
+                    "height": 360
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/oar2.jpg?sqp=-oaymwEZCMsBELECSFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLAsM_2-YUBwY3FlNbVfPV-84Tahlg",
+                    "width": 203,
+                    "height": 305
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/oar2.jpg?sqp=-oaymwEWCJUDENAFSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLDuzpWNqpwJR3Aj1IscA2-Z6ZVD4w",
+                    "width": 405,
+                    "height": 720
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/oar2.jpg?sqp=-oaymwEZCJUDEOAESFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLD0xqhUyR0ynoHKgyy2vbH0XNENGw",
+                    "width": 405,
+                    "height": 608
+                   }
+                  ],
+                  "isOriginalAspectRatio": true
+                 }
+                }
+               },
+               "metadata": {
+                "tileMetadataRenderer": {
+                 "title": {
+                  "simpleText": "The only thing we have to fear is.. #lofi #beatstostudy #beats"
+                 }
+                }
+               },
+               "onSelectCommand": {
+                "reelWatchEndpoint": {
+                 "videoId": "F3jWeVntHHI",
+                 "playerParams": "8AEByAMkuAQRogYVAQMpuouatu1qZ3wFJZrFROfXT_WokAcC",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/frame0.jpg",
+                    "width": 720,
+                    "height": 1280
+                   }
+                  ],
+                  "isOriginalAspectRatio": true,
+                  "darkColorPalette": {
+                   "section1Color": 3355443,
+                   "section2Color": 2500134,
+                   "section3Color": 1644825,
+                   "primaryTitleColor": 16777215,
+                   "secondaryTitleColor": 13421772,
+                   "iconActivatedColor": 16777215,
+                   "iconInactiveColor": 9211020
+                  }
+                 },
+                 "overlay": {},
+                 "params": "CBEwAroBGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D",
+                 "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                 "sequenceParams": "GosDCgtGM2pXZVZudEhISRgDIAEoAUL1AggDECMa3wKiB9sCCtgCQWNWOFZkWExHM3RGV0dhUWRGUWpORnBfTktpczNIQ2RWSUdnLTAtY0lJdUpuLVR4dU5EMW5Da2VxZmRUanMxYm92bEpVZV9PWEdHdkQ5aFJEbW9Sb1dENXlIdC1SRmI2b2F0b1BBZXlPdUNZb1pkcFAzQTNyeG0yREZQdVZUQWJoRGJQYks5Vk9WRFBwdmE5Q0sxMGd5a2QtaGpfQmh3OFY1RWtocnJXc1lQUUpFWjhONjBDVFNQR3RkaE5xWi1WV2hVNy1Bd0lmWGhLcHYyZnlzdkh5amZIU2Q2M1dHQVdoQmtXOHNuQ3RLODc2czlkU3h1QXAycU1zZnRGZk5NbVg5aVZMd2x5Qk11b055UWxhSGdYZDFrNExteTg0VEpnOWpqQ1BybWs4WUFLbTMyYzNLb2c1RmJMc2lHd3AzX2NicVdELTF1cEIyelRLbDNJMlBnX2hMalkqDQoLRjNqV2VWbnRISEkqAhgROhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclFoAZABDQ%3D%3D",
+                 "loggingContext": {
+                  "vssLoggingContext": {
+                   "serializedContextData": "CgIIDA%3D%3D"
+                  },
+                  "qoeLoggingContext": {
+                   "serializedContextData": "CgIIDA%3D%3D"
+                  }
+                 },
+                 "ustreamerConfig": "CAw=",
+                 "watchEndpointSource": "REEL_WATCH_ENDPOINT_SOURCE_SHORTS_CHANNEL_SHELF",
+                 "videoType": "REEL_VIDEO_TYPE_VIDEO",
+                 "experienceConfig": {},
+                 "watchEndpointSupportedOnesieConfig": {
+                  "html5PlaybackOnesieConfig": {
+                   "commonConfig": {}
+                  }
+                 }
+                }
+               },
+               "contentId": "F3jWeVntHHI",
+               "contentType": "TILE_CONTENT_TYPE_SHORTS",
+               "onLongPressCommand": {
+                "showMenuCommand": {
+                 "contentId": "F3jWeVntHHI",
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/oar2.jpg?sqp=-oaymwEWCMsBEOgCSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLBAcjn830KYYFaMf6J2D3hLXQQQWA",
+                    "width": 203,
+                    "height": 360
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/oar2.jpg?sqp=-oaymwEZCMsBELECSFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLAsM_2-YUBwY3FlNbVfPV-84Tahlg",
+                    "width": 203,
+                    "height": 305
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/oar2.jpg?sqp=-oaymwEWCJUDENAFSFCQAgHyq4qpAwUVAACIQg==&rs=AOn4CLDuzpWNqpwJR3Aj1IscA2-Z6ZVD4w",
+                    "width": 405,
+                    "height": 720
+                   },
+                   {
+                    "url": "https://i.ytimg.com/vi/F3jWeVntHHI/oar2.jpg?sqp=-oaymwEZCJUDEOAESFCQAgHyq4qpAwgVAACIQsgBAQ==&rs=AOn4CLD0xqhUyR0ynoHKgyy2vbH0XNENGw",
+                    "width": 405,
+                    "height": 608
+                   }
+                  ],
+                  "isOriginalAspectRatio": true
+                 },
+                 "title": {
+                  "simpleText": "The only thing we have to fear is.. #lofi #beatstostudy #beats"
+                 },
+                 "subtitle": {
+                  "simpleText": "chill chill journal • @chillchilljournal"
+                 },
+                 "menu": {
+                  "menuRenderer": {
+                   "items": [
+                    {
+                     "menuNavigationItemRenderer": {
+                      "text": {
+                       "runs": [
+                        {
+                         "text": "Play"
+                        }
+                       ]
+                      },
+                      "navigationEndpoint": {
+                       "reelWatchEndpoint": {
+                        "videoId": "F3jWeVntHHI",
+                        "playerParams": "8AEByAMkuAQRogYVAQMpuouatu1qZ3wFJZrFROfXT_WokAcC",
+                        "thumbnail": {
+                         "thumbnails": [
+                          {
+                           "url": "https://i.ytimg.com/vi/F3jWeVntHHI/frame0.jpg",
+                           "width": 720,
+                           "height": 1280
+                          }
+                         ],
+                         "isOriginalAspectRatio": true,
+                         "darkColorPalette": {
+                          "section1Color": 3355443,
+                          "section2Color": 2500134,
+                          "section3Color": 1644825,
+                          "primaryTitleColor": 16777215,
+                          "secondaryTitleColor": 13421772,
+                          "iconActivatedColor": 16777215,
+                          "iconInactiveColor": 9211020
+                         }
+                        },
+                        "overlay": {},
+                        "params": "CBEwAroBGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D",
+                        "sequenceProvider": "REEL_WATCH_SEQUENCE_PROVIDER_RPC",
+                        "sequenceParams": "GosDCgtGM2pXZVZudEhISRgDIAEoAUL1AggDECMa3wKiB9sCCtgCQWNWOFZkWExHM3RGV0dhUWRGUWpORnBfTktpczNIQ2RWSUdnLTAtY0lJdUpuLVR4dU5EMW5Da2VxZmRUanMxYm92bEpVZV9PWEdHdkQ5aFJEbW9Sb1dENXlIdC1SRmI2b2F0b1BBZXlPdUNZb1pkcFAzQTNyeG0yREZQdVZUQWJoRGJQYks5Vk9WRFBwdmE5Q0sxMGd5a2QtaGpfQmh3OFY1RWtocnJXc1lQUUpFWjhONjBDVFNQR3RkaE5xWi1WV2hVNy1Bd0lmWGhLcHYyZnlzdkh5amZIU2Q2M1dHQVdoQmtXOHNuQ3RLODc2czlkU3h1QXAycU1zZnRGZk5NbVg5aVZMd2x5Qk11b055UWxhSGdYZDFrNExteTg0VEpnOWpqQ1BybWs4WUFLbTMyYzNLb2c1RmJMc2lHd3AzX2NicVdELTF1cEIyelRLbDNJMlBnX2hMalkqDQoLRjNqV2VWbnRISEkqiwEKDQoLUWxKc29hREZ0RmcKDQoLSDJKRmlTZnpsbTAKDQoLNVRPZkJRcl9jN3MKDQoLRjNqV2VWbnRISEkKDQoLVWZleWliNjdVLXMKDQoLU05XWXE0NTRvQUUKDQoLZ3B6enphOUNNWTQKDQoLdVQ0eHNfbWZzOG8KDQoLM01rMndhMzNCQ1UQAxgROhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclFoAZABDQ%3D%3D",
+                        "loggingContext": {
+                         "vssLoggingContext": {
+                          "serializedContextData": "CgIIDA%3D%3D"
+                         },
+                         "qoeLoggingContext": {
+                          "serializedContextData": "CgIIDA%3D%3D"
+                         }
+                        },
+                        "ustreamerConfig": "CAw=",
+                        "watchEndpointSource": "REEL_WATCH_ENDPOINT_SOURCE_SHORTS_CHANNEL_SHELF",
+                        "videoType": "REEL_VIDEO_TYPE_VIDEO",
+                        "experienceConfig": {},
+                        "watchEndpointSupportedOnesieConfig": {
+                         "html5PlaybackOnesieConfig": {
+                          "commonConfig": {}
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   ],
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "Action menu"
+                    }
+                   }
+                  }
+                 }
+                }
+               },
+               "styling": {
+                "arrangement": "TILE_ARRANGEMENT_VERTICAL",
+                "headerAspectRatio": "TILE_HEADER_ASPECT_RATIO_SHORT",
+                "scale": "TILE_SCALE_SM",
+                "effects": {
+                 "focusAppearance": "FOCUS_APPEARANCE_RING",
+                 "hoverAppearance": "HOVER_APPEARANCE_RING"
+                }
+               }
+              }
+             }
+            ],
+            "visibleItemCount": 4
+           }
+          },
+          "headerRenderer": {
+           "shelfHeaderRenderer": {
+            "avatarLockup": {
+             "avatarLockupRenderer": {
+              "title": {
+               "runs": [
+                {
+                 "text": "Shorts"
+                }
+               ]
+              },
+              "size": "AVATAR_LOCKUP_SIZE_SMALL"
+             }
+            }
+           }
+          },
+          "tvhtml5ShelfRendererType": "TVHTML5_SHELF_RENDERER_TYPE_SHORTS"
+         }
+        }
+       ]
+      }
+     },
+     "header": {
+      "channelHeaderRenderer": {
+       "backgroundImage": {
+        "thumbnails": [
+         {
+          "url": "https://yt3.googleusercontent.com/qpfL99YirKURGBxo4Zowc_UWFG3ac6iIj4rQKkUVV7jNZk8sXOkYRKH0PK0rymGVPiBlPjwxIJcNdFI=w320-fcrop64=1,00000000ffffffff-k-c0xffffffff-no-nd-rj",
+          "width": 320,
+          "height": 180
+         },
+         {
+          "url": "https://yt3.googleusercontent.com/qpfL99YirKURGBxo4Zowc_UWFG3ac6iIj4rQKkUVV7jNZk8sXOkYRKH0PK0rymGVPiBlPjwxIJcNdFI=w854-fcrop64=1,00000000ffffffff-k-c0xffffffff-no-nd-rj",
+          "width": 854,
+          "height": 480
+         },
+         {
+          "url": "https://yt3.googleusercontent.com/qpfL99YirKURGBxo4Zowc_UWFG3ac6iIj4rQKkUVV7jNZk8sXOkYRKH0PK0rymGVPiBlPjwxIJcNdFI=w1280-fcrop64=1,00000000ffffffff-k-c0xffffffff-no-nd-rj",
+          "width": 1280,
+          "height": 720
+         },
+         {
+          "url": "https://yt3.googleusercontent.com/qpfL99YirKURGBxo4Zowc_UWFG3ac6iIj4rQKkUVV7jNZk8sXOkYRKH0PK0rymGVPiBlPjwxIJcNdFI=w1920-fcrop64=1,00000000ffffffff-k-c0xffffffff-no-nd-rj",
+          "width": 1920,
+          "height": 1080
+         },
+         {
+          "url": "https://yt3.googleusercontent.com/qpfL99YirKURGBxo4Zowc_UWFG3ac6iIj4rQKkUVV7jNZk8sXOkYRKH0PK0rymGVPiBlPjwxIJcNdFI=w2120-fcrop64=1,00000000ffffffff-k-c0xffffffff-no-nd-rj",
+          "width": 2120,
+          "height": 1192
+         }
+        ]
+       },
+       "avatar": {
+        "thumbnails": [
+         {
+          "url": "https://yt3.googleusercontent.com/xHar-3rbJCrOhAqI1kv4EqMxhDhLILHpn84yeUnVQSy76t2NClORvSaiC1ClK6KWYRJzaOgfIg=s72-c-k-c0x00ffffff-no-rj",
+          "width": 72,
+          "height": 72
+         }
+        ]
+       },
+       "title": {
+        "simpleText": "chill chill journal"
+       },
+       "subtitle": {
+        "lineRenderer": {
+         "items": [
+          {
+           "lineItemRenderer": {
+            "text": {
+             "runs": [
+              {
+               "text": "@chillchilljournal",
+               "textColor": 4294967295
+              }
+             ]
+            }
+           }
+          },
+          {
+           "lineItemRenderer": {
+            "text": {
+             "simpleText": "•"
+            }
+           }
+          },
+          {
+           "lineItemRenderer": {
+            "text": {
+             "accessibility": {
+              "accessibilityData": {
+               "label": "298 thousand subscribers"
+              }
+             },
+             "simpleText": "298K subscribers"
+            }
+           }
+          }
+         ]
+        }
+       },
+       "buttons": [
+        {
+         "buttonRenderer": {
+          "size": "SIZE_DEFAULT",
+          "text": {
+           "runs": [
+            {
+             "text": "Shuffle"
+            }
+           ]
+          },
+          "icon": {
+           "iconType": "SHUFFLE"
+          },
+          "navigationEndpoint": {
+           "watchPlaylistEndpoint": {
+            "playlistId": "RDAOHQcSSp8bEKdG_YhEQC3IrA",
+            "params": "wAEB8gECGAE%3D"
+           }
+          },
+          "accessibility": {
+           "label": "Shuffle"
+          },
+          "accessibilityData": {
+           "accessibilityData": {
+            "label": "Shuffle"
+           }
+          }
+         }
+        },
+        {
+         "buttonRenderer": {
+          "text": {
+           "runs": [
+            {
+             "text": "Mix"
+            }
+           ]
+          },
+          "icon": {
+           "iconType": "MIX"
+          },
+          "navigationEndpoint": {
+           "watchPlaylistEndpoint": {
+            "playlistId": "RDEMHQcSSp8bEKdG_YhEQC3IrA",
+            "params": "wAEB"
+           }
+          },
+          "accessibility": {
+           "label": "Mix"
+          },
+          "accessibilityData": {
+           "accessibilityData": {
+            "label": "Mix"
+           }
+          }
+         }
+        },
+        {
+         "subscribeButtonRenderer": {
+          "buttonText": {
+           "runs": [
+            {
+             "text": "Subscribe"
+            }
+           ]
+          },
+          "subscribed": false,
+          "enabled": true,
+          "type": "FREE",
+          "channelId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+          "showPreferences": false,
+          "subscribedButtonText": {
+           "runs": [
+            {
+             "text": "Subscribed"
+            }
+           ]
+          },
+          "unsubscribedButtonText": {
+           "runs": [
+            {
+             "text": "Subscribe"
+            }
+           ]
+          },
+          "unsubscribeButtonText": {
+           "runs": [
+            {
+             "text": "Unsubscribe"
+            }
+           ]
+          },
+          "serviceEndpoints": [
+           {
+            "authDeterminedCommand": {
+             "authenticatedCommand": {
+              "subscribeEndpoint": {
+               "channelIds": [
+                "UCiC2wfbkgr8DU5uOQFz9OrQ"
+               ],
+               "params": "EgIIAhgAKiDSoN25ARoSGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D"
+              }
+             },
+             "unauthenticatedCommand": {
+              "authRequiredCommand": {
+               "identityActionContext": {
+                "eventTrigger": "ACCOUNT_EVENT_TRIGGER_SUBSCRIBE",
+                "nextEndpoint": {
+                 "commandExecutorCommand": {
+                  "commands": [
+                   {
+                    "signalAction": {
+                     "signal": "CLOSE_POPUP"
+                    }
+                   },
+                   {
+                    "subscribeEndpoint": {
+                     "channelIds": [
+                      "UCiC2wfbkgr8DU5uOQFz9OrQ"
+                     ],
+                     "params": "EgIIAhgAKiDSoN25ARoSGFVDaUMyd2Zia2dyOERVNXVPUUZ6OU9yUQ%3D%3D"
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              }
+             }
+            }
+           },
+           {
+            "unsubscribeEndpoint": {
+             "channelIds": [
+              "UCiC2wfbkgr8DU5uOQFz9OrQ"
+             ],
+             "params": "CgIIAhgA"
+            }
+           }
+          ],
+          "subscribedEntityKey": "EhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclEgMygB"
+         }
+        }
+       ],
+       "selectableDescription": {
+        "selectableTextRenderer": {
+         "compactDescription": {
+          "runs": [
+           {
+            "text": "Chill Chill Journal is a lo-fi beat project that started in 2024."
+           },
+           {
+            "text": " ...more"
+           }
+          ]
+         },
+         "onSelectCommand": {
+          "showEngagementPanelEndpoint": {
+           "engagementPanel": {
+            "engagementPanelSectionListRenderer": {
+             "header": {
+              "engagementPanelTitleHeaderRenderer": {
+               "title": {
+                "simpleText": "Description"
+               }
+              }
+             },
+             "content": {
+              "aboutChannelViewModel": {
+               "description": "Chill Chill Journal is a lo-fi beat project that started in 2024.\nWe create chill beats that are perfect for relaxing at home, working, or studying.\nWe love coffee, rain, cats, and chill music.",
+               "additionalInfoLabel": {
+                "content": "More info"
+               },
+               "infoRows": [
+                {
+                 "label": "Japan",
+                 "icon": {
+                  "iconType": "PRIVACY_PUBLIC"
+                 }
+                },
+                {
+                 "label": "Joined May 21, 2024",
+                 "icon": {
+                  "iconType": "INFO_OUTLINE"
+                 }
+                },
+                {
+                 "label": "298K subscribers",
+                 "icon": {
+                  "iconType": "PERSON_RADAR"
+                 }
+                },
+                {
+                 "label": "869 videos",
+                 "icon": {
+                  "iconType": "MY_VIDEOS"
+                 }
+                },
+                {
+                 "label": "67,621,865 views",
+                 "icon": {
+                  "iconType": "TRENDING_UP"
+                 }
+                }
+               ],
+               "rendererContext": {
+                "loggingContext": {
+                 "loggingDirectives": {}
+                }
+               }
+              }
+             },
+             "backgroundScrimStyle": "ENGAGEMENT_PANEL_BACKGROUND_SCRIM_STYLE_DEFAULT"
+            }
+           },
+           "identifier": {
+            "surface": "ENGAGEMENT_PANEL_SURFACE_BROWSE",
+            "tag": "detailed-description-ep-identifier"
+           }
+          }
+         },
+         "loggingDirectives": {
+          "gestures": {
+           "types": "2"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "topbar": {
+  "searchBarRenderer": {
+   "searchEndpoint": {
+    "searchEndpoint": {
+     "params": "sgLTAQgCEi95b3V0dWJlX3VzZXJfZXh0ZXJuYWxfaWQ9aUMyd2Zia2dyOERVNXVPUUZ6OU9yURoTY2hpbGwgY2hpbGwgam91cm5hbCAAKoYBaHR0cHM6Ly95dDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL3hIYXItM3JiSkNyT2hBcUkxa3Y0RXFNeGhEaExJTEhwbjg0eWVVblZRU3k3NnQyTkNsT1J2U2FpQzFDbEs2S1dZUkp6YU9nZklnPXM4OC1jLWstYzB4MDBmZmZmZmYtbm8tcmo%3D",
+     "hack": true
+    }
+   }
+  }
+ },
+ "panels": [
+  {
+   "engagementPanelSectionListRenderer": {}
+  }
+ ],
+ "frameworkUpdates": {
+  "entityBatchUpdate": {
+   "mutations": [
+    {
+     "entityKey": "EhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclEgMygB",
+     "type": "ENTITY_MUTATION_TYPE_REPLACE",
+     "payload": {
+      "subscriptionStateEntity": {
+       "key": "EhhVQ2lDMndmYmtncjhEVTV1T1FGejlPclEgMygB",
+       "subscribed": false
+      }
+     }
+    }
+   ],
+   "timestamp": {
+    "seconds": "1795709704",
+    "nanos": 731882612
+   }
+  }
+ }
+}
