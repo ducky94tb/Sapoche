@@ -156,8 +156,18 @@ class InnertubePlayer(
                 resolveMs = 0,
                 videos = videos,
                 via = VIA,
+                captions = captions(root),
             )
         }
+
+        private fun captions(root: JsonElement): List<CaptionTrack> =
+            root.at("captions", "playerCaptionsTracklistRenderer", "captionTracks").elements().mapNotNull { track ->
+                val language = track.at("languageCode").string() ?: return@mapNotNull null
+                val base = track.at("baseUrl").string()?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val name = track.at("name", "simpleText").string()
+                    ?: track.at("name", "runs").elements().joinToString("") { it.at("text").string() ?: "" }
+                CaptionTrack(language, name.ifBlank { language }, "$base&fmt=vtt", track.at("kind").string() == "asr")
+            }
 
         private fun audioSource(format: JsonElement, trackLoudness: Double?): AudioSource? {
             val mime = format.at("mimeType").string() ?: return null

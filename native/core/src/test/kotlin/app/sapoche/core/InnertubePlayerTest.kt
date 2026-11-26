@@ -199,4 +199,26 @@ class InnertubePlayerTest {
         assertFailsWith<InnertubeRefused> { player.resolve("dQw4w9WgXcQ") }
         assertEquals(1, transport.sent.count { it.first == "player" })
     }
+
+    @Test
+    fun `captions are read with their language, name and whether they are automatic`() {
+        val captions = parse(fixture("player_captions")).captions
+        assertEquals(listOf("en", "en", "vi", "fr", "ar"), captions.map { it.language })
+        assertEquals(listOf("English", "English (auto-generated)", "Vietnamese", "French", "Arabic"), captions.map { it.name })
+        assertEquals(listOf(false, true, false, false, false), captions.map { it.auto })
+        assertTrue(captions.all { it.url.startsWith("https://www.youtube.com/api/timedtext?") && it.url.endsWith("&fmt=vtt") })
+        assertTrue(parse(fixture("player_visionos")).captions.isEmpty(), "an answer without captions gives none")
+    }
+
+    @Test
+    fun `a caption name given as simple text is read too`() {
+        val text = """{"playabilityStatus":{"status":"OK"},"videoDetails":{"lengthSeconds":"10"},"streamingData":{"adaptiveFormats":[
+            {"itag":140,"url":"https://example.invalid/a","mimeType":"audio/mp4; codecs=\"mp4a.40.2\"","averageBitrate":129000}]},
+            "captions":{"playerCaptionsTracklistRenderer":{"captionTracks":[
+            {"baseUrl":"https://www.youtube.com/api/timedtext?v=x","name":{"simpleText":"Deutsch"},"languageCode":"de"},
+            {"baseUrl":"","name":{"simpleText":"Broken"},"languageCode":"xx"}]}}}"""
+        val captions = parse(text).captions
+        assertEquals(1, captions.size, "a track without an address is left out")
+        assertEquals(CaptionTrack("de", "Deutsch", "https://www.youtube.com/api/timedtext?v=x&fmt=vtt", false), captions.single())
+    }
 }

@@ -102,7 +102,12 @@ data class Resolved(
     val via: String = "newpipe",
     /** How long the steps of the resolve took, for the log; empty when it is not told. */
     val steps: String = "",
+    /** Subtitle tracks the video offers, as WebVTT addresses; empty when it has none or the source does not tell. */
+    val captions: List<CaptionTrack> = emptyList(),
 )
+
+/** One subtitle track of a video; [url] answers with WebVTT, [auto] marks the ones YouTube made by speech recognition. */
+data class CaptionTrack(val language: String, val name: String, val url: String, val auto: Boolean)
 
 /**
  * Swappable stream source: this device (NewPipeExtractor), a home host, iOS, etc.
