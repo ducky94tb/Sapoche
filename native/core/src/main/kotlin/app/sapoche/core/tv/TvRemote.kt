@@ -26,6 +26,7 @@ object TvRemote {
         when (key) {
             TvKey.PLAY -> return TvAction.Play
             TvKey.PAUSE -> return TvAction.Pause
+            TvKey.PLAY_PAUSE -> return TvAction.TogglePlay
             TvKey.NEXT -> return TvAction.PlayNext
             TvKey.FAST_FORWARD -> return TvAction.SeekBy(seekStep(repeatCount))
             TvKey.REWIND -> return TvAction.SeekBy(-seekStep(repeatCount))
@@ -33,7 +34,7 @@ object TvRemote {
         }
         return when (layer) {
             TvLayer.PICTURE -> when (key) {
-                TvKey.OK, TvKey.PLAY_PAUSE -> TvAction.TogglePlay
+                TvKey.OK -> TvAction.TogglePlay
                 TvKey.LEFT -> TvAction.SeekBy(-seekStep(repeatCount))
                 TvKey.RIGHT -> TvAction.SeekBy(seekStep(repeatCount))
                 TvKey.UP, TvKey.DOWN -> TvAction.Show(TvLayer.CONTROLS)

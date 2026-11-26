@@ -80,6 +80,16 @@ class TvRemoteTest {
     }
 
     @Test
+    fun playPauseTogglesEvenWithTheControlsShown() {
+        assertEquals(TvAction.TogglePlay, TvRemote.action(TvKey.PLAY_PAUSE, TvLayer.CONTROLS, 0))
+    }
+
+    @Test
+    fun playPauseTogglesInTheMenu() {
+        assertEquals(TvAction.TogglePlay, TvRemote.action(TvKey.PLAY_PAUSE, TvLayer.MENU, 0))
+    }
+
+    @Test
     fun menuOtherKeyIsPassedToControls() {
         assertEquals(TvAction.PassToControls, TvRemote.action(TvKey.LEFT, TvLayer.MENU, 0))
     }
