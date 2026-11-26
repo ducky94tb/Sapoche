@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.Display
 import android.view.KeyEvent
 import android.view.View
@@ -47,6 +48,7 @@ import app.sapoche.ThroughputLogger
 import app.sapoche.core.CaptionTrack
 import app.sapoche.core.VideoPicker
 import app.sapoche.core.tv.TvAction
+import app.sapoche.core.tv.TvBackPairs
 import app.sapoche.core.tv.TvCard
 import app.sapoche.core.tv.TvKey
 import app.sapoche.core.tv.TvKind
@@ -139,8 +141,12 @@ class TvPlayerActivity : Activity() {
     private var retries = 0
     private var lastErrorAtMs = -RETRY_WINDOW_MS
 
-    /** Back is pressed as a key, and was taken by [dispatchKeyEvent]; see the back callback in [onCreate]. */
-    private var backAsKey = false
+    /** One Back press can come both as a key and through the back callback: it is acted on once. */
+    private val backPairs = TvBackPairs()
+
+    /** Whether the captions of the video now playing were dropped because they would not load; the choice stays remembered. */
+    private var captionsDroppedFor: String? = null
+    private var captionLoadFailed = false
 
     /** Keys whose press went to the views (focus, click), so that their release goes there too. */
     private val passedDown = mutableSetOf<Int>()
@@ -170,6 +176,7 @@ class TvPlayerActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         card = argsOf(intent) ?: run {
+            EventLog.w("tv", "player closed at once: no video id in the intent")
             finish()
             return
         }
@@ -179,11 +186,13 @@ class TvPlayerActivity : Activity() {
         ceiling = displayHeight
         styleViews()
         showCard()
-        // With predictive back (the default for apps made for Android 16) Back also comes here, between the press and the
-        // release of the key: a press already taken as a key is not taken twice, and a Back that came as no key is
+        // With predictive back (the default for apps made for Android 16) Back also comes here, as well as to
+        // dispatchKeyEvent: a press that came both ways is taken once (see TvBackPairs), and a Back that came as no key is
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) {
-                if (!backAsKey) handle(TvKey.BACK, 0)
+                val twin = backPairs.isTwin(TvBackPairs.Way.CALLBACK, SystemClock.uptimeMillis())
+                EventLog.d("tv", "${card.videoId} back callback" + if (twin) ", the key already took this press" else "")
+                if (!twin) handle(TvKey.BACK, 0)
             }
         }
     }
@@ -219,6 +228,7 @@ class TvPlayerActivity : Activity() {
     private fun play(args: TvCardArgs, startMs: Long) {
         card = args
         kind = kindOf(args.kind)
+        captionsDroppedFor = null
         retries = 0
         lastErrorAtMs = -RETRY_WINDOW_MS
         showCard()
@@ -243,6 +253,7 @@ class TvPlayerActivity : Activity() {
     private fun load(startMs: Long) {
         val p = player ?: return
         val videoId = card.videoId
+        captionLoadFailed = false
         loading.visibility = View.VISIBLE
         loadJob?.cancel()
         loadJob = scope.launch {
@@ -352,6 +363,11 @@ class TvPlayerActivity : Activity() {
             val position = p.currentPosition
             if (position > lastErrorAtMs + RETRY_WINDOW_MS) retries = 0
             lastErrorAtMs = position
+            // Captions are not worth the video: they go when they were what failed, or before the video is given up on
+            if (caption != null && (captionLoadFailed || (TvPlayback.worthRetrying(error) && retries >= MAX_RETRIES))) {
+                dropCaptions(if (captionLoadFailed) "they could not be loaded" else "the video kept failing with them")
+                return
+            }
             if (TvPlayback.worthRetrying(error) && retries < MAX_RETRIES) {
                 // Most often an address that expired or was turned away: resolve again and go on from here
                 retries++
@@ -375,7 +391,17 @@ class TvPlayerActivity : Activity() {
         }
 
         override fun onLoadError(eventTime: AnalyticsListener.EventTime, loadEventInfo: LoadEventInfo, mediaLoadData: MediaLoadData, error: IOException, wasCanceled: Boolean) {
-            EventLog.w("tv", "${card.videoId} load error at ${eventTime.currentPlaybackPositionMs / 1000}s: ${error.javaClass.simpleName}: ${error.message}")
+            // The streams are read through "sapoche" addresses; a plain web address is the captions' WebVTT
+            val captions = loadEventInfo.dataSpec.uri.scheme.let { it == "http" || it == "https" }
+            val what = if (captions) "captions" else "load"
+            EventLog.w("tv", "${card.videoId} $what error at ${eventTime.currentPlaybackPositionMs / 1000}s: ${error.javaClass.simpleName}: ${error.message}")
+            // wasCanceled is also true for an error the policy does not retry (an address turned away): no reason to wait
+            if (captions) {
+                // At once: the player waits for captions it cannot load (seen holding the picture for good on a 404), and
+                // the retries are the streams', not theirs
+                captionLoadFailed = true
+                main.post { dropCaptions("they could not be loaded") }
+            }
         }
     }
 
@@ -466,7 +492,15 @@ class TvPlayerActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val key = keyOf(event.keyCode) ?: return super.dispatchKeyEvent(event)
-        if (key == TvKey.BACK) backAsKey = event.action == KeyEvent.ACTION_DOWN
+        if (key == TvKey.BACK) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                // The callback took this press already: its release is let go too, as nothing passed its press on
+                if (backPairs.isTwin(TvBackPairs.Way.KEY, event.eventTime)) return true
+            } else {
+                // Held, or let go: the same press, which a callback that comes after the release still belongs to
+                backPairs.held(TvBackPairs.Way.KEY, event.eventTime)
+            }
+        }
         return when (event.action) {
             KeyEvent.ACTION_DOWN -> {
                 if (handle(key, event.repeatCount)) {
@@ -486,8 +520,11 @@ class TvPlayerActivity : Activity() {
     /** Does what [key] means now; false when it is the focused view's to take (moving the focus, a click). */
     private fun handle(key: TvKey, repeatCount: Int): Boolean {
         scheduleHide()
-        if (refusal != null) {
-            if (key == TvKey.BACK) finish()
+        val action = TvRemote.action(key, layer, repeatCount)
+        // A held Back: one step per press, never out of the player by holding it
+        if (action == TvAction.Ignore) return true
+        refusal?.let {
+            if (key == TvKey.BACK) leave("Back on the message $it")
             return true
         }
         if (upNext != null) {
@@ -505,7 +542,7 @@ class TvPlayerActivity : Activity() {
             seekBy(if (key == TvKey.LEFT) -step else step)
             return true
         }
-        return when (val action = TvRemote.action(key, layer, repeatCount)) {
+        return when (action) {
             TvAction.TogglePlay -> {
                 togglePlay()
                 true
@@ -528,7 +565,7 @@ class TvPlayerActivity : Activity() {
                 true
             }
             TvAction.Leave -> {
-                finish()
+                leave("Back over the picture")
                 true
             }
             TvAction.PlayNext -> {
@@ -537,7 +574,13 @@ class TvPlayerActivity : Activity() {
             }
             // Over the picture alone there is nothing to pass it to
             TvAction.PassToControls -> layer == TvLayer.PICTURE
+            TvAction.Ignore -> true
         }
+    }
+
+    private fun leave(reason: String) {
+        EventLog.d("tv", "${card.videoId} player closed: $reason")
+        finish()
     }
 
     private fun togglePlay() {
@@ -636,11 +679,25 @@ class TvPlayerActivity : Activity() {
         (menu.getChildAt(selected) ?: menu.getChildAt(0))?.requestFocus()
     }
 
+    /**
+     * Plays the video on from where it is without its captions, which the player could not have, rather than lose it. The
+     * person's choice stays remembered: the next video's may load.
+     */
+    private fun dropCaptions(why: String) {
+        val shown = caption ?: return
+        val videoId = card.videoId
+        if (captionsDroppedFor == videoId) return
+        EventLog.w("tv", "$videoId captions ${shown.language} dropped for this video: $why")
+        captionsDroppedFor = videoId
+        player?.let { load(it.currentPosition) }
+    }
+
     private fun chooseCaption(track: CaptionTrack?) {
         val prefs = getSharedPreferences("sapoche", MODE_PRIVATE).edit()
         if (track == null) prefs.remove(CAPTIONS_PREF) else prefs.putString(CAPTIONS_PREF, track.language)
         prefs.apply()
         wantedCaption = track?.let { it.language to it.auto }
+        captionsDroppedFor = null
         EventLog.d("tv", "${card.videoId} captions ${track?.language ?: "off"}")
         // The captions are part of what the player was given: it is given the video again, from where it is
         player?.let { load(it.currentPosition) }
@@ -651,6 +708,7 @@ class TvPlayerActivity : Activity() {
 
     /** The track of [tracks] to show: the one chosen here, else one of the language chosen last time, written ones first. */
     private fun captionFor(tracks: List<CaptionTrack>): CaptionTrack? {
+        if (captionsDroppedFor == card.videoId) return null
         wantedCaption?.let { (language, auto) ->
             return tracks.firstOrNull { it.language == language && it.auto == auto } ?: tracks.firstOrNull { it.language == language }
         }
@@ -810,6 +868,7 @@ class TvPlayerActivity : Activity() {
         private const val UP_NEXT_SECONDS = 10
         private const val MAX_RETRIES = 2
         private const val RETRY_WINDOW_MS = 60_000L
+
         private const val TARGET_BUFFER_BYTES = 96 * 1024 * 1024
         private const val CAPTIONS_PREF = "tv_captions"
         private const val DEFAULT_ACCENT = 0xFFC4456BL

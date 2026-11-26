@@ -16,6 +16,9 @@ sealed interface TvAction {
     data object Leave : TvAction
     data object PlayNext : TvAction
     data object PassToControls : TvAction
+
+    /** Nothing happens: a key that must not act again while it is held. */
+    data object Ignore : TvAction
 }
 
 object TvRemote {
@@ -23,6 +26,8 @@ object TvRemote {
 
     /** The action for [key] pressed while [layer] is on screen, [repeatCount] being how often it has auto-repeated. */
     fun action(key: TvKey, layer: TvLayer, repeatCount: Int): TvAction {
+        // Back acts once per press: held (or repeated by a remote on its own) it would step out of the player
+        if (key == TvKey.BACK && repeatCount > 0) return TvAction.Ignore
         when (key) {
             TvKey.PLAY -> return TvAction.Play
             TvKey.PAUSE -> return TvAction.Pause

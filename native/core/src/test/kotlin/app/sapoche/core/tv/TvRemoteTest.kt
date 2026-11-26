@@ -116,4 +116,13 @@ class TvRemoteTest {
         assertEquals(60_000L, TvRemote.seekStep(5))
         assertEquals(60_000L, TvRemote.seekStep(9))
     }
+
+    @Test
+    fun heldBackDoesNothingInAnyLayer() {
+        // A held Back (or a remote's spurious repeat) must not step through the layers and out of the player
+        for (layer in TvLayer.entries) {
+            assertEquals(TvAction.Ignore, TvRemote.action(TvKey.BACK, layer, 1), "$layer")
+            assertEquals(TvAction.Ignore, TvRemote.action(TvKey.BACK, layer, 5), "$layer")
+        }
+    }
 }
