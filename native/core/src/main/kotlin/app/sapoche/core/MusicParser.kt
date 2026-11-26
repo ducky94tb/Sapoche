@@ -3,8 +3,6 @@ package app.sapoche.core
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 
 /**
  * Reads the answers of YouTube Music. Their shape is not promised to anybody, so every read goes through

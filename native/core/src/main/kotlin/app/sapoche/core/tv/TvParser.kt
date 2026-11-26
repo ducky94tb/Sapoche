@@ -22,24 +22,22 @@ object TvParser {
     }
 
     /**
-     * A row's continuation answer: the first row of it with cards. YouTube's real answer is a
-     * `sectionListContinuation` holding the next rows; the older `horizontalListContinuation` holds one row's cards.
+     * Every row of a continuation answer. The real answer is a `sectionListContinuation` holding the next, titled rows;
+     * the `horizontalListContinuation` shape is one untitled row whose cards extend the row that asked.
      */
-    fun more(root: JsonElement): TvShelf? {
+    fun more(root: JsonElement): List<TvShelf> {
         val list = root.at("continuationContents", "horizontalListContinuation")
         if (list != null) {
             val cards = list.at("items").elements().mapNotNull(::card)
-            if (cards.isEmpty()) return null
-            return TvShelf("", cards, list.at("continuations", "0", "nextContinuationData", "continuation").string())
+            if (cards.isEmpty()) return emptyList()
+            return listOf(
+                TvShelf("", cards, list.at("continuations", "0", "nextContinuationData", "continuation").string()),
+            )
         }
-        return moreShelves(root).firstOrNull()
-    }
-
-    /** All the rows of a continuation answer. */
-    fun moreShelves(root: JsonElement): List<TvShelf> =
-        root.at("continuationContents", "sectionListContinuation", "contents").elements()
+        return root.at("continuationContents", "sectionListContinuation", "contents").elements()
             .flatMap { it.findAll("shelfRenderer") }
             .mapNotNull(::shelf)
+    }
 
     fun channel(id: String, root: JsonElement): TvChannel {
         val header = root.findAll("channelHeaderRenderer").firstOrNull()

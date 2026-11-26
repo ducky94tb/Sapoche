@@ -54,8 +54,6 @@ class TvParserTest {
         """,
     )
 
-    private fun TvShelf?.allCards(): List<TvCard> = this?.cards.orEmpty()
-
     @Test
     fun `a lockup video gives its id, title, channel, channel id, views, age, duration and badges`() {
         val card = assertNotNull(TvParser.card(lockup("LOCKUP_CONTENT_TYPE_VIDEO")))
@@ -179,23 +177,24 @@ class TvParserTest {
               "continuations":[{"nextContinuationData":{"continuation":"NEXT"}}]}}}
             """,
         )
-        val shelf = assertNotNull(TvParser.more(answer))
+        val shelf = TvParser.more(answer).single()
+        assertEquals("", shelf.title)
         assertEquals(listOf("bYxIv2ArzHY"), shelf.cards.map { it.id })
         assertEquals("NEXT", shelf.more)
     }
 
     @Test
-    fun `a recorded row continuation gives its rows, the first with its cards and next token`() {
-        val answer = fixture("more")
-        val shelf = assertNotNull(TvParser.more(answer))
-        assertTrue(shelf.allCards().all { it.id.isNotEmpty() && it.title.isNotEmpty() })
-        assertTrue(shelf.cards.isNotEmpty())
-        assertNotNull(shelf.more)
-        assertTrue(TvParser.moreShelves(answer).size >= 2)
+    fun `a recorded row continuation gives its titled rows with their cards and tokens`() {
+        val shelves = TvParser.more(fixture("more"))
+        assertEquals(2, shelves.size)
+        assertTrue(shelves.all { it.title.isNotEmpty() && it.cards.isNotEmpty() })
+        assertTrue(shelves.flatMap { it.cards }.all { it.id.isNotEmpty() && it.title.isNotEmpty() })
+        assertNotNull(shelves[0].more)
+        assertNull(shelves[1].more)
     }
 
     @Test
-    fun `a continuation with nothing in it gives null`() {
-        assertNull(TvParser.more(json("{}")))
+    fun `a continuation with nothing in it gives no rows`() {
+        assertEquals(emptyList(), TvParser.more(json("{}")))
     }
 }
