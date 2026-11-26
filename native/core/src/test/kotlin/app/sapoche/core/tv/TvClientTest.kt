@@ -42,6 +42,7 @@ class TvClientTest {
         assertEquals("7", fake.headers["X-YouTube-Client-Name"])
         assertEquals(TvClient.CLIENT_VERSION, fake.headers["X-YouTube-Client-Version"])
         assertNotNull(page.nudge)
+        Unit
     }
 
     @Test
