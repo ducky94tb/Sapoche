@@ -25,7 +25,6 @@ DROP_KEYS = {
     "clickTrackingParams",
     "visitorData",
     "responseContext",
-    "onLongPress",  # long-press menus: large, nothing reads them
 }
 # Ads are never kept: not fetched, not followed, not recorded.
 AD_KEYS = {"adSlotRenderer", "adPlacementRenderer", "adBreakServiceRenderer"}
@@ -64,9 +63,24 @@ def _bad(v):
     return isinstance(v, str) and "googlevideo.com" in v
 
 
+def _slim_menu(menu):
+    """A long-press menu keeps only its 'Go to channel' item (the card's channel id)."""
+    items = menu.get("items")
+    if not isinstance(items, list):
+        return menu
+    keep = [
+        i for i in items
+        if isinstance(i, dict)
+        and "Go to channel" in json.dumps(i.get("menuNavigationItemRenderer", {}).get("text", {}))
+    ]
+    return dict(menu, items=keep) if keep else menu
+
+
 def scrub(o):
     """Drop private keys and stream addresses, neutralise ip= everywhere."""
     if isinstance(o, dict):
+        if isinstance(o.get("menuRenderer"), dict):
+            o = dict(o, menuRenderer=_slim_menu(o["menuRenderer"]))
         return {
             k: scrub(v)
             for k, v in o.items()
@@ -95,11 +109,11 @@ def _kind(item):
     return None
 
 
-def _trim_items(items):
+def _trim_items(items, limit=MAX_ITEMS):
     """First MAX_ITEMS items, plus the first item of every kind not yet kept."""
-    kept = list(items[:MAX_ITEMS])
+    kept = list(items[:limit])
     seen = {_kind(i) for i in kept}
-    for i in items[MAX_ITEMS:]:
+    for i in items[limit:]:
         k = _kind(i)
         if k not in seen:
             seen.add(k)
@@ -138,7 +152,7 @@ def trim(o):
         if isinstance(out.get("clusterRenderer"), dict):
             c = out["clusterRenderer"]
             if isinstance(c.get("items"), list):
-                c["items"] = _trim_items(c["items"])
+                c["items"] = _trim_items(c["items"], 2)  # clusters are big
         if isinstance(out.get("clusters"), list):
             out["clusters"] = out["clusters"][:2]
         sd = out.get("structuredDescriptionContentRenderer")

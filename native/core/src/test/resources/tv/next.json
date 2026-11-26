@@ -372,11 +372,11 @@
         "autonavEndpointRenderer": {
          "endpoint": {
           "watchEndpoint": {
-           "videoId": "BYTxPFj44uo",
+           "videoId": "P-vQWxKYxaE",
            "params": "EAEYAcABAdoBBAgBKgDyBQIKANIGGhIYGgYKAmVuEAEiBgoCZW4QASoGCgJlbhAB",
            "playerParams": "QAFIAQ%3D%3D",
            "ustreamerConfig": "GgIIBQ==",
-           "prefetchTaskId": "5902419288103634180",
+           "prefetchTaskId": "8624524877716138177",
            "watchEndpointSupportedOnesieConfig": {
             "html5PlaybackOnesieConfig": {
              "commonConfig": {}
@@ -392,7 +392,7 @@
              "registerTasksCommand": {
               "tasks": [
                {
-                "id": "5902419288103634180",
+                "id": "8624524877716138177",
                 "triggerOn": {
                  "taskRegistered": {}
                 },
@@ -403,8 +403,8 @@
                 },
                 "command": {
                  "prefetchWatchCommand": {
-                  "taskId": "5902419288103634180",
-                  "videoId": "BYTxPFj44uo",
+                  "taskId": "8624524877716138177",
+                  "videoId": "P-vQWxKYxaE",
                   "index": 0,
                   "playerParams": "QAFIAQ%3D%3D",
                   "watchEndpointSupportedOnesieConfig": {
@@ -444,10 +444,10 @@
         "maybeHistoryEndpointRenderer": {
          "endpoint": {
           "watchEndpoint": {
-           "videoId": "BYTxPFj44uo",
+           "videoId": "P-vQWxKYxaE",
            "params": "EAIYAcABAfIFAgoA0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
            "ustreamerConfig": "GgIIBQ==",
-           "prefetchTaskId": "5902419288103635549",
+           "prefetchTaskId": "8624524877716138412",
            "watchEndpointSupportedOnesieConfig": {
             "html5PlaybackOnesieConfig": {
              "commonConfig": {}
@@ -459,7 +459,7 @@
          "item": {
           "previewButtonRenderer": {
            "title": {
-            "simpleText": "Why the rush? - lo-fi beats for work/study / cat jazz"
+            "simpleText": "You don’t have to hustle to be worthy. /Jazzy Lo-fi Beats for Relax, Coffee Time"
            },
            "subtitle": {
             "simpleText": "Next"
@@ -467,14 +467,24 @@
            "thumbnail": {
             "thumbnails": [
              {
-              "url": "https://i.ytimg.com/vi/BYTxPFj44uo/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDWO-Di9k7JUJoFmqwfj6E29ILUiw",
+              "url": "https://i.ytimg.com/vi/P-vQWxKYxaE/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLAu8igEZr5K0yMefNF0mlU61rj2IA",
               "width": 640,
               "height": 360
              }
             ]
            },
            "byline": {
-            "simpleText": "chill chill journal"
+            "runs": [
+             {
+              "text": "chill chill journal",
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+               }
+              }
+             }
+            ]
            }
           }
          }
@@ -497,7 +507,7 @@
            "playerParams": "QAFIAQ%3D%3D",
            "replayIfSameVideo": true,
            "ustreamerConfig": "GgIIBQ==",
-           "prefetchTaskId": "5902419288103636918",
+           "prefetchTaskId": "8624524877716138647",
            "watchEndpointSupportedOnesieConfig": {
             "html5PlaybackOnesieConfig": {
              "commonConfig": {}
@@ -513,7 +523,7 @@
              "registerTasksCommand": {
               "tasks": [
                {
-                "id": "5902419288103636918",
+                "id": "8624524877716138647",
                 "triggerOn": {
                  "taskRegistered": {}
                 },
@@ -524,7 +534,7 @@
                 },
                 "command": {
                  "prefetchWatchCommand": {
-                  "taskId": "5902419288103636918",
+                  "taskId": "8624524877716138647",
                   "videoId": "bYxIv2ArzHY",
                   "index": 0,
                   "playerParams": "QAFIAQ%3D%3D",
@@ -565,10 +575,10 @@
         "maybeHistoryEndpointRenderer": {
          "endpoint": {
           "watchEndpoint": {
-           "videoId": "BYTxPFj44uo",
+           "videoId": "P-vQWxKYxaE",
            "params": "EAIYBsABAfIFAgoA0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
            "ustreamerConfig": "GgIIBQ==",
-           "prefetchTaskId": "5902419288103634191",
+           "prefetchTaskId": "8624524877716138882",
            "watchEndpointSupportedOnesieConfig": {
             "html5PlaybackOnesieConfig": {
              "commonConfig": {}
@@ -580,7 +590,7 @@
          "item": {
           "previewButtonRenderer": {
            "title": {
-            "simpleText": "Why the rush? - lo-fi beats for work/study / cat jazz"
+            "simpleText": "You don’t have to hustle to be worthy. /Jazzy Lo-fi Beats for Relax, Coffee Time"
            },
            "subtitle": {
             "simpleText": "Next"
@@ -588,14 +598,24 @@
            "thumbnail": {
             "thumbnails": [
              {
-              "url": "https://i.ytimg.com/vi/BYTxPFj44uo/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDWO-Di9k7JUJoFmqwfj6E29ILUiw",
+              "url": "https://i.ytimg.com/vi/P-vQWxKYxaE/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLAu8igEZr5K0yMefNF0mlU61rj2IA",
               "width": 640,
               "height": 360
              }
             ]
            },
            "byline": {
-            "simpleText": "chill chill journal"
+            "runs": [
+             {
+              "text": "chill chill journal",
+              "navigationEndpoint": {
+               "browseEndpoint": {
+                "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+               }
+              }
+             }
+            ]
            }
           }
          }
@@ -707,145 +727,7 @@
                "thumbnail": {
                 "thumbnails": [
                  {
-                  "url": "https://i.ytimg.com/vi/O3zQHCdyUmQ/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLC0W8lGLNUO8FcASh3TgAYr4pjZRw",
-                  "width": 640,
-                  "height": 360
-                 }
-                ]
-               },
-               "thumbnailOverlays": [
-                {
-                 "thumbnailOverlayResumePlaybackRenderer": {
-                  "percentDurationWatched": 0,
-                  "videoPlaybackPositionToggleEntityKey": "EgtPM3pRSENkeVVtUSDpAigB"
-                 }
-                },
-                {
-                 "thumbnailOverlayTimeStatusRenderer": {
-                  "text": {
-                   "accessibility": {
-                    "accessibilityData": {
-                     "label": "34 minutes, 50 seconds"
-                    }
-                   },
-                   "simpleText": "34:50"
-                  },
-                  "style": "DEFAULT"
-                 }
-                }
-               ]
-              }
-             },
-             "metadata": {
-              "tileMetadataRenderer": {
-               "title": {
-                "simpleText": "We Build A ZOO For GIANT vs TINY Animals Challenge | Prank Wars by DiLi World"
-               },
-               "lines": [
-                {
-                 "lineRenderer": {
-                  "items": [
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "runs": [
-                       {
-                        "text": "DiLi World",
-                        "navigationEndpoint": {
-                         "browseEndpoint": {
-                          "browseId": "UC-BpoydnBzyO9GNiVOi2QSg",
-                          "canonicalBaseUrl": "/@DiLiWorld"
-                         }
-                        }
-                       }
-                      ]
-                     }
-                    }
-                   }
-                  ]
-                 }
-                },
-                {
-                 "lineRenderer": {
-                  "items": [
-                   {
-                    "lineItemRenderer": {
-                     "badge": {
-                      "metadataBadgeRenderer": {
-                       "style": "BADGE_STYLE_TYPE_SIMPLE",
-                       "label": "New"
-                      }
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "badge": {
-                      "metadataBadgeRenderer": {
-                       "style": "BADGE_STYLE_TYPE_SIMPLE",
-                       "label": "4K"
-                      }
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "accessibility": {
-                       "accessibilityData": {
-                        "label": "1.4 thousand views"
-                       }
-                      },
-                      "simpleText": "1.4K views"
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "simpleText": "•"
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "simpleText": "2 hours ago"
-                     }
-                    }
-                   }
-                  ]
-                 }
-                }
-               ]
-              }
-             },
-             "onSelectCommand": {
-              "watchEndpoint": {
-               "videoId": "O3zQHCdyUmQ",
-               "params": "0gYiCgYKAmVuEAQSGBoGCgJlbhABIgYKAmVuEAEqBgoCZW4QAQ%3D%3D",
-               "playerParams": "ugUEEgJlbg%3D%3D",
-               "ustreamerConfig": "KgYKBBICZW4=",
-               "watchEndpointSupportedOnesieConfig": {
-                "html5PlaybackOnesieConfig": {
-                 "commonConfig": {}
-                }
-               }
-              }
-             },
-             "contentId": "O3zQHCdyUmQ",
-             "contentType": "TILE_CONTENT_TYPE_VIDEO"
-            }
-           },
-           {
-            "tileRenderer": {
-             "style": "TILE_STYLE_YTLR_DEFAULT",
-             "header": {
-              "tileHeaderRenderer": {
-               "thumbnail": {
-                "thumbnails": [
-                 {
-                  "url": "https://i.ytimg.com/vi/2h0S7ArUTJ4/hq720.jpg?sqp=-oaymwEvCIAFEOgCSFDyq4qpAyEVAACIQhgB8AEB-AH-CYAC0AWKAgwIABABGHIgUyg6MA8=&rs=AOn4CLCJO_gkh2tlZbECui0VBGScEuNjdg",
+                  "url": "https://i.ytimg.com/vi/BYTxPFj44uo/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDWO-Di9k7JUJoFmqwfj6E29ILUiw",
                   "width": 640,
                   "height": 360
                  }
@@ -857,10 +739,10 @@
                   "text": {
                    "accessibility": {
                     "accessibilityData": {
-                     "label": "8 minutes, 9 seconds"
+                     "label": "3 hours, 31 minutes, 19 seconds"
                     }
                    },
-                   "simpleText": "8:09"
+                   "simpleText": "3:31:19"
                   },
                   "style": "DEFAULT",
                   "icon": {
@@ -874,7 +756,7 @@
              "metadata": {
               "tileMetadataRenderer": {
                "title": {
-                "simpleText": "VIVALDI | Early Violin Concerto RV 377 in B♭ major | Lund manuscript"
+                "simpleText": "Why the rush? - lo-fi beats for work/study / cat jazz"
                },
                "lines": [
                 {
@@ -883,7 +765,7 @@
                    {
                     "lineItemRenderer": {
                      "text": {
-                      "simpleText": "Antonio Vivaldi"
+                      "simpleText": "chill chill journal"
                      }
                     }
                    }
@@ -895,23 +777,13 @@
                   "items": [
                    {
                     "lineItemRenderer": {
-                     "badge": {
-                      "metadataBadgeRenderer": {
-                       "style": "BADGE_STYLE_TYPE_SIMPLE",
-                       "label": "New"
-                      }
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
                      "text": {
                       "accessibility": {
                        "accessibilityData": {
-                        "label": "6 thousand views"
+                        "label": "6.3 million views"
                        }
                       },
-                      "simpleText": "6K views"
+                      "simpleText": "6.3M views"
                      }
                     }
                    },
@@ -925,7 +797,7 @@
                    {
                     "lineItemRenderer": {
                      "text": {
-                      "simpleText": "5 days ago"
+                      "simpleText": "1 year ago"
                      }
                     }
                    }
@@ -937,164 +809,13 @@
              },
              "onSelectCommand": {
               "watchEndpoint": {
-               "videoId": "2h0S7ArUTJ4",
-               "playlistId": "RD2h0S7ArUTJ4",
-               "params": "wAEBuAUB",
-               "playerParams": "oAcB",
-               "loggingContext": {
-                "vssLoggingContext": {
-                 "serializedContextData": "Gg1SRDJoMFM3QXJVVEo0"
-                }
-               },
-               "watchEndpointSupportedOnesieConfig": {
-                "html5PlaybackOnesieConfig": {
-                 "commonConfig": {}
-                }
-               }
-              }
-             },
-             "onFocusCommand": {
-              "showHintCommand": {
-               "shouldShowHint": true
-              }
-             },
-             "contentId": "2h0S7ArUTJ4",
-             "contentType": "TILE_CONTENT_TYPE_VIDEO"
-            }
-           },
-           {
-            "tileRenderer": {
-             "style": "TILE_STYLE_YTLR_DEFAULT",
-             "header": {
-              "tileHeaderRenderer": {
-               "thumbnail": {
-                "thumbnails": [
-                 {
-                  "url": "https://i.ytimg.com/vi/8QmI9GVHVSc/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLD33PmmLajtWStunOezd7tH5hTYNQ",
-                  "width": 640,
-                  "height": 360
-                 }
-                ]
-               },
-               "thumbnailOverlays": [
-                {
-                 "thumbnailOverlayResumePlaybackRenderer": {
-                  "percentDurationWatched": 0,
-                  "videoPlaybackPositionToggleEntityKey": "Egs4UW1JOUdWSFZTYyDpAigB"
-                 }
-                },
-                {
-                 "thumbnailOverlayTimeStatusRenderer": {
-                  "text": {
-                   "accessibility": {
-                    "accessibilityData": {
-                     "label": "5 hours, 48 minutes, 34 seconds"
-                    }
-                   },
-                   "simpleText": "5:48:34"
-                  },
-                  "style": "DEFAULT",
-                  "icon": {
-                   "iconType": "AUDIO"
-                  }
-                 }
-                }
-               ]
-              }
-             },
-             "metadata": {
-              "tileMetadataRenderer": {
-               "title": {
-                "simpleText": "Give Tomorrow a Chance, My Friend 📚 Deep Focus | Jazz LoFi for Productivity"
-               },
-               "lines": [
-                {
-                 "lineRenderer": {
-                  "items": [
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "runs": [
-                       {
-                        "text": "chill chill journal",
-                        "navigationEndpoint": {
-                         "browseEndpoint": {
-                          "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
-                          "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
-                         }
-                        }
-                       }
-                      ]
-                     }
-                    }
-                   }
-                  ]
-                 }
-                },
-                {
-                 "lineRenderer": {
-                  "items": [
-                   {
-                    "lineItemRenderer": {
-                     "badge": {
-                      "metadataBadgeRenderer": {
-                       "style": "BADGE_STYLE_TYPE_SIMPLE",
-                       "label": "New"
-                      }
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "badge": {
-                      "metadataBadgeRenderer": {
-                       "style": "BADGE_STYLE_TYPE_SIMPLE",
-                       "label": "4K"
-                      }
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "accessibility": {
-                       "accessibilityData": {
-                        "label": "1.2 thousand views"
-                       }
-                      },
-                      "simpleText": "1.2K views"
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "simpleText": "•"
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "simpleText": "5 hours ago"
-                     }
-                    }
-                   }
-                  ]
-                 }
-                }
-               ]
-              }
-             },
-             "onSelectCommand": {
-              "watchEndpoint": {
-               "videoId": "8QmI9GVHVSc",
-               "playlistId": "RD8QmI9GVHVSc",
+               "videoId": "BYTxPFj44uo",
+               "playlistId": "RDBYTxPFj44uo",
                "params": "wAEBuAUB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
                "playerParams": "oAcB",
                "loggingContext": {
                 "vssLoggingContext": {
-                 "serializedContextData": "Gg1SRDhRbUk5R1ZIVlNj"
+                 "serializedContextData": "Gg1SREJZVHhQRmo0NHVv"
                 }
                },
                "watchEndpointSupportedOnesieConfig": {
@@ -1104,148 +825,7 @@
                }
               }
              },
-             "contentId": "8QmI9GVHVSc",
-             "contentType": "TILE_CONTENT_TYPE_VIDEO"
-            }
-           }
-          ],
-          "visibleItemCount": 3
-         }
-        },
-        "headerRenderer": {
-         "shelfHeaderRenderer": {
-          "title": {
-           "simpleText": " "
-          }
-         }
-        },
-        "tvhtml5ShelfRendererType": "TVHTML5_SHELF_RENDERER_TYPE_GRID",
-        "tvhtml5Metadata": {
-         "retainShelfIndex": true
-        }
-       }
-      },
-      {
-       "shelfRenderer": {
-        "content": {
-         "horizontalListRenderer": {
-          "items": [
-           {
-            "tileRenderer": {
-             "style": "TILE_STYLE_YTLR_DEFAULT",
-             "header": {
-              "tileHeaderRenderer": {
-               "thumbnail": {
-                "thumbnails": [
-                 {
-                  "url": "https://i.ytimg.com/vi/ojCjar7HlJI/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLC8uTPYGCiB6w7c7TscXaasMvK1RQ",
-                  "width": 640,
-                  "height": 360
-                 }
-                ]
-               },
-               "thumbnailOverlays": [
-                {
-                 "thumbnailOverlayTimeStatusRenderer": {
-                  "text": {
-                   "accessibility": {
-                    "accessibilityData": {
-                     "label": "8 hours, 10 minutes, 6 seconds"
-                    }
-                   },
-                   "simpleText": "8:10:06"
-                  },
-                  "style": "DEFAULT"
-                 }
-                }
-               ]
-              }
-             },
-             "metadata": {
-              "tileMetadataRenderer": {
-               "title": {
-                "simpleText": "Fall Asleep Fast 🌙 Deep Sleep Music (No Ads) to Soothe Your Mind, Ease Tension & Sleep Better"
-               },
-               "lines": [
-                {
-                 "lineRenderer": {
-                  "items": [
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "runs": [
-                       {
-                        "text": "Peaceful Piano Harmony",
-                        "navigationEndpoint": {
-                         "browseEndpoint": {
-                          "browseId": "UCXBsYf4Z86hIQM6I3TRFILg",
-                          "canonicalBaseUrl": "/@Peaceful-Piano-b1v"
-                         }
-                        }
-                       }
-                      ]
-                     }
-                    }
-                   }
-                  ]
-                 }
-                },
-                {
-                 "lineRenderer": {
-                  "items": [
-                   {
-                    "lineItemRenderer": {
-                     "badge": {
-                      "metadataBadgeRenderer": {
-                       "style": "BADGE_STYLE_TYPE_SIMPLE",
-                       "label": "New"
-                      }
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "accessibility": {
-                       "accessibilityData": {
-                        "label": "26 views"
-                       }
-                      },
-                      "simpleText": "26 views"
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "simpleText": "•"
-                     }
-                    }
-                   },
-                   {
-                    "lineItemRenderer": {
-                     "text": {
-                      "simpleText": "Streamed 9 hours ago"
-                     }
-                    }
-                   }
-                  ]
-                 }
-                }
-               ]
-              }
-             },
-             "onSelectCommand": {
-              "watchEndpoint": {
-               "videoId": "ojCjar7HlJI",
-               "watchEndpointSupportedOnesieConfig": {
-                "html5PlaybackOnesieConfig": {
-                 "commonConfig": {}
-                }
-               }
-              }
-             },
-             "contentId": "ojCjar7HlJI",
+             "contentId": "BYTxPFj44uo",
              "contentType": "TILE_CONTENT_TYPE_VIDEO"
             }
            },
@@ -1257,7 +837,7 @@
                "thumbnail": {
                 "thumbnails": [
                  {
-                  "url": "https://i.ytimg.com/vi/UNDlK0WpM3Y/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLAiTMjks62W2yf3lO1m-9x4HIlWQA",
+                  "url": "https://i.ytimg.com/vi/rDelxpARtiM/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLCt2WE-p5t3zcftpS_D4CKolrhR_Q",
                   "width": 640,
                   "height": 360
                  }
@@ -1269,15 +849,12 @@
                   "text": {
                    "accessibility": {
                     "accessibilityData": {
-                     "label": "7 hours, 22 minutes, 26 seconds"
+                     "label": "11 hours, 51 minutes, 37 seconds"
                     }
                    },
-                   "simpleText": "7:22:26"
+                   "simpleText": "11:51:37"
                   },
-                  "style": "DEFAULT",
-                  "icon": {
-                   "iconType": "AUDIO"
-                  }
+                  "style": "DEFAULT"
                  }
                 }
                ]
@@ -1286,7 +863,7 @@
              "metadata": {
               "tileMetadataRenderer": {
                "title": {
-                "simpleText": "Night Jazz Music - Cozy Late Night Jazz Lounge & Smooth Jazz Piano  Smooth Saxophone For Sleep"
+                "simpleText": "Deep Sleep Music with Rain Sounds and Piano Melodies|Peaceful Music for Relaxation and Meditation🎶"
                },
                "lines": [
                 {
@@ -1297,11 +874,11 @@
                      "text": {
                       "runs": [
                        {
-                        "text": "Jazz Midnight Room",
+                        "text": "Drizzle Sound",
                         "navigationEndpoint": {
                          "browseEndpoint": {
-                          "browseId": "UCRpDJtZlAfTHNGu0XG8QlVQ",
-                          "canonicalBaseUrl": "/@JazzMidnightRoom"
+                          "browseId": "UCjbwX5MadnjsPO-wXWl4_1Q",
+                          "canonicalBaseUrl": "/@DrizzleNoise"
                          }
                         }
                        }
@@ -1330,10 +907,10 @@
                      "text": {
                       "accessibility": {
                        "accessibilityData": {
-                        "label": "251 views"
+                        "label": "6 views"
                        }
                       },
-                      "simpleText": "251 views"
+                      "simpleText": "6 views"
                      }
                     }
                    },
@@ -1347,7 +924,7 @@
                    {
                     "lineItemRenderer": {
                      "text": {
-                      "simpleText": "Streamed 6 days ago"
+                      "simpleText": "Streamed 4 hours ago"
                      }
                     }
                    }
@@ -1359,15 +936,7 @@
              },
              "onSelectCommand": {
               "watchEndpoint": {
-               "videoId": "UNDlK0WpM3Y",
-               "playlistId": "RDUNDlK0WpM3Y",
-               "params": "wAEBuAUB",
-               "playerParams": "oAcB",
-               "loggingContext": {
-                "vssLoggingContext": {
-                 "serializedContextData": "Gg1SRFVORGxLMFdwTTNZ"
-                }
-               },
+               "videoId": "rDelxpARtiM",
                "watchEndpointSupportedOnesieConfig": {
                 "html5PlaybackOnesieConfig": {
                  "commonConfig": {}
@@ -1380,7 +949,7 @@
                "shouldShowHint": true
               }
              },
-             "contentId": "UNDlK0WpM3Y",
+             "contentId": "rDelxpARtiM",
              "contentType": "TILE_CONTENT_TYPE_VIDEO"
             }
            },
@@ -1392,7 +961,7 @@
                "thumbnail": {
                 "thumbnails": [
                  {
-                  "url": "https://i.ytimg.com/vi/3GnIurtAh-8/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLA1aGmD86CFo80FR4aCiuRcS4rGDg",
+                  "url": "https://i.ytimg.com/vi/IV8SUXSJ3Yw/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDtOEtI_bSZ6zTSIS67m4T6bstgbw",
                   "width": 640,
                   "height": 360
                  }
@@ -1400,20 +969,14 @@
                },
                "thumbnailOverlays": [
                 {
-                 "thumbnailOverlayResumePlaybackRenderer": {
-                  "percentDurationWatched": 0,
-                  "videoPlaybackPositionToggleEntityKey": "EgszR25JdXJ0QWgtOCDpAigB"
-                 }
-                },
-                {
                  "thumbnailOverlayTimeStatusRenderer": {
                   "text": {
                    "accessibility": {
                     "accessibilityData": {
-                     "label": "3 hours, 59 minutes, 1 second"
+                     "label": "1 hour, 59 minutes, 4 seconds"
                     }
                    },
-                   "simpleText": "3:59:01"
+                   "simpleText": "1:59:04"
                   },
                   "style": "DEFAULT"
                  }
@@ -1424,7 +987,7 @@
              "metadata": {
               "tileMetadataRenderer": {
                "title": {
-                "simpleText": "Relaxing music to rest the mind, stress, anxiety 🌿 Relax and sleep, music to meditate"
+                "simpleText": "Peaceful Cabin Fireplace 🔥 Gentle Jazz Instrumentals for Sleep, Calm & Relaxation"
                },
                "lines": [
                 {
@@ -1435,11 +998,11 @@
                      "text": {
                       "runs": [
                        {
-                        "text": "Pure Serenity Music",
+                        "text": "NGOBONG KAYU",
                         "navigationEndpoint": {
                          "browseEndpoint": {
-                          "browseId": "UCFv-XCa6xWwotSCHTnbxp5A",
-                          "canonicalBaseUrl": "/@Pure-Serenity-Music"
+                          "browseId": "UCI-jYG8r_blvwpIfioGJPJQ",
+                          "canonicalBaseUrl": "/@NGOBONGKAYU"
                          }
                         }
                        }
@@ -1455,13 +1018,23 @@
                   "items": [
                    {
                     "lineItemRenderer": {
+                     "badge": {
+                      "metadataBadgeRenderer": {
+                       "style": "BADGE_STYLE_TYPE_SIMPLE",
+                       "label": "New"
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "lineItemRenderer": {
                      "text": {
                       "accessibility": {
                        "accessibilityData": {
-                        "label": "364 thousand views"
+                        "label": "4 views"
                        }
                       },
-                      "simpleText": "364K views"
+                      "simpleText": "4 views"
                      }
                     }
                    },
@@ -1475,7 +1048,7 @@
                    {
                     "lineItemRenderer": {
                      "text": {
-                      "simpleText": "Streamed 1 month ago"
+                      "simpleText": "Streamed 14 hours ago"
                      }
                     }
                    }
@@ -1487,8 +1060,8 @@
              },
              "onSelectCommand": {
               "watchEndpoint": {
-               "videoId": "3GnIurtAh-8",
-               "params": "0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+               "videoId": "IV8SUXSJ3Yw",
+               "playerParams": "0gcJCTcIAYcqIYzv",
                "watchEndpointSupportedOnesieConfig": {
                 "html5PlaybackOnesieConfig": {
                  "commonConfig": {}
@@ -1496,7 +1069,7 @@
                }
               }
              },
-             "contentId": "3GnIurtAh-8",
+             "contentId": "IV8SUXSJ3Yw",
              "contentType": "TILE_CONTENT_TYPE_VIDEO"
             }
            }
@@ -1522,6 +1095,366 @@
         "content": {
          "horizontalListRenderer": {
           "items": [
+           {
+            "tileRenderer": {
+             "style": "TILE_STYLE_YTLR_DEFAULT",
+             "header": {
+              "tileHeaderRenderer": {
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://i.ytimg.com/vi/5WaaySpQ1fY/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLAoJW9QxvaLMhd5OKYCoWqFcm7L6Q",
+                  "width": 640,
+                  "height": 360
+                 }
+                ]
+               },
+               "thumbnailOverlays": [
+                {
+                 "thumbnailOverlayTimeStatusRenderer": {
+                  "text": {
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "2 hours, 48 minutes, 22 seconds"
+                    }
+                   },
+                   "simpleText": "2:48:22"
+                  },
+                  "style": "DEFAULT"
+                 }
+                }
+               ]
+              }
+             },
+             "metadata": {
+              "tileMetadataRenderer": {
+               "title": {
+                "simpleText": "a cozy 1950s living room on a rainy night | vintage oldies playing in another room (rain asmr)"
+               },
+               "lines": [
+                {
+                 "lineRenderer": {
+                  "items": [
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "runs": [
+                       {
+                        "text": "Nostalgee Radio Music and Dreamy Oldies",
+                        "navigationEndpoint": {
+                         "commandMetadata": {
+                          "interactionLoggingCommandMetadata": {
+                           "screenVisualElement": {
+                            "uiType": 269990
+                           }
+                          }
+                         },
+                         "showSheetCommand": {
+                          "panelLoadingStrategy": {
+                           "inlineContent": {
+                            "sheetViewModel": {
+                             "content": {
+                              "listViewModel": {
+                               "listItems": [
+                                {
+                                 "listItemViewModel": {
+                                  "title": {
+                                   "content": "Nostalgee Radio Music",
+                                   "styleRuns": [
+                                    {
+                                     "fontColor": 4279440147
+                                    },
+                                    {
+                                     "weightLabel": "FONT_WEIGHT_BOLD"
+                                    }
+                                   ]
+                                  },
+                                  "subtitle": {
+                                   "content": "‎⁨@NostalgeeRadioMusic⁩ • ⁨5.32K subscribers⁩"
+                                  },
+                                  "trailingImage": {
+                                   "sources": [
+                                    {
+                                     "clientResource": {
+                                      "imageName": ""
+                                     }
+                                    }
+                                   ]
+                                  },
+                                  "leadingAccessory": {
+                                   "avatarViewModel": {
+                                    "image": {
+                                     "sources": [
+                                      {
+                                       "url": "https://yt3.ggpht.com/eZeAHpGY8RedbkZqPp3EOnuSWpGxcpFRVDSmSjvL7c0J9uaS4l-5eYrcyn-BMOC1d1NdsQELsGE=s68-c-k-c0x00ffffff-no-rj"
+                                      }
+                                     ],
+                                     "processor": {
+                                      "borderImageProcessor": {
+                                       "circular": true
+                                      }
+                                     }
+                                    },
+                                    "accessibilityText": "Nostalgee Radio Music. Go to channel.",
+                                    "avatarImageSize": "AVATAR_SIZE_M"
+                                   }
+                                  },
+                                  "rendererContext": {
+                                   "accessibilityContext": {
+                                    "label": "Nostalgee Radio Music @NostalgeeRadioMusic 5.32 thousand subscribers. Go to channel"
+                                   },
+                                   "commandContext": {
+                                    "onTap": {
+                                     "innertubeCommand": {
+                                      "browseEndpoint": {
+                                       "browseId": "UCfCbeLJkzP1G8LfIAjo4R3w"
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 }
+                                },
+                                {
+                                 "listItemViewModel": {
+                                  "title": {
+                                   "content": "Dreamy Oldies",
+                                   "styleRuns": [
+                                    {
+                                     "fontColor": 4279440147
+                                    },
+                                    {
+                                     "weightLabel": "FONT_WEIGHT_BOLD"
+                                    }
+                                   ]
+                                  },
+                                  "subtitle": {
+                                   "content": "‎⁨@DreamyOldies-S⁩ • ⁨478 subscribers⁩"
+                                  },
+                                  "trailingImage": {
+                                   "sources": [
+                                    {
+                                     "clientResource": {
+                                      "imageName": ""
+                                     }
+                                    }
+                                   ]
+                                  },
+                                  "leadingAccessory": {
+                                   "avatarViewModel": {
+                                    "image": {
+                                     "sources": [
+                                      {
+                                       "url": "https://yt3.ggpht.com/_khGezgiavb5Up7s3KQsgWN1TqfDYmgf2L6hF25wBH6TGJlCOWVfeloGlKDxuvSM7ndaITCMhg=s88-c-k-c0x00ffffff-no-rj"
+                                      }
+                                     ],
+                                     "processor": {
+                                      "borderImageProcessor": {
+                                       "circular": true
+                                      }
+                                     }
+                                    },
+                                    "accessibilityText": "Dreamy Oldies. Go to channel.",
+                                    "avatarImageSize": "AVATAR_SIZE_M"
+                                   }
+                                  },
+                                  "rendererContext": {
+                                   "accessibilityContext": {
+                                    "label": "Dreamy Oldies @DreamyOldies-S 478 subscribers. Go to channel"
+                                   },
+                                   "commandContext": {
+                                    "onTap": {
+                                     "innertubeCommand": {
+                                      "browseEndpoint": {
+                                       "browseId": "UCODSdBoigqUA6e1-NYhtZrg"
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 }
+                                }
+                               ]
+                              }
+                             }
+                            }
+                           },
+                           "screenVe": 269990
+                          }
+                         }
+                        }
+                       }
+                      ]
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "lineRenderer": {
+                  "items": [
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "accessibility": {
+                       "accessibilityData": {
+                        "label": "92 thousand views"
+                       }
+                      },
+                      "simpleText": "92K views"
+                     }
+                    }
+                   },
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "simpleText": "•"
+                     }
+                    }
+                   },
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "simpleText": "3 weeks ago"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               ]
+              }
+             },
+             "onSelectCommand": {
+              "watchEndpoint": {
+               "videoId": "5WaaySpQ1fY",
+               "watchEndpointSupportedOnesieConfig": {
+                "html5PlaybackOnesieConfig": {
+                 "commonConfig": {}
+                }
+               }
+              }
+             },
+             "contentId": "5WaaySpQ1fY",
+             "contentType": "TILE_CONTENT_TYPE_VIDEO"
+            }
+           },
+           {
+            "tileRenderer": {
+             "style": "TILE_STYLE_YTLR_DEFAULT",
+             "header": {
+              "tileHeaderRenderer": {
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://i.ytimg.com/vi_lc/MGIdetUnrSk/hq720_en.jpg?sqp=CIS2odgG-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgBovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL01HSWRldFVuclNrL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLDg-jXlqGi3U_x5upzufpo5UFpQZA",
+                  "width": 640,
+                  "height": 360
+                 }
+                ]
+               },
+               "thumbnailOverlays": [
+                {
+                 "thumbnailOverlayTimeStatusRenderer": {
+                  "text": {
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "2 hours, 2 minutes, 25 seconds"
+                    }
+                   },
+                   "simpleText": "2:02:25"
+                  },
+                  "style": "DEFAULT"
+                 }
+                }
+               ]
+              }
+             },
+             "metadata": {
+              "tileMetadataRenderer": {
+               "title": {
+                "simpleText": "Cozy Forest Camp 🍃 Acoustic Guitar & Crackling Fire | Relaxing Study & Work Music [ACNH]"
+               },
+               "lines": [
+                {
+                 "lineRenderer": {
+                  "items": [
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "runs": [
+                       {
+                        "text": "Chill Mori BGM",
+                        "navigationEndpoint": {
+                         "browseEndpoint": {
+                          "browseId": "UCNdMQsLRSop3vy3ies_LN4A",
+                          "canonicalBaseUrl": "/@ChillMoriBGM"
+                         }
+                        }
+                       }
+                      ]
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "lineRenderer": {
+                  "items": [
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "accessibility": {
+                       "accessibilityData": {
+                        "label": "665 thousand views"
+                       }
+                      },
+                      "simpleText": "665K views"
+                     }
+                    }
+                   },
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "simpleText": "•"
+                     }
+                    }
+                   },
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "simpleText": "7 months ago"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               ]
+              }
+             },
+             "onSelectCommand": {
+              "watchEndpoint": {
+               "videoId": "MGIdetUnrSk",
+               "params": "0gYaEhgaBgoCZW4QBCIGCgJlbhAEKgYKAmVuEAQ%3D",
+               "watchEndpointSupportedOnesieConfig": {
+                "html5PlaybackOnesieConfig": {
+                 "commonConfig": {}
+                }
+               }
+              }
+             },
+             "onFocusCommand": {
+              "showHintCommand": {
+               "shouldShowHint": true
+              }
+             },
+             "contentId": "MGIdetUnrSk",
+             "contentType": "TILE_CONTENT_TYPE_VIDEO"
+            }
+           },
            {
             "tileRenderer": {
              "style": "TILE_STYLE_YTLR_DEFAULT",
@@ -1640,7 +1573,29 @@
              "contentId": "ceRTNjtw7n8",
              "contentType": "TILE_CONTENT_TYPE_VIDEO"
             }
-           },
+           }
+          ],
+          "visibleItemCount": 3
+         }
+        },
+        "headerRenderer": {
+         "shelfHeaderRenderer": {
+          "title": {
+           "simpleText": " "
+          }
+         }
+        },
+        "tvhtml5ShelfRendererType": "TVHTML5_SHELF_RENDERER_TYPE_GRID",
+        "tvhtml5Metadata": {
+         "retainShelfIndex": true
+        }
+       }
+      },
+      {
+       "shelfRenderer": {
+        "content": {
+         "horizontalListRenderer": {
+          "items": [
            {
             "tileRenderer": {
              "style": "TILE_STYLE_YTLR_DEFAULT",
@@ -1649,7 +1604,7 @@
                "thumbnail": {
                 "thumbnails": [
                  {
-                  "url": "https://i.ytimg.com/vi/32Nkug_wsXo/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLAvIEC6a-dB-wAt-CTqZ3WdgtWw5g",
+                  "url": "https://i.ytimg.com/vi/8QmI9GVHVSc/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLD33PmmLajtWStunOezd7tH5hTYNQ",
                   "width": 640,
                   "height": 360
                  }
@@ -1657,14 +1612,20 @@
                },
                "thumbnailOverlays": [
                 {
+                 "thumbnailOverlayResumePlaybackRenderer": {
+                  "percentDurationWatched": 0,
+                  "videoPlaybackPositionToggleEntityKey": "Egs4UW1JOUdWSFZTYyDpAigB"
+                 }
+                },
+                {
                  "thumbnailOverlayTimeStatusRenderer": {
                   "text": {
                    "accessibility": {
                     "accessibilityData": {
-                     "label": "4 hours, 29 minutes, 36 seconds"
+                     "label": "5 hours, 48 minutes, 34 seconds"
                     }
                    },
-                   "simpleText": "4:29:36"
+                   "simpleText": "5:48:34"
                   },
                   "style": "DEFAULT",
                   "icon": {
@@ -1678,7 +1639,7 @@
              "metadata": {
               "tileMetadataRenderer": {
                "title": {
-                "simpleText": "Blizzard at Midnight LIVE 🌨️ Deep Winter Ambience & Warm Fireplace Sounds"
+                "simpleText": "Give Tomorrow a Chance, My Friend 📚 Deep Focus | Jazz LoFi for Productivity"
                },
                "lines": [
                 {
@@ -1689,11 +1650,11 @@
                      "text": {
                       "runs": [
                        {
-                        "text": "Retno wulan ",
+                        "text": "chill chill journal",
                         "navigationEndpoint": {
                          "browseEndpoint": {
-                          "browseId": "UCzHsEYn2g_AOtuwBf1bmqYg",
-                          "canonicalBaseUrl": "/@Retno_wulan26"
+                          "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
+                          "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
                          }
                         }
                        }
@@ -1732,10 +1693,10 @@
                      "text": {
                       "accessibility": {
                        "accessibilityData": {
-                        "label": "4 views"
+                        "label": "1.3 thousand views"
                        }
                       },
-                      "simpleText": "4 views"
+                      "simpleText": "1.3K views"
                      }
                     }
                    },
@@ -1749,7 +1710,7 @@
                    {
                     "lineItemRenderer": {
                      "text": {
-                      "simpleText": "Streamed 6 hours ago"
+                      "simpleText": "5 hours ago"
                      }
                     }
                    }
@@ -1761,13 +1722,139 @@
              },
              "onSelectCommand": {
               "watchEndpoint": {
-               "videoId": "32Nkug_wsXo",
-               "playlistId": "RD32Nkug_wsXo",
-               "params": "wAEBuAUB",
+               "videoId": "8QmI9GVHVSc",
+               "playlistId": "RD8QmI9GVHVSc",
+               "params": "wAEBuAUB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
                "playerParams": "oAcB",
                "loggingContext": {
                 "vssLoggingContext": {
-                 "serializedContextData": "Gg1SRDMyTmt1Z193c1hv"
+                 "serializedContextData": "Gg1SRDhRbUk5R1ZIVlNj"
+                }
+               },
+               "watchEndpointSupportedOnesieConfig": {
+                "html5PlaybackOnesieConfig": {
+                 "commonConfig": {}
+                }
+               }
+              }
+             },
+             "contentId": "8QmI9GVHVSc",
+             "contentType": "TILE_CONTENT_TYPE_VIDEO"
+            }
+           },
+           {
+            "tileRenderer": {
+             "style": "TILE_STYLE_YTLR_DEFAULT",
+             "header": {
+              "tileHeaderRenderer": {
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://i.ytimg.com/vi/fjP-FPNkiAA/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLCM9xI7CHfynme9kli8zBYNJ_qLBQ",
+                  "width": 640,
+                  "height": 360
+                 }
+                ]
+               },
+               "thumbnailOverlays": [
+                {
+                 "thumbnailOverlayResumePlaybackRenderer": {
+                  "percentDurationWatched": 0,
+                  "videoPlaybackPositionToggleEntityKey": "EgtmalAtRlBOa2lBQSDpAigB"
+                 }
+                },
+                {
+                 "thumbnailOverlayTimeStatusRenderer": {
+                  "text": {
+                   "accessibility": {
+                    "accessibilityData": {
+                     "label": "6 hours, 1 minute, 32 seconds"
+                    }
+                   },
+                   "simpleText": "6:01:32"
+                  },
+                  "style": "DEFAULT",
+                  "icon": {
+                   "iconType": "AUDIO"
+                  }
+                 }
+                }
+               ]
+              }
+             },
+             "metadata": {
+              "tileMetadataRenderer": {
+               "title": {
+                "simpleText": "Ghibli Studio Piano Relaxing 🌿 Ghibli Music for Relaxing & Study 🌻 Best Songs Ghibli 2023"
+               },
+               "lines": [
+                {
+                 "lineRenderer": {
+                  "items": [
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "runs": [
+                       {
+                        "text": "The Soul of Ocean",
+                        "navigationEndpoint": {
+                         "browseEndpoint": {
+                          "browseId": "UCUQTVIVOoseknRQdPcdvSPg",
+                          "canonicalBaseUrl": "/@thesoulofocean"
+                         }
+                        }
+                       }
+                      ]
+                     }
+                    }
+                   }
+                  ]
+                 }
+                },
+                {
+                 "lineRenderer": {
+                  "items": [
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "accessibility": {
+                       "accessibilityData": {
+                        "label": "43 thousand views"
+                       }
+                      },
+                      "simpleText": "43K views"
+                     }
+                    }
+                   },
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "simpleText": "•"
+                     }
+                    }
+                   },
+                   {
+                    "lineItemRenderer": {
+                     "text": {
+                      "simpleText": "3 years ago"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               ]
+              }
+             },
+             "onSelectCommand": {
+              "watchEndpoint": {
+               "videoId": "fjP-FPNkiAA",
+               "playlistId": "RDfjP-FPNkiAA",
+               "params": "wAEBuAUB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
+               "playerParams": "oAcB",
+               "loggingContext": {
+                "vssLoggingContext": {
+                 "serializedContextData": "Gg1SRGZqUC1GUE5raUFB"
                 }
                },
                "watchEndpointSupportedOnesieConfig": {
@@ -1782,7 +1869,7 @@
                "shouldShowHint": true
               }
              },
-             "contentId": "32Nkug_wsXo",
+             "contentId": "fjP-FPNkiAA",
              "contentType": "TILE_CONTENT_TYPE_VIDEO"
             }
            },
@@ -1794,7 +1881,7 @@
                "thumbnail": {
                 "thumbnails": [
                  {
-                  "url": "https://i.ytimg.com/vi/Bv0ESuAI6Fk/hq720_custom_2.jpg?sqp=CIS2odgG-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLAATHs7PAjR9fpX23N1FmC3DjM3hQ",
+                  "url": "https://i.ytimg.com/vi/ZnV8pzl4QQc/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDQEMRfT5c1D0xXVb1knPzWGJN6BA",
                   "width": 640,
                   "height": 360
                  }
@@ -1802,25 +1889,16 @@
                },
                "thumbnailOverlays": [
                 {
-                 "thumbnailOverlayResumePlaybackRenderer": {
-                  "percentDurationWatched": 0,
-                  "videoPlaybackPositionToggleEntityKey": "EgtCdjBFU3VBSTZGayDpAigB"
-                 }
-                },
-                {
                  "thumbnailOverlayTimeStatusRenderer": {
                   "text": {
                    "accessibility": {
                     "accessibilityData": {
-                     "label": "5 hours, 1 second"
+                     "label": "1 hour, 3 minutes, 29 seconds"
                     }
                    },
-                   "simpleText": "5:00:01"
+                   "simpleText": "1:03:29"
                   },
-                  "style": "DEFAULT",
-                  "icon": {
-                   "iconType": "AUDIO"
-                  }
+                  "style": "DEFAULT"
                  }
                 }
                ]
@@ -1829,7 +1907,7 @@
              "metadata": {
               "tileMetadataRenderer": {
                "title": {
-                "simpleText": "Let's Get Started Today, My Friend 📚 Deep Focus | Jazz LoFi for Productivity"
+                "simpleText": "Cat Baking Bread"
                },
                "lines": [
                 {
@@ -1840,11 +1918,11 @@
                      "text": {
                       "runs": [
                        {
-                        "text": "chill chill journal",
+                        "text": "꾸양이",
                         "navigationEndpoint": {
                          "browseEndpoint": {
-                          "browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ",
-                          "canonicalBaseUrl": "/channel/UCiC2wfbkgr8DU5uOQFz9OrQ"
+                          "browseId": "UCTwnjY8R4_mPEOxXpMoxXdg",
+                          "canonicalBaseUrl": "/@ggooyangi"
                          }
                         }
                        }
@@ -1862,8 +1940,11 @@
                     "lineItemRenderer": {
                      "badge": {
                       "metadataBadgeRenderer": {
+                       "icon": {
+                        "iconType": "PERSON_RADAR_FILLED"
+                       },
                        "style": "BADGE_STYLE_TYPE_SIMPLE",
-                       "label": "4K"
+                       "label": "Auto-dubbed"
                       }
                      }
                     }
@@ -1873,10 +1954,10 @@
                      "text": {
                       "accessibility": {
                        "accessibilityData": {
-                        "label": "19 thousand views"
+                        "label": "29 thousand views"
                        }
                       },
-                      "simpleText": "19K views"
+                      "simpleText": "29K views"
                      }
                     }
                    },
@@ -1890,7 +1971,7 @@
                    {
                     "lineItemRenderer": {
                      "text": {
-                      "simpleText": "2 weeks ago"
+                      "simpleText": "4 months ago"
                      }
                     }
                    }
@@ -1902,15 +1983,10 @@
              },
              "onSelectCommand": {
               "watchEndpoint": {
-               "videoId": "Bv0ESuAI6Fk",
-               "playlistId": "RDBv0ESuAI6Fk",
-               "params": "wAEBuAUB0gYaEhgaBgoCZW4QASIGCgJlbhABKgYKAmVuEAE%3D",
-               "playerParams": "oAcB",
-               "loggingContext": {
-                "vssLoggingContext": {
-                 "serializedContextData": "Gg1SREJ2MEVTdUFJNkZr"
-                }
-               },
+               "videoId": "ZnV8pzl4QQc",
+               "params": "0gYlCgkKBWVuLVVTEAoSGBoGCgJlbhAEIgYKAmVuEAQqBgoCZW4QBA%3D%3D",
+               "playerParams": "ugUHEgVlbi1VUw%3D%3D",
+               "ustreamerConfig": "KgkKBxIFZW4tVVM=",
                "watchEndpointSupportedOnesieConfig": {
                 "html5PlaybackOnesieConfig": {
                  "commonConfig": {}
@@ -1918,7 +1994,7 @@
                }
               }
              },
-             "contentId": "Bv0ESuAI6Fk",
+             "contentId": "ZnV8pzl4QQc",
              "contentType": "TILE_CONTENT_TYPE_VIDEO"
             }
            }
@@ -1943,7 +2019,7 @@
      "continuations": [
       {
        "nextContinuationData": {
-        "continuation": "CB4SDRILYll4SXYyQXJ6SFkYACrIDDJzNkw2d3l2Q1Fxc0NRb0Q4ajRBQ2czQ1Bnb0k1S1RKdThLRHRMNDdDZzdDUGdzSW5wblIxc0RkeEk3YUFRb093ajRMQ0tlcW5hckdudUtFOFFFS0FfSS1BQW9Pd2o0TENKS3BudmFyN2FpWW9nRUtEY0ktQ2dqMjVxU3R0S1c1NkZBS0RzSS1Dd2p2ajRMYXE1Znl0TndCQ2dQeVBnQUtEY0ktQ2dqXzNNUGI0LWFVOG5FS0RzSS1Dd2o2NHNMX29KZlpzZDhCQ2czQ1Bnb0kyZENqZ0s2SndmNEdDZ1B5UGdBS0RzSS1Dd2oycThQU2t0bW1zLVVCQ2czQ1Bnb0l0LTdFMGZYQ3U2a0ZDZ3pDUGdrSXNjV2wxTW5LLXpRS0FfSS1BQW9Od2o0S0NPcjR4SVhDLU5YNE1Bb053ajRLQ09yRjQ4ZkZwN3pDQlFvTndqNEtDT3FlcS1xNTJfTE9BZ29EOGo0QUNnM0NQZ29JX3JTNW5mdTZvcjgwQ2c3Q1Bnc0lvX1dxMDYyaDlxX1FBUW9Od2o0S0NQWE1wOWp3bmZyNFVRb0Q4ajRBQ2c3Q1Bnc0lnSjZXbGQ3eTNyblNBUW9Od2o0S0NMblc5cUN2cGNyWWV3b093ajRMQ043YS1hYWZvLXplcmdFS0FfSS1BQW9Od2o0S0NPanhvdkhyaE5yRlN3b053ajRLQ09MaDNJR0UtT2JYZmdvTndqNEtDSUNvNDZDeXRvZmNaQW9EOGo0QUNnN0NQZ3NJd2RuQ3E3VC13cW1DQVFvTndqNEtDSUw3czVhanNzX29EQW9Pd2o0TENPMkIzODZaXzZpMmd3RUtBX0ktQUFvTndqNEtDTV90aXVTLXJkWDBYZ29Od2o0S0NLakdtTHprOTlUSkF3b053ajRLQ0lqUTE3U1ZwZXFBT1FvRDhqNEFDaHVhUHhnS0ZrOThNVEV5TnpZd056Z3lPREk1Tnpjd056RXpNVEVLR1pvX0Znb1VUM3d5TWpNd05EUXdOekl4T1RnNU1qY3pNRElLRzVvX0dBb1dUM3d4TVRVNU5EQTJNVEV3TXpZd09EWXlNamN5TkFvYW1qOFhDaFZQZkRNMU9EYzRNVGMwTXpRMk16QTFPREF3T1RFS0dwb19Gd29WVDN3ek1EVXhOalEwTlRNeE5UY3dOemt5TVRjM0NocWFQeGNLRlU5OE5qTTJPVFE0TXprMU1EZ3pOREUyT1RnMk9Bb1ptajhXQ2hSUGZERXlNakE0TnpJMU16TXlOVGd3TVRRM09Rb2FtajhYQ2hWUGZEY3pPREkxTXpjME16WXpORFF3TlRVME1UVUtHNW9fR0FvV1Qzd3hOalkzTURNNE1qQXdNVE0yT1RNM09ESTVOd29hbWo4WENoVlBmRE01TVRFNU9ESTJOemd6TnpZNE9EZzVNalVLQV9JLUFBb0Q4ajRBRWcwQUJBZ01FQlFZSENBa0tETTBHZ1FJQUJBQkdnUUlBQkFDR2dRSUFCQURHZ1FJQkJBRkdnUUlCQkFHR2dRSUJCQUhHZ1FJQ0JBSkdnUUlDQkFLR2dRSUNCQUxHZ1FJREJBTkdnUUlEQkFPR2dRSURCQVBHZ1FJRUJBUkdnUUlFQkFTR2dRSUVCQVRHZ1FJRkJBVkdnUUlGQkFXR2dRSUZCQVhHZ1FJR0JBWkdnUUlHQkFhR2dRSUdCQWJHZ1FJSEJBZEdnUUlIQkFlR2dRSUhCQWZHZ1FJSUJBaEdnUUlJQkFpR2dRSUlCQWpHZ1FJSkJBbEdnUUlKQkFtR2dRSUpCQW5HZ1FJS0JBcEdnUUlLQkFxR2dRSUtCQXJHZ1FJS0JBc0dnUUlLQkF0R2dRSUtCQXVHZ1FJS0JBdkdnUUlLQkF3R2dRSUtCQXhHZ1FJS0JBeUdnUUlNeEFwR2dRSU14QXFHZ1FJTXhBckdnUUlNeEFzR2dRSU14QXRHZ1FJTXhBdUdnUUlNeEF2R2dRSU14QXdHZ1FJTXhBeEdnUUlNeEF5R2dRSU5CQXBHZ1FJTkJBcUdnUUlOQkFyR2dRSU5CQXNHZ1FJTkJBdEdnUUlOQkF1R2dRSU5CQXZHZ1FJTkJBd0dnUUlOQkF4R2dRSU5CQXlLZzBBQkFnTUVCUVlIQ0FrS0RNMA%3D%3D"
+        "continuation": "CB4SDRILYll4SXYyQXJ6SFkYACrKDDJzNkw2d3l3Q1FxdENRb0Q4ajRBQ2czQ1Bnb0k2c1hqeDhXbnZNSUZDZzdDUGdzSW8tekdnT200Nlp1c0FRb053ajRLQ0l5N3A2U1h5c1N2SVFvRDhqNEFDZzdDUGdzSTlxdkQwcExacHJQbEFRb053ajRLQ0tuYW5xbXRyNGV4TUFvTndqNEtDUF9jdzl2ajVwVHljUW9EOGo0QUNnN0NQZ3NJcDZxZHFzYWU0b1R4QVFvTndqNEtDSUNRa3B2UHd2LVpmZ29Od2o0S0NJZUM0Y3Z6bE4tNlpnb0Q4ajRBQ2czQ1Bnb0kyZENqZ0s2SndmNEdDZzNDUGdvSWlORFh0SldsNm9BNUNnN0NQZ3NJa3FtZTlxdnRxSmlpQVFvRDhqNEFDZzNDUGdvSW9ZdmpsTEdMOVBVX0NnM0NQZ29JdE9DR2pZN0JuT0pBQ2c3Q1Bnc0lub2I1c0tlUjJPSE9BUW9EOGo0QUNnN0NQZ3NJNzQtQzJxdVg4clRjQVFvTndqNEtDT3FlcS1xNTJfTE9BZ29Od2o0S0NQYm1wSzIwcGJub1VBb0Q4ajRBQ2c3Q1Bnc0lvX1dxMDYyaDlxX1FBUW9Nd2o0SkNMSEZwZFRKeXZzMENnN0NQZ3NJME5YTDMtdnQwWTJaQVFvRDhqNEFDZzdDUGdzSTFJMk83dld6ajhLb0FRb053ajRLQ0lMN3M1YWpzc19vREFvTndqNEtDTTM2MWNlcDc1R2lGd29EOGo0QUNnN0NQZ3NJN1lIZnpwbl9xTGFEQVFvT3dqNExDSm5ReFltWjdycTV0QUVLRGNJLUNnai10TG1kLTdxaXZ6UUtBX0ktQUFvT3dqNExDUHJpd3YtZ2w5bXgzd0VLRGNJLUNnaV9yNjIwM3BXYzhTUUtEY0ktQ2dqUDdZcmt2cTNWOUY0S0FfSS1BQW9ibWo4WUNoWlBmREV4TWpjMk1EYzRNamd5T1RjM01EY3hNekV4Q2htYVB4WUtGRTk4TWpJek1EUTBNRGN5TVRrNE9USTNNekF5Q2h1YVB4Z0tGazk4TVRFMU9UUXdOakV4TURNMk1EZzJNakkzTWpRS0dwb19Gd29WVDN3ek5UZzNPREUzTkRNME5qTXdOVGd3TURreENocWFQeGNLRlU5OE16QTFNVFkwTkRVek1UVTNNRGM1TWpFM053b2FtajhYQ2hWUGZEWXpOamswT0RNNU5UQTRNelF4TmprNE5qZ0tHWm9fRmdvVVQzd3hNakl3T0RjeU5UTXpNalU0TURFME56a0tHcG9fRndvVlQzdzNNemd5TlRNM05ETTJNelEwTURVMU5ERTFDaHVhUHhnS0ZrOThNVFkyTnpBek9ESXdNREV6Tmprek56Z3lPVGNLR3BvX0Z3b1ZUM3d6T1RFeE9UZ3lOamM0TXpjMk9EZzRPVEkxQ2dQeVBnQUtBX0ktQUJJTkFBUUlEQkFVR0J3Z0pDZ3pOQm9FQ0FBUUFSb0VDQUFRQWhvRUNBQVFBeG9FQ0FRUUJSb0VDQVFRQmhvRUNBUVFCeG9FQ0FnUUNSb0VDQWdRQ2hvRUNBZ1FDeG9FQ0F3UURSb0VDQXdRRGhvRUNBd1FEeG9FQ0JBUUVSb0VDQkFRRWhvRUNCQVFFeG9FQ0JRUUZSb0VDQlFRRmhvRUNCUVFGeG9FQ0JnUUdSb0VDQmdRR2hvRUNCZ1FHeG9FQ0J3UUhSb0VDQndRSGhvRUNCd1FIeG9FQ0NBUUlSb0VDQ0FRSWhvRUNDQVFJeG9FQ0NRUUpSb0VDQ1FRSmhvRUNDUVFKeG9FQ0NnUUtSb0VDQ2dRS2hvRUNDZ1FLeG9FQ0NnUUxCb0VDQ2dRTFJvRUNDZ1FMaG9FQ0NnUUx4b0VDQ2dRTUJvRUNDZ1FNUm9FQ0NnUU1ob0VDRE1RS1JvRUNETVFLaG9FQ0RNUUt4b0VDRE1RTEJvRUNETVFMUm9FQ0RNUUxob0VDRE1RTHhvRUNETVFNQm9FQ0RNUU1Sb0VDRE1RTWhvRUNEUVFLUm9FQ0RRUUtob0VDRFFRS3hvRUNEUVFMQm9FQ0RRUUxSb0VDRFFRTGhvRUNEUVFMeG9FQ0RRUU1Cb0VDRFFRTVJvRUNEUVFNaW9OQUFRSURCQVVHQndnSkNnek5B"
        }
       }
      ]
@@ -2012,7 +2088,7 @@
               "image": {
                "sources": [
                 {
-                 "url": "https://i.ytimg.com/vi/BYTxPFj44uo/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLDWO-Di9k7JUJoFmqwfj6E29ILUiw",
+                 "url": "https://i.ytimg.com/vi/P-vQWxKYxaE/hq720.jpg?sqp=-oaymwEVCIAFEOgCSFDyq4qpAwcVAACIQhgB&rs=AOn4CLAu8igEZr5K0yMefNF0mlU61rj2IA",
                  "width": 640,
                  "height": 360
                 }
@@ -2024,11 +2100,11 @@
                  "badges": [
                   {
                    "thumbnailBadgeViewModel": {
-                    "text": "3:31:19",
+                    "text": "3:18:32",
                     "badgeStyle": "THUMBNAIL_OVERLAY_BADGE_STYLE_DEFAULT",
                     "rendererContext": {
                      "accessibilityContext": {
-                      "label": "3 hours, 31 minutes, 19 seconds"
+                      "label": "3 hours, 18 minutes, 32 seconds"
                      }
                     }
                    }
@@ -2049,7 +2125,7 @@
             "metadata": {
              "lockupMetadataViewModel": {
               "title": {
-               "content": "Why the rush? - lo-fi beats for work/study / cat jazz"
+               "content": "You don’t have to hustle to be worthy. /Jazzy Lo-fi Beats for Relax, Coffee Time"
               },
               "metadata": {
                "contentMetadataViewModel": {
@@ -2093,7 +2169,7 @@
               }
              }
             },
-            "contentId": "BYTxPFj44uo",
+            "contentId": "P-vQWxKYxaE",
             "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
             "styling": {
              "layout": "LOCKUP_LAYOUT_VERTICAL",
@@ -2107,7 +2183,7 @@
               "onTap": {
                "innertubeCommand": {
                 "watchEndpoint": {
-                 "videoId": "BYTxPFj44uo",
+                 "videoId": "P-vQWxKYxaE",
                  "params": "wAEB8gUCCgDSBhoSGBoGCgJlbhABIgYKAmVuEAEqBgoCZW4QAQ%3D%3D",
                  "watchEndpointSupportedOnesieConfig": {
                   "html5PlaybackOnesieConfig": {
@@ -2410,7 +2486,7 @@
           "selected": true,
           "continuation": {
            "reloadContinuationData": {
-            "continuation": "Eg0SC2JZeEl2MkFyekhZGAYyVSIuIgtiWXhJdjJBcnpIWTAAeAKqAhpVZ3prdHg4bG04bzdzd2p6b1pWNEFhQUJBZzABQiFlbmdhZ2VtZW50LXBhbmVsLWNvbW1lbnRzLXNlY3Rpb24%3D",
+            "continuation": "Eg0SC2JZeEl2MkFyekhZGAYyVSIuIgtiWXhJdjJBcnpIWTAAeAKqAhpVZ3dKYXpNd00tZzJRSlNGWkFKNEFhQUJBZzABQiFlbmdhZ2VtZW50LXBhbmVsLWNvbW1lbnRzLXNlY3Rpb24%3D",
             "disableContinuationClickLogging": false
            }
           },
@@ -2458,7 +2534,7 @@
          "continuations": [
           {
            "reloadContinuationData": {
-            "continuation": "Eg0SC2JZeEl2MkFyekhZGAYyMiIuIgtiWXhJdjJBcnpIWTAAeAKqAhpVZ3prdHg4bG04bzdzd2p6b1pWNEFhQUJBZzAB",
+            "continuation": "Eg0SC2JZeEl2MkFyekhZGAYyMiIuIgtiWXhJdjJBcnpIWTAAeAKqAhpVZ3dKYXpNd00tZzJRSlNGWkFKNEFhQUJBZzAB",
             "disableContinuationClickLogging": false
            }
           }
@@ -3368,7 +3444,7 @@
            "target": {
             "videoId": "bYxIv2ArzHY"
            },
-           "dislikeParams": "Cg0KC2JZeEl2MkFyekhZEAAYASIMCJq2odgGEL_D1ZoDKAI%3D"
+           "dislikeParams": "Cg0KC2JZeEl2MkFyekhZEAAYASIMCK-3odgGEOTOntUDKAI%3D"
           }
          },
          "unauthenticatedCommand": {
@@ -3389,7 +3465,7 @@
                  "target": {
                   "videoId": "bYxIv2ArzHY"
                  },
-                 "dislikeParams": "Cg0KC2JZeEl2MkFyekhZEAAYASIMCJq2odgGEL_D1ZoDKAI%3D"
+                 "dislikeParams": "Cg0KC2JZeEl2MkFyekhZEAAYASIMCK-3odgGEOTOntUDKAI%3D"
                 }
                }
               ]
@@ -3408,7 +3484,7 @@
            "target": {
             "videoId": "bYxIv2ArzHY"
            },
-           "likeParams": "Cg0KC2JZeEl2MkFyekhZIAAoATIMCJq2odgGENP41JoDOAI%3D"
+           "likeParams": "Cg0KC2JZeEl2MkFyekhZIAAoATIMCK-3odgGEKL3ndUDOAI%3D"
           }
          },
          "unauthenticatedCommand": {
@@ -3429,7 +3505,7 @@
                  "target": {
                   "videoId": "bYxIv2ArzHY"
                  },
-                 "likeParams": "Cg0KC2JZeEl2MkFyekhZIAAoATIMCJq2odgGENP41JoDOAI%3D"
+                 "likeParams": "Cg0KC2JZeEl2MkFyekhZIAAoATIMCK-3odgGEKL3ndUDOAI%3D"
                 }
                }
               ]
@@ -4408,8 +4484,8 @@
     }
    ],
    "timestamp": {
-    "seconds": "1795709722",
-    "nanos": 895814819
+    "seconds": "1795709872",
+    "nanos": 34372729
    }
   }
  }

@@ -1,6 +1,11 @@
 package app.sapoche.core.tv
 
 import java.io.File
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -25,6 +30,47 @@ class TvFixturesTest {
                 val hit = re.find(text) ?: continue
                 fail("${file.name} holds $what: ${text.substring(hit.range.first, minOf(text.length, hit.range.last + 20))}")
             }
+        }
+    }
+
+    @Test
+    fun `every search card keeps its channel link`() {
+        val root = Json.parseToJsonElement(
+            checkNotNull(javaClass.getResource("/tv/search.json")).readText(),
+        )
+        val cards = mutableListOf<JsonObject>()
+        fun walk(e: JsonElement) {
+            when (e) {
+                is JsonObject -> {
+                    (e["lockupViewModel"] as? JsonObject)?.let { cards += it }
+                    e.values.forEach(::walk)
+                }
+                is JsonArray -> e.forEach(::walk)
+                else -> {}
+            }
+        }
+        walk(root)
+        val kinds = setOf("VIDEO", "SHORT", "MUSIC").map { "LOCKUP_CONTENT_TYPE_$it" }
+        val checked = cards.filter { (it["contentType"] as? JsonPrimitive)?.content in kinds }
+        assertTrue(checked.isNotEmpty(), "no video, short or music cards in search.json")
+        for (card in checked) {
+            val ids = mutableListOf<String>()
+            fun find(e: JsonElement) {
+                when (e) {
+                    is JsonObject -> {
+                        val item = e["menuNavigationItemRenderer"] as? JsonObject
+                        val text = item?.toString().orEmpty()
+                        if (item != null && "Go to channel" in text) {
+                            Regex(""""browseId":"(UC[\w-]+)"""").find(text)?.let { ids += it.groupValues[1] }
+                        }
+                        e.values.forEach(::find)
+                    }
+                    is JsonArray -> e.forEach(::find)
+                    else -> {}
+                }
+            }
+            find(card)
+            assertTrue(ids.isNotEmpty(), "${card["contentType"]} card has no 'Go to channel' item with a UC browseId")
         }
     }
 }
