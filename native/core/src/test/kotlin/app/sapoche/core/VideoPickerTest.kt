@@ -104,7 +104,7 @@ class VideoPickerTest {
 
     private val hdrAndSdr2160 = listOf(
         vp9(2160, 20000, codec = "vp09.02.51.10.01.09.16.09.00"),
-        vp9(2160, 18000),
+        vp9(2160, 25000),
     )
 
     @Test
