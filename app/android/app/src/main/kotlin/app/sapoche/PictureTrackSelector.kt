@@ -34,7 +34,9 @@ import app.sapoche.core.VideoSource
 class PictureTrackSelector private constructor(context: Context, choice: PictureChoice) :
     DefaultTrackSelector(context, PictureSelections(choice)) {
 
-    constructor(context: Context, ceiling: () -> Int, budgetKbps: () -> Long) : this(context, PictureChoice(ceiling, budgetKbps))
+    /** [hdr] says whether HDR streams may be chosen: only where the picture is drawn on a display that shows them (the TV). */
+    constructor(context: Context, ceiling: () -> Int, budgetKbps: () -> Long, hdr: () -> Boolean = { false }) :
+        this(context, PictureChoice(ceiling, budgetKbps, hdr))
 
     override fun selectVideoTrack(
         mappedTrackInfo: MappingTrackSelector.MappedTrackInfo,
@@ -64,7 +66,11 @@ class PictureTrackSelector private constructor(context: Context, choice: Picture
 
 /** Which stream of a song's picture is the one to play now. */
 @UnstableApi
-internal class PictureChoice(private val ceiling: () -> Int, private val budgetKbps: () -> Long) {
+internal class PictureChoice(
+    private val ceiling: () -> Int,
+    private val budgetKbps: () -> Long,
+    private val hdr: () -> Boolean = { false },
+) {
 
     /** The tallest to play now: what the person chose, as far as the phone, the network and the link allow. Cheap: asked about 100 times a second. */
     fun ceilingNow(): Int = VideoPicker.startCeiling(ceiling(), budgetKbps())
@@ -79,7 +85,7 @@ internal class PictureChoice(private val ceiling: () -> Int, private val budgetK
         val ceilingNow = ceilingNow()
         return synchronized(chosen) {
             chosen[key]?.takeIf { it.first == ceilingNow }?.second
-                ?: (VideoPicker.pick(streams, ceilingNow, budgetKbps())?.itag ?: streams.first().itag).also {
+                ?: (VideoPicker.pick(streams, ceilingNow, budgetKbps(), hdr = hdr())?.itag ?: streams.first().itag).also {
                     chosen[key] = Pair(ceilingNow, it)
                     EventLog.d("picture", "selected itag=$it of ${streams.size} (ceiling ${ceilingNow}p, budget ${budgetKbps()}kbps)")
                 }

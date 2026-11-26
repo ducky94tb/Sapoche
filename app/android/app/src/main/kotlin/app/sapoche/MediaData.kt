@@ -81,8 +81,16 @@ class MediaData(
         }
     }
 
-    /** For the player: sound through the caches, picture straight from YouTube. */
-    fun playerFactory(http: DataSource.Factory): DataSource.Factory {
+    /**
+     * For the player: sound through the caches, picture straight from YouTube. [manifest] makes the picture's manifest
+     * of a video id; the music's player takes the default, with the person's ceiling and no HDR, and the TV its own.
+     */
+    fun playerFactory(
+        http: DataSource.Factory,
+        manifest: (String) -> ByteArray = { videoId ->
+            streams.videoManifest(videoId, maxVideoHeight(), videoBudgetKbps(), PictureDecoders::decodable).toByteArray()
+        },
+    ): DataSource.Factory {
         val played = CacheDataSource.Factory()
             .setCache(caches.play)
             .setCacheKeyFactory(KEY)
@@ -96,9 +104,7 @@ class MediaData(
             .setUpstreamDataSourceFactory(played)
         val picture = resolving(http, caches.play)
         return DataSource.Factory {
-            Routed(sound.createDataSource(), picture.createDataSource(), device) { videoId ->
-                streams.videoManifest(videoId, maxVideoHeight(), videoBudgetKbps(), PictureDecoders::decodable).toByteArray()
-            }
+            Routed(sound.createDataSource(), picture.createDataSource(), device, manifest)
         }
     }
 
