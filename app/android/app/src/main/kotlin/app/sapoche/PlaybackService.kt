@@ -30,10 +30,8 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.LoadEventInfo
-import androidx.media3.exoplayer.dash.DashMediaSource
 import app.sapoche.core.PictureInfo
 import app.sapoche.core.VideoLevels
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
@@ -108,12 +106,7 @@ class PlaybackService : MediaLibraryService() {
 
         player = ExoPlayer.Builder(this, equalizerRenderers())
             .setTrackSelector(pictures)
-            .setMediaSourceFactory(
-                SapocheMediaSourceFactory(
-                    DefaultMediaSourceFactory(dataSourceFactory).setLoadErrorHandlingPolicy(PatientLoadErrorPolicy()),
-                    DashMediaSource.Factory(dataSourceFactory).setLoadErrorHandlingPolicy(PatientLoadErrorPolicy()),
-                ),
-            )
+            .setMediaSourceFactory(SapocheMediaSourceFactory.forPlayer(dataSourceFactory))
             .setLoadControl(loadControl)
             .setAudioAttributes(
                 AudioAttributes.Builder()

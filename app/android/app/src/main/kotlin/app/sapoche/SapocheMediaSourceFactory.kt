@@ -2,7 +2,10 @@ package app.sapoche
 
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
+import androidx.media3.datasource.DataSource
+import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
@@ -48,6 +51,16 @@ class SapocheMediaSourceFactory(
         /** The manifest of the picture of a song: "sapochd:<videoId>". */
         const val MANIFEST_SCHEME = "sapochd"
         const val VIDEO_FRAGMENT = "video"
+
+        /**
+         * The media sources of a player that reads through [dataSourceFactory] ("sapoche:" addresses resolved when
+         * opened): the sound as a plain stream, the picture as the made-up manifest, both patient with the network (see
+         * [PatientLoadErrorPolicy]). The music's player and the TV's are built from this one.
+         */
+        fun forPlayer(dataSourceFactory: DataSource.Factory) = SapocheMediaSourceFactory(
+            DefaultMediaSourceFactory(dataSourceFactory).setLoadErrorHandlingPolicy(PatientLoadErrorPolicy()),
+            DashMediaSource.Factory(dataSourceFactory).setLoadErrorHandlingPolicy(PatientLoadErrorPolicy()),
+        )
 
         fun isVideo(item: MediaItem): Boolean = item.localConfiguration?.uri?.fragment == VIDEO_FRAGMENT
 
