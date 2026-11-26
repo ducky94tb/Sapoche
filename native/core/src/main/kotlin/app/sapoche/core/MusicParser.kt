@@ -486,23 +486,6 @@ object MusicParser {
         return if (url.contains("googleusercontent.com")) SIZE.replace(url, "=w544-h544") else url
     }
 
-    /** The element under [path], where each step is a key of an object or a position in an array. */
-    private fun JsonElement?.at(vararg path: String): JsonElement? {
-        var node = this
-        for (step in path) {
-            node = when (node) {
-                is JsonObject -> node[step]
-                is JsonArray -> step.toIntOrNull()?.let { node.getOrNull(it) }
-                else -> null
-            } ?: return null
-        }
-        return node
-    }
-
-    private fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.contentOrNull
-
-    private fun JsonElement?.elements(): List<JsonElement> = (this as? JsonArray)?.toList() ?: emptyList()
-
     private fun JsonElement?.runs(): List<JsonElement> = at("runs").elements()
 
     /** The pieces of a line like "18 songs • 1 hour, 13 minutes", without the separators. */

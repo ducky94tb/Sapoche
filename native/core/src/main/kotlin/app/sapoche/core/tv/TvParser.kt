@@ -1,0 +1,192 @@
+package app.sapoche.core.tv
+
+import app.sapoche.core.at
+import app.sapoche.core.elements
+import app.sapoche.core.string
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
+
+/** Turns the answers of YouTube's TV client into plain models. Every read is null-safe: what is missing is dropped. */
+object TvParser {
+    private const val LIVE_BADGE = "THUMBNAIL_OVERLAY_BADGE_STYLE_LIVE"
+
+    fun page(root: JsonElement): TvPage {
+        val nudge = root.findAll("feedNudgeRenderer").firstOrNull()?.let {
+            val title = it.at("title").text() ?: return@let null
+            TvNudge(title, it.at("subtitle").text().orEmpty())
+        }
+        return TvPage(shelves(root), nudge)
+    }
+
+    /**
+     * A row's continuation answer: the first row of it with cards. YouTube's real answer is a
+     * `sectionListContinuation` holding the next rows; the older `horizontalListContinuation` holds one row's cards.
+     */
+    fun more(root: JsonElement): TvShelf? {
+        val list = root.at("continuationContents", "horizontalListContinuation")
+        if (list != null) {
+            val cards = list.at("items").elements().mapNotNull(::card)
+            if (cards.isEmpty()) return null
+            return TvShelf("", cards, list.at("continuations", "0", "nextContinuationData", "continuation").string())
+        }
+        return moreShelves(root).firstOrNull()
+    }
+
+    /** All the rows of a continuation answer. */
+    fun moreShelves(root: JsonElement): List<TvShelf> =
+        root.at("continuationContents", "sectionListContinuation", "contents").elements()
+            .flatMap { it.findAll("shelfRenderer") }
+            .mapNotNull(::shelf)
+
+    fun channel(id: String, root: JsonElement): TvChannel {
+        val header = root.findAll("channelHeaderRenderer").firstOrNull()
+        val handle = header.at("subtitle", "lineRenderer", "items").elements()
+            .mapNotNull { it.at("lineItemRenderer", "text").text() }
+            .firstOrNull { it.startsWith("@") }
+        return TvChannel(
+            id = id,
+            title = header.at("title").text().orEmpty(),
+            handle = handle,
+            avatarUrl = header.at("avatar", "thumbnails").largest(),
+            bannerUrl = header.at("backgroundImage", "thumbnails").largest(),
+            shelves = shelves(root),
+        )
+    }
+
+    fun watch(videoId: String, root: JsonElement): TvWatch {
+        val meta = root.findAll("videoMetadataRenderer").firstOrNull()
+        val owner = meta.at("owner", "videoOwnerRenderer") ?: root.findAll("videoOwnerRenderer").firstOrNull()
+        val next = root.findAll("singleColumnWatchNextResults").firstOrNull()
+        return TvWatch(
+            videoId = videoId,
+            title = meta.at("title").text().orEmpty(),
+            channel = owner.at("title").text(),
+            channelId = owner.at("navigationEndpoint", "browseEndpoint", "browseId").string(),
+            date = meta.at("dateText").text(),
+            related = next?.let(::shelves).orEmpty(),
+        )
+    }
+
+    /** A card from a `lockupViewModel` or a `tileRenderer`, given as itself or wrapped under its name; else null. */
+    fun card(item: JsonElement): TvCard? {
+        item.at("lockupViewModel")?.let { return lockup(it) }
+        item.at("tileRenderer")?.let { return tile(it) }
+        return when {
+            item.at("contentType").string()?.startsWith("LOCKUP_CONTENT_TYPE_") == true -> lockup(item)
+            item.at("contentType").string()?.startsWith("TILE_CONTENT_TYPE_") == true -> tile(item)
+            else -> null
+        }
+    }
+
+    private fun shelves(root: JsonElement): List<TvShelf> = root.findAll("shelfRenderer").mapNotNull(::shelf)
+
+    private fun shelf(node: JsonElement): TvShelf? {
+        val list = node.at("content", "horizontalListRenderer")
+        val cards = list.at("items").elements().mapNotNull(::card)
+        if (cards.isEmpty()) return null
+        val title = node.at("headerRenderer", "shelfHeaderRenderer", "avatarLockup", "avatarLockupRenderer", "title").text()
+        return TvShelf(
+            title.orEmpty(),
+            cards,
+            list.at("continuations", "0", "nextContinuationData", "continuation").string(),
+        )
+    }
+
+    private fun lockup(n: JsonElement): TvCard? {
+        val id = n.at("contentId").string()?.takeIf { it.isNotEmpty() } ?: return null
+        val meta = n.at("metadata", "lockupMetadataViewModel")
+        val title = meta.at("title", "content").string()?.takeIf { it.isNotEmpty() } ?: return null
+        val rows = meta.at("metadata", "contentMetadataViewModel", "metadataRows").elements()
+        fun part(row: Int, i: Int) = rows.getOrNull(row).at("metadataParts", i.toString(), "text", "content").string()
+        val image = n.at("contentImage", "thumbnailViewModel")
+        val overlays = image.at("overlays").elements()
+        val badgeViews = overlays.flatMap { it.at("thumbnailBottomOverlayViewModel", "badges").elements() }
+            .mapNotNull { it.at("thumbnailBadgeViewModel") }
+        val live = badgeViews.any { it.at("badgeStyle").string() == LIVE_BADGE }
+        val kind = when (n.at("contentType").string()) {
+            "LOCKUP_CONTENT_TYPE_VIDEO", "LOCKUP_CONTENT_TYPE_MUSIC" -> if (live) TvKind.LIVE else TvKind.VIDEO
+            "LOCKUP_CONTENT_TYPE_SHORT" -> TvKind.SHORT
+            "LOCKUP_CONTENT_TYPE_PLAYLIST" -> TvKind.PLAYLIST
+            "LOCKUP_CONTENT_TYPE_CHANNEL" -> TvKind.CHANNEL
+            else -> return null
+        }
+        val thumb = (image ?: n.at("contentImage", "collectionThumbnailViewModel", "primaryThumbnail", "thumbnailViewModel"))
+            .at("image", "sources").largest()
+        val channelId = n.at("rendererContext", "commandContext", "onLongPress").findAll("menuNavigationItemRenderer")
+            .firstOrNull { item -> item.at("text").text()?.trim().equals("Go to channel", ignoreCase = true) }
+            .at("navigationEndpoint", "browseEndpoint", "browseId").string()
+        return TvCard(
+            kind = kind,
+            id = id,
+            title = title,
+            channel = part(0, 0),
+            channelId = channelId,
+            thumbUrl = thumb,
+            duration = if (live) null else badgeViews.firstOrNull()?.at("text").string(),
+            views = part(1, 0),
+            age = part(1, 1),
+            badges = rows.flatMap { it.at("badges").elements() }
+                .mapNotNull { it.at("badgeViewModel", "badgeText").string() },
+        )
+    }
+
+    private fun tile(n: JsonElement): TvCard? {
+        val id = n.at("contentId").string()?.takeIf { it.isNotEmpty() } ?: return null
+        val meta = n.at("metadata", "tileMetadataRenderer")
+        val title = meta.at("title").text() ?: return null
+        val overlays = n.at("header", "tileHeaderRenderer", "thumbnailOverlays").elements()
+        val status = overlays.firstNotNullOfOrNull { it.at("thumbnailOverlayTimeStatusRenderer") }
+        val live = status.at("style").string() == "LIVE"
+        val kind = when (n.at("contentType").string()) {
+            "TILE_CONTENT_TYPE_VIDEO" -> if (live) TvKind.LIVE else TvKind.VIDEO
+            "TILE_CONTENT_TYPE_SHORTS" -> TvKind.SHORT
+            "TILE_CONTENT_TYPE_PLAYLIST" -> TvKind.PLAYLIST
+            "TILE_CONTENT_TYPE_CHANNEL" -> TvKind.CHANNEL
+            else -> return null
+        }
+        val lines = meta.at("lines").elements().map { it.at("lineRenderer", "items").elements() }
+        val first = lines.getOrNull(0)?.firstOrNull().at("lineItemRenderer", "text", "runs", "0")
+        val second = lines.getOrNull(1).orEmpty().mapNotNull { it.at("lineItemRenderer") }
+        val facts = second.mapNotNull { it.at("text").text() }.filter { it != "•" }
+        return TvCard(
+            kind = kind,
+            id = id,
+            title = title,
+            channel = first.at("text").string(),
+            channelId = first.at("navigationEndpoint", "browseEndpoint", "browseId").string(),
+            thumbUrl = n.at("header", "tileHeaderRenderer", "thumbnail", "thumbnails").largest(),
+            duration = if (live) null else status.at("text", "simpleText").string(),
+            views = facts.getOrNull(0),
+            age = facts.getOrNull(1),
+            resumePercent = overlays.firstNotNullOfOrNull { it.at("thumbnailOverlayResumePlaybackRenderer") }
+                .at("percentDurationWatched").let { (it as? JsonPrimitive)?.intOrNull },
+            badges = second.mapNotNull { it.at("badge", "metadataBadgeRenderer", "label").string() },
+        )
+    }
+
+    /** The widest picture of a list of `{url, width}`. */
+    private fun JsonElement?.largest(): String? =
+        elements().maxByOrNull { (it.at("width") as? JsonPrimitive)?.intOrNull ?: 0 }.at("url").string()
+
+    /** A text that is `simpleText` or a list of `runs`, joined. */
+    private fun JsonElement?.text(): String? =
+        at("simpleText").string()
+            ?: at("runs").elements().joinToString("") { it.at("text").string().orEmpty() }.takeIf { it.isNotEmpty() }
+
+    /** Every value under [key], wherever it is in the tree; a match is not searched further. */
+    private fun JsonElement?.findAll(key: String): List<JsonElement> {
+        val found = ArrayList<JsonElement>()
+        fun walk(node: JsonElement) {
+            when (node) {
+                is JsonObject -> node.forEach { (k, v) -> if (k == key) found += v else walk(v) }
+                is JsonArray -> node.forEach(::walk)
+                else -> Unit
+            }
+        }
+        this?.let(::walk)
+        return found
+    }
+}

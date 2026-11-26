@@ -306,18 +306,4 @@ class PrefetchedVisitors(
     }
 }
 
-private fun JsonElement?.at(vararg path: String): JsonElement? {
-    var node = this
-    for (step in path) {
-        node = when (node) {
-            is JsonObject -> node[step]
-            is JsonArray -> step.toIntOrNull()?.let { node.getOrNull(it) }
-            else -> null
-        } ?: return null
-    }
-    return node
-}
-
-private fun JsonElement?.string(): String? = (this as? JsonPrimitive)?.contentOrNull
 private fun JsonElement?.bool(): Boolean? = (this as? JsonPrimitive)?.booleanOrNull
-private fun JsonElement?.elements(): List<JsonElement> = (this as? JsonArray)?.toList() ?: emptyList()
