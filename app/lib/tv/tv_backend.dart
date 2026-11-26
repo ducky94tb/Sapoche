@@ -1,0 +1,70 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter/services.dart';
+
+import 'tv_models.dart';
+
+/// The TV's way to the native side. Errors arrive as [PlatformException] with code `network` or `youtube`.
+abstract class TvBackend {
+  Future<bool> isTv();
+  Future<TvPage> home();
+  Future<TvPage> search(String query);
+  Future<List<TvShelf>> more(String token);
+  Future<TvChannelPage> channel(String id);
+  Future<List<String>> suggest(String query);
+
+  /// What the person said to the system's speech recognizer; null when nothing was heard or it was cancelled.
+  Future<String?> voiceSearch();
+
+  /// Plays [card] full screen; answers the id of the last video played when the player closes.
+  Future<String> play(TvCard card);
+}
+
+class ChannelTvBackend implements TvBackend {
+  static const _channel = MethodChannel('app.sapoche/tv');
+
+  @override
+  Future<bool> isTv() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      return await _channel.invokeMethod<bool>('isTv') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Map<Object?, Object?> _asMap(Object? v) => (v as Map).cast<Object?, Object?>();
+
+  @override
+  Future<TvPage> home() async => TvPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('home')));
+
+  @override
+  Future<TvPage> search(String query) async =>
+      TvPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('search', {'query': query})));
+
+  @override
+  Future<List<TvShelf>> more(String token) async =>
+      TvShelf.listFrom(await _channel.invokeMethod<Object?>('more', {'token': token}));
+
+  @override
+  Future<TvChannelPage> channel(String id) async =>
+      TvChannelPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('channel', {'id': id})));
+
+  @override
+  Future<List<String>> suggest(String query) async {
+    final list = await _channel.invokeMethod<List<Object?>>('suggest', {'query': query});
+    return [for (final s in list ?? const []) if (s is String) s];
+  }
+
+  @override
+  Future<String?> voiceSearch() => _channel.invokeMethod<String>('voiceSearch');
+
+  @override
+  Future<String> play(TvCard card) async =>
+      await _channel.invokeMethod<String>('play', {
+        'videoId': card.id,
+        'kind': card.kind.name.toUpperCase(),
+        'title': card.title,
+        'channel': card.channel,
+      }) ??
+      card.id;
+}

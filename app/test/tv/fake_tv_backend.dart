@@ -1,0 +1,72 @@
+import 'package:sapoche/tv/tv_backend.dart';
+import 'package:sapoche/tv/tv_models.dart';
+
+/// In-memory [TvBackend]: answers are settable, calls are recorded, and [failWith] makes every call throw.
+class FakeTvBackend implements TvBackend {
+  final calls = <String>[];
+  Object? failWith;
+
+  bool tv = true;
+  TvPage homeValue = const TvPage(shelves: []);
+  TvPage searchValue = const TvPage(shelves: []);
+  List<TvShelf> moreValue = const [];
+  TvChannelPage channelValue = const TvChannelPage(id: 'UC', title: 'Channel');
+  List<String> suggestValue = const [];
+  String? voiceValue;
+
+  /// What [play] answers; null means the card's own id.
+  String? playedValue;
+
+  Future<void> _record(String call) async {
+    calls.add(call);
+    if (failWith != null) throw failWith!;
+  }
+
+  @override
+  Future<bool> isTv() async {
+    await _record('isTv');
+    return tv;
+  }
+
+  @override
+  Future<TvPage> home() async {
+    await _record('home');
+    return homeValue;
+  }
+
+  @override
+  Future<TvPage> search(String query) async {
+    await _record('search $query');
+    return searchValue;
+  }
+
+  @override
+  Future<List<TvShelf>> more(String token) async {
+    await _record('more $token');
+    return moreValue;
+  }
+
+  @override
+  Future<TvChannelPage> channel(String id) async {
+    await _record('channel $id');
+    return channelValue;
+  }
+
+  @override
+  Future<List<String>> suggest(String query) async {
+    await _record('suggest $query');
+    return suggestValue;
+  }
+
+  @override
+  Future<String?> voiceSearch() async {
+    await _record('voiceSearch');
+    return voiceValue;
+  }
+
+  @override
+  Future<String> play(TvCard card) async {
+    await _record('play ${card.id}');
+    return playedValue ?? card.id;
+  }
+}

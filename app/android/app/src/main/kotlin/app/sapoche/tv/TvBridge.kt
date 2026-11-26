@@ -1,0 +1,164 @@
+package app.sapoche.tv
+
+import android.app.Activity
+import android.app.UiModeManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.speech.RecognizerIntent
+import app.sapoche.EventLog
+import app.sapoche.SapocheApp
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+
+/**
+ * The channel `app.sapoche/tv`, between the TV's Flutter screens and the TV's native side. It is separate from
+ * `SapocheBridge` and does not touch the music player. Failures reach Dart as `PlatformException(code: "network" |
+ * "youtube")`: the first when YouTube cannot be reached, the second when it answered with something unusable.
+ */
+class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger) : MethodChannel.MethodCallHandler {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Waits for the player to close; answers the id of the last video played, or null. */
+    private var playerClosed: CompletableDeferred<String?>? = null
+
+    /** Waits for the speech recognizer to close; answers what was said, or null. */
+    private var spoken: CompletableDeferred<String?>? = null
+
+    init {
+        MethodChannel(messenger, CHANNEL).setMethodCallHandler(this)
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        scope.launch {
+            try {
+                result.success(handle(call))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                EventLog.d("tv", "${call.method} failed: ${e.javaClass.simpleName}: ${e.message}")
+                result.error("network", e.message ?: e.javaClass.simpleName, null)
+            } catch (e: Exception) {
+                EventLog.d("tv", "${call.method} failed: ${e.javaClass.simpleName}: ${e.message}")
+                result.error("youtube", e.message ?: e.javaClass.simpleName, null)
+            }
+        }
+    }
+
+    private suspend fun handle(call: MethodCall): Any? {
+        return when (call.method) {
+            "isTv" -> isTv()
+            "home" -> TvJson.page(io { SapocheApp.tv.home() })
+            "search" -> TvJson.page(io { SapocheApp.tv.search(call.argument<String>("query").orEmpty()) })
+            "more" -> TvJson.shelves(io { SapocheApp.tv.more(call.argument<String>("token").orEmpty()) })
+            "channel" -> TvJson.channel(io { SapocheApp.tv.channel(call.argument<String>("id").orEmpty()) })
+            "suggest" -> suggest(call.argument<String>("query").orEmpty())
+            "voiceSearch" -> voiceSearch()
+            "play" -> play(call)
+            else -> throw IllegalArgumentException("Unknown TV method ${call.method}")
+        }
+    }
+
+    private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }
+
+    private fun isTv(): Boolean {
+        val modes = activity.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+        return modes?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+            activity.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    }
+
+    /** Completions of a half-typed search; empty when YouTube cannot be reached, since they are only a help. */
+    private suspend fun suggest(query: String): List<String> {
+        if (query.isBlank()) return emptyList()
+        return try {
+            io { SapocheApp.resolver.suggest(query.trim()) }.take(SUGGESTION_LIMIT)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /** Opens the system's speech recognizer in the app's language; null when there is none or it was cancelled. */
+    private suspend fun voiceSearch(): String? {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (SapocheApp.language.value == "vi") "vi-VN" else "en-US")
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        if (intent.resolveActivity(activity.packageManager) == null) return null
+        spoken?.complete(null)
+        val answer = CompletableDeferred<String?>()
+        spoken = answer
+        try {
+            @Suppress("DEPRECATION")
+            activity.startActivityForResult(intent, VOICE_REQUEST)
+        } catch (e: Exception) {
+            spoken = null
+            return null
+        }
+        return answer.await()
+    }
+
+    /** Opens the player on a card; answers when it closes, with the id of the last video it played. */
+    private suspend fun play(call: MethodCall): String {
+        val videoId = call.argument<String>("videoId").orEmpty()
+        val card = TvCardArgs(
+            videoId,
+            call.argument<String>("kind") ?: "VIDEO",
+            call.argument<String>("title").orEmpty(),
+            call.argument<String>("channel"),
+        )
+        playerClosed?.complete(null)
+        val closed = CompletableDeferred<String?>()
+        playerClosed = closed
+        TvPlayerActivity.start(activity, card)
+        return closed.await() ?: videoId
+    }
+
+    /** An activity this bridge started closed. Called by MainActivity beside the bridge of the music screens. */
+    fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        when (requestCode) {
+            TvPlayerActivity.REQUEST_CODE -> {
+                val id = data?.getStringExtra(TvPlayerActivity.RESULT_VIDEO_ID)
+                playerClosed?.complete(id)
+                playerClosed = null
+            }
+            VOICE_REQUEST -> {
+                val said = if (resultCode == Activity.RESULT_OK) {
+                    data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.takeIf { it.isNotBlank() }
+                } else {
+                    null
+                }
+                spoken?.complete(said)
+                spoken = null
+            }
+        }
+    }
+
+    fun dispose() {
+        playerClosed?.complete(null)
+        spoken?.complete(null)
+        playerClosed = null
+        spoken = null
+        scope.cancel()
+    }
+
+    private companion object {
+        const val CHANNEL = "app.sapoche/tv"
+        const val VOICE_REQUEST = 0x7E2
+        const val SUGGESTION_LIMIT = 8
+    }
+}

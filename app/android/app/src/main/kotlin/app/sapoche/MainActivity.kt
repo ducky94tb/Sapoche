@@ -9,6 +9,7 @@ import io.flutter.embedding.engine.FlutterShellArgs
 class MainActivity : FlutterActivity() {
 
     private var bridge: SapocheBridge? = null
+    private var tvBridge: app.sapoche.tv.TvBridge? = null
 
     /**
      * Impeller needs Vulkan 1.1; without it it draws with OpenGL ES, and there the first frame compiles its pipelines for
@@ -24,6 +25,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         bridge = SapocheBridge(this, flutterEngine.dartExecutor.binaryMessenger, flutterEngine.renderer).also { it.onLink(intent?.data); it.onOpenChat(intent) }
+        tvBridge = app.sapoche.tv.TvBridge(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -37,6 +39,7 @@ class MainActivity : FlutterActivity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         bridge?.onActivityResult(requestCode, resultCode, data)
+        tvBridge?.onActivityResult(requestCode, resultCode, data)
     }
 
     @Deprecated("The permission dialog answers through the framework callback")
@@ -86,6 +89,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         bridge?.dispose()
         bridge = null
+        tvBridge?.dispose()
+        tvBridge = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }
