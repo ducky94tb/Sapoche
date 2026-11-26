@@ -78,6 +78,14 @@
                 <data android:scheme="https" android:host="${serverHost}" android:pathPrefix="/join/"/>
             </intent-filter>
         </activity>
+        <!-- The TV's full-screen player, started by the TV interface only -->
+        <activity
+            android:name=".tv.TvPlayerActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/TvPlayerTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true" />
         <service
             android:name=".PlaybackService"
             android:exported="true"

@@ -19,6 +19,7 @@ import app.sapoche.core.SongNames
 import app.sapoche.core.StreamHosts
 import app.sapoche.core.UpdateClient
 import app.sapoche.core.VideoPicker
+import app.sapoche.core.tv.TvClient
 import app.sapoche.sync.ListenBrainzHttp
 import app.sapoche.sync.LastFmService
 import app.sapoche.sync.ListenBrainzService
@@ -64,6 +65,7 @@ class SapocheApp : Application() {
         downloader = Downloader(library, mediaData::download, { EventLog.d("download", it) }, ::hasInternet) { id ->
             withContext(Dispatchers.IO) { caches.downloads.removeResource(id) }
         }
+        tv = TvClient(region = ::phoneRegion, language = { language.value })
         val music = MusicClient(region = ::phoneRegion)
         musicFeed = MusicFeed(music, LyricsClient(), LyricsStore(File(cacheDir, "lyrics")))
         val scrobbleScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -227,6 +229,10 @@ class SapocheApp : Application() {
         lateinit var lastFm: Scrobbler
             private set
         lateinit var lastFmService: LastFmService
+            private set
+
+        /** Asks YouTube as its TV app does: the TV interface's rows, searches, channels and what plays after a video. */
+        lateinit var tv: TvClient
             private set
 
         /** Songs to offer and to carry on with. */

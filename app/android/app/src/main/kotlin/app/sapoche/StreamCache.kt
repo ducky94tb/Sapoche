@@ -3,6 +3,7 @@ package app.sapoche
 import app.sapoche.core.AudioPicker
 import app.sapoche.core.AudioQuality
 import app.sapoche.core.AudioSource
+import app.sapoche.core.CaptionTrack
 import app.sapoche.core.InnertubePlayer
 import app.sapoche.core.Probe
 import app.sapoche.core.ProbeResult
@@ -53,6 +54,7 @@ class StreamCache(
         val videos: List<VideoSource>,
         val resolvedAtMs: Long,
         val durationMs: Long = 0,
+        val captions: List<CaptionTrack> = emptyList(),
     ) {
         val url get() = best.url
     }
@@ -133,6 +135,15 @@ class StreamCache(
             throw IOException("Could not get a working video stream for $videoId after $MAX_ATTEMPTS attempts ($lastProblem)")
         }
     }
+
+    /** The picture streams of [videoId], from the same resolve as the rest of its addresses; resolves when none is kept. */
+    fun videos(videoId: String): List<VideoSource> = entry(videoId).videos
+
+    /**
+     * The subtitle tracks of [videoId]. Their addresses are signed and do not last, so they are taken from the resolve the
+     * streams are read from now, resolving again when it is too old, and only right before the player reads them.
+     */
+    fun captions(videoId: String): List<CaptionTrack> = entry(videoId).captions
 
     /** The address a stream of the manifest is read from, which [videoUrl] turns into the real one when it is opened. */
     fun videoAddress(videoId: String, itag: Int) = "${SapocheMediaSourceFactory.VIDEO_SCHEME}:$videoId/$itag"
@@ -217,7 +228,7 @@ class StreamCache(
             var waited = false
             try {
                 val resolved = resolver.resolve(videoId)
-                val entry = Entry(resolved.best, resolved.all, resolved.videos, System.currentTimeMillis(), resolved.track.durationSec * 1000L)
+                val entry = Entry(resolved.best, resolved.all, resolved.videos, System.currentTimeMillis(), resolved.track.durationSec * 1000L, resolved.captions)
                 if (resolved.via == InnertubePlayer.VIA) {
                     // The addresses of the app API have not been seen to break, so the song starts at once and the probe runs
                     // beside it; if it finds the address broken, the address is dropped and the player's own retry (see

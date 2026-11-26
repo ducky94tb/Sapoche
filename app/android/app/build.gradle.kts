@@ -109,6 +109,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-exoplayer-dash:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")
+    // The TV's player draws the picture on a SurfaceView of its own, with captions above it
+    implementation("androidx.media3:media3-ui:1.11.1")
     // Streams are fetched with the same OkHttp as the resolver, so both reach YouTube from the same address
     implementation("androidx.media3:media3-datasource-okhttp:1.11.1")
     // Squeezes the videos sent in the chat, on the phone's own encoders
