@@ -127,7 +127,7 @@ write-back is phase 3, each with its own plan).
       val date: String?, val related: List<TvShelf>)
   object TvParser {
       fun page(root: JsonElement): TvPage
-      fun more(root: JsonElement): TvShelf?        // a row's continuation answer: its cards and next token
+      fun more(root: JsonElement): List<TvShelf>  // a continuation answer: shelves; an untitled one extends the asking row (R6)
       fun channel(id: String, root: JsonElement): TvChannel
       fun watch(videoId: String, root: JsonElement): TvWatch
       fun card(item: JsonElement): TvCard?          // a lockupViewModel or a tileRenderer, else null
@@ -194,7 +194,7 @@ the shelves found anywhere under `singleColumnWatchNextResults`. Nudge: `feedNud
       transport: InnertubeTransport = OkHttpTvTransport()) {
       suspend fun home(): TvPage                    // browse "default"
       suspend fun search(query: String): TvPage     // search
-      suspend fun more(token: String): TvShelf?     // browse {continuation}
+      suspend fun more(token: String): List<TvShelf> // search {continuation} (R6)
       suspend fun channel(id: String): TvChannel    // browse {browseId: id}
       suspend fun watch(videoId: String): TvWatch   // next {videoId}
       companion object { const val CLIENT_NAME = "TVHTML5"; const val CLIENT_ID = 7; const val CLIENT_VERSION = "7.20251119.10.00" }
@@ -351,7 +351,7 @@ the shelves found anywhere under `singleColumnWatchNextResults`. Nudge: `feedNud
 - Consumes: `SapocheApp.tv` (Task 7),
   `TvPlayerActivity.start` (Task 7).
 - Produces — channel `app.sapoche/tv`, methods and answers (maps as `TvJson` writes them, keys = the Kotlin field names):
-  `isTv() → bool`, `home() → page`, `search({query}) → page`, `more({token}) → shelf|null`, `channel({id}) → channel`,
+  `isTv() → bool`, `home() → page`, `search({query}) → page`, `more({token}) → List<shelf>`, `channel({id}) → channel`,
   `suggest({query}) → List<String>` (existing `SapocheApp.resolver.suggest`), `voiceSearch() → String?`
   (`RecognizerIntent.ACTION_RECOGNIZE_SPEECH` with the app language; null when none or cancelled),
   `play({videoId, kind, title, channel}) → String` (the videoId of the last video played, when the player closes).
@@ -366,7 +366,7 @@ the shelves found anywhere under `singleColumnWatchNextResults`. Nudge: `feedNud
   class TvChannelPage { final String id, title; final String? handle, avatarUrl, bannerUrl; final List<TvShelf> shelves; }
   abstract class TvBackend {
     Future<bool> isTv(); Future<TvPage> home(); Future<TvPage> search(String query);
-    Future<TvShelf?> more(String token); Future<TvChannelPage> channel(String id);
+    Future<List<TvShelf>> more(String token); Future<TvChannelPage> channel(String id);
     Future<List<String>> suggest(String query); Future<String?> voiceSearch();
     Future<String> play(TvCard card);
   }
@@ -425,7 +425,9 @@ the shelves found anywhere under `singleColumnWatchNextResults`. Nudge: `feedNud
 - Produces:
   `class TvShell` (menu: Home, Search, Settings; phase 2 adds Subscriptions and Library), `enum TvSection { home, search, settings }`;
   `class TvRows extends StatefulWidget { TvRows({required List<TvShelf> shelves, required TvBackend tv, required void Function(TvCard) onOpen, Widget? header}); }`
-  (vertical list of `TvRow`, loads a row's `more` when focus is within 3 cards of its end, loads nothing else);
+  (vertical list of `TvRow`; when focus is within 2 rows of the last row, loads the first not-yet-used `more` token from
+  the top: an untitled returned shelf adds its cards to the row whose token it was, titled shelves are added at the
+  bottom; each token is used once (R6));
   `class TvCardView` (16:9 thumbnail with duration badge, red resume bar at `resumePercent`, LIVE badge, title in 2 lines,
   channel · views · age in 1 line; focused = scale 1.08 and a 3 px outline in the accent colour, 120 ms);
   `Future<void> openCard(BuildContext, TvBackend, TvCard)` — VIDEO/SHORT/LIVE → `tv.play`, CHANNEL → channel page
@@ -443,7 +445,8 @@ the shelves found anywhere under `singleColumnWatchNextResults`. Nudge: `feedNud
   - `coming back from the player keeps focus on the card that opened it` (fake `play` completes; the same card is focused).
   - `back on Home's menu asks before leaving`.
   - `playlist cards are not shown and an emptied row is dropped`.
-  - `a row loads more when focus nears its end, once` (fake `more` called once with the shelf's token).
+  - `more rows load when focus nears the bottom, once per token` (fake `more` called once with the first shelf's token;
+    its titled shelves appear below, an untitled one extends that row).
 - [ ] **Step 2: Run** `flutter test test/tv/tv_shell_test.dart` — FAIL.
 - [ ] **Step 3: Implement** with `Focus`/`FocusTraversalGroup` and `Shortcuts`/`Actions` for `LogicalKeyboardKey.select`,
   `enter`, `gameButtonA` (OK) and `goBack`/`escape` (Back). Thumbnails through the app's existing cached image path,
