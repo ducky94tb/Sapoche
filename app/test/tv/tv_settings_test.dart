@@ -191,7 +191,8 @@ void main() {
 
   testWidgets('Back on the page goes to the menu and the page keeps something focused', (tester) async {
     await open(tester);
-    await press(tester, LogicalKeyboardKey.escape);
+    await tester.binding.handlePopRoute(); // Back, as Android delivers it
+    await tester.pumpAndSettle();
     expect(find.text('Language'), findsOneWidget);
     expect(FocusManager.instance.primaryFocus, isNotNull);
     expect(find.text('Leave Sapoche?'), findsNothing);

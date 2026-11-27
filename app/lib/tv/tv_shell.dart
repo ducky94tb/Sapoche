@@ -21,6 +21,9 @@ enum TvSection { home, search, settings }
 ///
 /// Focus is either in the menu or in the page. ← from the page's left edge opens the menu (which widens to show its
 /// labels), → goes back to where the page had focus. Back goes page → menu → Home → "Leave Sapoche?".
+///
+/// Back has one source: the system back (the route's pop, through [PopScope]). The Back key itself is left to Android,
+/// which turns one press into one system back; acting on the key too made one press act twice.
 class TvShell extends StatefulWidget {
   const TvShell({
     super.key,
@@ -107,9 +110,8 @@ class _TvShellState extends State<TvShell> {
     });
   }
 
-  /// True from a Back key going down until it comes up: Android turns an unhandled key-up into a second Back.
-  var _backHeld = false;
-
+  /// One step up for one system back. The question is a route of its own: a system back while it shows closes it, as
+  /// Stay does, and does not come here.
   Future<void> _back() async {
     if (!_menu.hasFocus) return _focusMenu();
     if (_section != TvSection.home) {
@@ -139,16 +141,8 @@ class _TvShellState extends State<TvShell> {
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     final key = event.logicalKey;
-    if (isBackKey(key)) {
-      // One press acts once: its repeats and its release are consumed so that the system does not act on them
-      if (event is KeyDownEvent) {
-        _backHeld = true;
-        _back();
-      } else if (event is KeyUpEvent) {
-        _backHeld = false;
-      }
-      return KeyEventResult.handled;
-    }
+    // Not ours: Android turns the unhandled key into the system back, which [PopScope] receives
+    if (isBackKey(key)) return KeyEventResult.ignored;
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.arrowLeft && !_menu.hasFocus) {
       _focusMenu();
@@ -165,7 +159,7 @@ class _TvShellState extends State<TvShell> {
   Widget build(BuildContext context) => PopScope(
     canPop: false,
     onPopInvokedWithResult: (didPop, _) {
-      if (!didPop && !_backHeld) _back();
+      if (!didPop) _back();
     },
     child: Focus(
       autofocus: true,

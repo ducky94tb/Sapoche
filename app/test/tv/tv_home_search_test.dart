@@ -319,7 +319,8 @@ void main() {
   testWidgets('Back from Search goes to the menu', (tester) async {
     await openSignedOut(tester);
     expect(focusIsOnKeyboard(), isTrue);
-    await press(tester, LogicalKeyboardKey.escape);
+    await tester.binding.handlePopRoute(); // Back, as Android delivers it
+    await tester.pumpAndSettle();
     expect(focusIsOnKeyboard(), isFalse);
     expect(FocusManager.instance.primaryFocus, isNotNull);
   });

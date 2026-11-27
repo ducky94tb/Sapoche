@@ -7,7 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sapoche/data/app_settings.dart';
 import 'package:sapoche/data/update_controller.dart';
 import '../fake_backend.dart';
+import 'package:sapoche/tv/tv_app.dart';
 import 'package:sapoche/tv/tv_card_view.dart';
+import 'package:sapoche/tv/tv_channel.dart';
 import 'package:sapoche/tv/tv_models.dart';
 import 'package:sapoche/tv/tv_shell.dart';
 
@@ -65,6 +67,46 @@ Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyEvent(key);
   await tester.pumpAndSettle();
 }
+
+/// Back as Android delivers it to the app: the system back (the shell ignores the Back key itself).
+Future<void> systemBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
+/// The platform calls made, SystemNavigator.pop among them.
+List<MethodCall> recordSystem(WidgetTester tester) {
+  final calls = <MethodCall>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      calls.add(call);
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
+  return calls;
+}
+
+bool leftApp(List<MethodCall> calls) =>
+    calls.any((c) => c.method == 'SystemNavigator.pop');
+
+/// The text of the dialog button that has focus.
+String? focusedButton() {
+  final button = FocusManager.instance.primaryFocus?.context
+      ?.findAncestorWidgetOfExactType<TextButton>();
+  final child = button?.child;
+  return child is Text ? child.data : null;
+}
+
+/// The physical key sent with a simulated KEYCODE_BACK. The key simulator knows no Android scan code for Back (a real
+/// remote's is synthesized), so any known one stands in; the TV code looks only at the logical key, goBack.
+const backScanKey = PhysicalKeyboardKey.escape;
 
 void main() {
   testWidgets(
@@ -167,12 +209,12 @@ void main() {
           shelf('A', ['a1', 'a2']),
         ],
       );
-      await press(tester, LogicalKeyboardKey.escape); // menu
+      await systemBack(tester); // menu
       await press(tester, LogicalKeyboardKey.arrowDown);
       await press(tester, LogicalKeyboardKey.arrowDown);
       await press(tester, LogicalKeyboardKey.select); // Settings
-      await press(tester, LogicalKeyboardKey.escape); // its menu
-      await press(tester, LogicalKeyboardKey.escape); // Home, menu
+      await systemBack(tester); // its menu
+      await systemBack(tester); // Home, menu
       await press(tester, LogicalKeyboardKey.arrowRight);
       expect(focusedCard(), isNotNull);
     },
@@ -291,47 +333,164 @@ void main() {
     },
   );
 
-  testWidgets('one press of Back acts once, by key or by the system', (
-    tester,
-  ) async {
+  testWidgets(
+    'a Back key alone is ignored: Android turns it into the system back',
+    (tester) async {
+      final calls = recordSystem(tester);
+      await open(
+        tester,
+        shelves: [
+          shelf('A', ['a1']),
+        ],
+      );
+      // A remote's Back (Android KEYCODE_BACK) and a keyboard's Escape
+      final keys = {
+        LogicalKeyboardKey.goBack: backScanKey,
+        LogicalKeyboardKey.escape: PhysicalKeyboardKey.escape,
+      };
+      for (final MapEntry(key: key, value: physical) in keys.entries) {
+        // One press: down, repeat, up; none of them is handled
+        expect(
+          await tester.sendKeyDownEvent(key, physicalKey: physical),
+          isFalse,
+          reason: '$key down',
+        );
+        expect(
+          await tester.sendKeyRepeatEvent(key, physicalKey: physical),
+          isFalse,
+          reason: '$key repeat',
+        );
+        expect(
+          await tester.sendKeyUpEvent(key, physicalKey: physical),
+          isFalse,
+          reason: '$key up',
+        );
+        await tester.pumpAndSettle();
+        expect(focusedCard(), 'a1');
+        expect(find.text('Leave Sapoche?'), findsNothing);
+      }
+      expect(leftApp(calls), isFalse);
+    },
+  );
+
+  testWidgets(
+    "back on Home's menu asks before leaving; Back again only closes the question",
+    (tester) async {
+      final calls = recordSystem(tester);
+      await open(
+        tester,
+        shelves: [
+          shelf('A', ['a1']),
+        ],
+      );
+      await systemBack(tester);
+      expect(focusedCard(), isNull); // in the page: back goes to the menu
+      expect(find.text('Leave Sapoche?'), findsNothing);
+      await systemBack(tester);
+      expect(find.text('Leave Sapoche?'), findsOneWidget);
+      expect(find.text('Leave'), findsOneWidget);
+      expect(focusedButton(), 'Stay');
+      // The question is a route of its own: the system back closes it (= Stay), and only it
+      await systemBack(tester);
+      expect(find.text('Leave Sapoche?'), findsNothing);
+      expect(find.byType(TvShell), findsOneWidget);
+      expect(find.byKey(const ValueKey('card-a1')), findsOneWidget);
+      expect(focusedButton(), isNull);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv-menu-home');
+      expect(leftApp(calls), isFalse);
+      // Asked again, Stay by OK closes it too
+      await systemBack(tester);
+      expect(find.text('Leave Sapoche?'), findsOneWidget);
+      await press(tester, LogicalKeyboardKey.select);
+      expect(find.text('Leave Sapoche?'), findsNothing);
+      expect(find.byType(TvShell), findsOneWidget);
+      expect(leftApp(calls), isFalse);
+    },
+  );
+
+  testWidgets('Leave leaves the app', (tester) async {
+    final calls = recordSystem(tester);
     await open(
       tester,
       shelves: [
         shelf('A', ['a1']),
       ],
     );
-    // Key: down, repeat, up from a card: the menu, not also the dialog
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
-    // The system's own Back for the same press is ignored
-    await tester.binding.handlePopRoute();
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(focusedCard(), isNull);
+    await systemBack(tester); // menu
+    await systemBack(tester); // the question
+    expect(focusedButton(), 'Stay');
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expect(focusedButton(), 'Leave');
+    await press(tester, LogicalKeyboardKey.select);
     expect(find.text('Leave Sapoche?'), findsNothing);
-    // A system Back on its own acts once too: menu -> dialog
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('Leave Sapoche?'), findsOneWidget);
+    expect(leftApp(calls), isTrue);
   });
 
-  testWidgets("back on Home's menu asks before leaving", (tester) async {
-    await open(
-      tester,
-      shelves: [
-        shelf('A', ['a1']),
-      ],
-    );
-    await press(tester, LogicalKeyboardKey.escape);
-    expect(focusedCard(), isNull); // in the page: back goes to the menu
-    expect(find.text('Leave Sapoche?'), findsNothing);
-    await press(tester, LogicalKeyboardKey.escape);
-    expect(find.text('Leave Sapoche?'), findsOneWidget);
-    expect(find.text('Leave'), findsOneWidget);
-    await tester.tap(find.text('Stay'));
-    await tester.pumpAndSettle();
-    expect(find.text('Leave Sapoche?'), findsNothing);
-  });
+  testWidgets(
+    'one system Back on a channel page pops exactly that page, back to the card',
+    (tester) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      final calls = recordSystem(tester);
+      final backend = FakeBackend();
+      final tv = FakeTvBackend()
+        ..homeValue = TvPage(
+          shelves: [
+            TvShelf(
+              title: 'A',
+              cards: [
+                card('v1'),
+                card('UC1', kind: TvKind.channel),
+              ],
+            ),
+          ],
+        )
+        ..channelValue = TvChannelPage(
+          id: 'UC1',
+          title: 'Some Channel',
+          shelves: [
+            TvShelf(title: 'Uploads', cards: [card('c1')]),
+          ],
+        );
+      await tester.pumpWidget(
+        TvApp(
+          tv: tv,
+          backend: backend,
+          settings: await AppSettings.load(),
+          update: UpdateController(backend),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(focusedCard(), 'UC1');
+      await press(tester, LogicalKeyboardKey.select);
+      expect(find.byType(TvChannelScreen), findsOneWidget);
+      expect(focusedCard(), 'c1');
+      // The Back key itself is left to Android
+      expect(
+        await tester.sendKeyEvent(
+          LogicalKeyboardKey.goBack,
+          physicalKey: backScanKey,
+        ),
+        isFalse,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(TvChannelScreen), findsOneWidget);
+      await systemBack(tester);
+      expect(find.byType(TvChannelScreen), findsNothing);
+      expect(find.byType(TvShell), findsOneWidget);
+      // Exactly one step: the shell did not also take a Back (focus would be in the menu, or the question shown)
+      expect(focusedCard(), 'UC1');
+      expect(find.text('Leave Sapoche?'), findsNothing);
+      expect(
+        Navigator.of(tester.element(find.byType(TvShell))).canPop(),
+        isFalse,
+      );
+      expect(leftApp(calls), isFalse);
+    },
+  );
 
   testWidgets('back on another section goes to Home first', (tester) async {
     await open(
@@ -340,13 +499,13 @@ void main() {
         shelf('A', ['a1']),
       ],
     );
-    await press(tester, LogicalKeyboardKey.escape); // menu
+    await systemBack(tester); // menu
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select); // Settings
     expect(find.text('Interface'), findsOneWidget);
-    await press(tester, LogicalKeyboardKey.escape); // page -> menu
-    await press(tester, LogicalKeyboardKey.escape); // menu, not Home -> Home
+    await systemBack(tester); // page -> menu
+    await systemBack(tester); // menu, not Home -> Home
     expect(find.text('Interface'), findsNothing);
     expect(find.text('Leave Sapoche?'), findsNothing);
     expect(find.byKey(const ValueKey('card-a1')), findsOneWidget);

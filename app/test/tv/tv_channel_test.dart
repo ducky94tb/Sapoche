@@ -66,6 +66,35 @@ Future<void> openPage(WidgetTester tester, FakeTvBackend tv) async {
   await tester.pumpAndSettle();
 }
 
+/// Back as Android delivers it to the app: the system back, which pops the top route.
+Future<void> systemBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await tester.pumpAndSettle();
+}
+
+/// The platform calls made; a Back that reached past the opener would call SystemNavigator.pop.
+List<MethodCall> recordSystem(WidgetTester tester) {
+  final calls = <MethodCall>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      calls.add(call);
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      null,
+    ),
+  );
+  return calls;
+}
+
+/// The physical key sent with a simulated KEYCODE_BACK. The key simulator knows no Android scan code for Back (a real
+/// remote's is synthesized), so any known one stands in; the TV code looks only at the logical key, goBack.
+const backScanKey = PhysicalKeyboardKey.escape;
+
 void main() {
   setUp(() => S.current = 'en');
 
@@ -118,16 +147,37 @@ void main() {
           TvShelf(title: 'Uploads', cards: [card('a')]),
         ],
       );
+    final calls = recordSystem(tester);
     await openPage(tester, tv);
     expect(find.byType(TvChannelScreen), findsOneWidget);
-    // One press: key down, repeat and up
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
-    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+    // The Back key itself is not the page's: Android turns it into the system back
+    expect(
+      await tester.sendKeyDownEvent(
+        LogicalKeyboardKey.goBack,
+        physicalKey: backScanKey,
+      ),
+      isFalse,
+    );
+    expect(
+      await tester.sendKeyUpEvent(
+        LogicalKeyboardKey.goBack,
+        physicalKey: backScanKey,
+      ),
+      isFalse,
+    );
     await tester.pumpAndSettle();
+    expect(find.byType(TvChannelScreen), findsOneWidget);
+    await systemBack(tester);
     expect(find.byType(TvChannelScreen), findsNothing);
     expect(find.byKey(const ValueKey('opener')), findsOneWidget);
     expect(focusedCard(), 'UC1');
+    // Exactly one route went: the opener's is still there, and nothing asked to leave the app
+    expect(
+      Navigator.of(tester.element(find.byKey(const ValueKey('opener'))))
+          .canPop(),
+      isFalse,
+    );
+    expect(calls.where((c) => c.method == 'SystemNavigator.pop'), isEmpty);
   });
 
   testWidgets('a channel that fails to load says so and Back still leaves', (
@@ -158,14 +208,12 @@ void main() {
     expect(focusedCard(), 'a');
 
     tv.failWith = PlatformException(code: 'youtube');
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+    await systemBack(tester);
     expect(find.byType(TvChannelScreen), findsNothing);
     await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(find.text(S.tvLoadFailed), findsOneWidget);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
+    await systemBack(tester);
     expect(find.byType(TvChannelScreen), findsNothing);
     expect(focusedCard(), 'UC1');
   });

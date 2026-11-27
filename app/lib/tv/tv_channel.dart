@@ -5,13 +5,13 @@ import '../strings.dart';
 import '../ui/widgets/cached_cover.dart';
 import 'tv_backend.dart';
 import 'tv_card_view.dart';
-import 'tv_focus.dart';
 import 'tv_home.dart';
 import 'tv_models.dart';
 import 'tv_row.dart';
 
-/// A channel's page: its banner, avatar, name and handle above its rows. A pushed route: Back leaves it, once per
-/// press, and focus is always somewhere (the first card, or the button of a message).
+/// A channel's page: its banner, avatar, name and handle above its rows. A pushed route: the system back pops it (the
+/// Back key itself is left to Android, which turns one press into one system back), and focus is always somewhere (the
+/// first card, or the button of a message).
 class TvChannelScreen extends StatefulWidget {
   const TvChannelScreen({super.key, required this.tv, required this.channelId});
 
@@ -40,62 +40,52 @@ class _TvChannelScreenState extends State<TvChannelScreen> {
 
   void _leave() => Navigator.of(context).maybePop();
 
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (!isBackKey(event.logicalKey)) return KeyEventResult.ignored;
-    // One press acts once: its repeats and its release are consumed so that the system does not act on them
-    if (event is KeyDownEvent) _leave();
-    return KeyEventResult.handled;
-  }
-
   @override
-  Widget build(BuildContext context) => Focus(
-    onKeyEvent: _onKey,
-    child: Scaffold(
-      body: FutureBuilder<TvChannelPage>(
-        future: _future,
-        builder: (context, snapshot) {
-          final error = snapshot.error;
-          if (error != null) {
-            return TvMessage(
-              text: error is PlatformException && error.code == 'network'
-                  ? S.tvNoConnection
-                  : S.tvLoadFailed,
-              action: S.tryAgain,
-              onAction: _retry,
-              autofocus: true,
-            );
-          }
-          final page = snapshot.data;
-          if (page == null) {
-            // Holds focus while the page loads, so that Back works from the first moment
-            return const Focus(
-              autofocus: true,
-              child: Center(child: CircularProgressIndicator()),
-            );
-          }
-          if (!tvHasCards(page.shelves)) {
-            return Column(
-              children: [
-                _Header(page: page),
-                Expanded(
-                  child: TvMessage(
-                    text: S.tvNoResults,
-                    action: S.tvBack,
-                    onAction: _leave,
-                    autofocus: true,
-                  ),
-                ),
-              ],
-            );
-          }
-          return TvRows(
-            shelves: page.shelves,
-            tv: widget.tv,
-            onOpen: (card) => openCard(context, widget.tv, card),
-            header: _Header(page: page),
+  Widget build(BuildContext context) => Scaffold(
+    body: FutureBuilder<TvChannelPage>(
+      future: _future,
+      builder: (context, snapshot) {
+        final error = snapshot.error;
+        if (error != null) {
+          return TvMessage(
+            text: error is PlatformException && error.code == 'network'
+                ? S.tvNoConnection
+                : S.tvLoadFailed,
+            action: S.tryAgain,
+            onAction: _retry,
+            autofocus: true,
           );
-        },
-      ),
+        }
+        final page = snapshot.data;
+        if (page == null) {
+          // Holds focus while the page loads, so that the remote is never lost
+          return const Focus(
+            autofocus: true,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (!tvHasCards(page.shelves)) {
+          return Column(
+            children: [
+              _Header(page: page),
+              Expanded(
+                child: TvMessage(
+                  text: S.tvNoResults,
+                  action: S.tvBack,
+                  onAction: _leave,
+                  autofocus: true,
+                ),
+              ),
+            ],
+          );
+        }
+        return TvRows(
+          shelves: page.shelves,
+          tv: widget.tv,
+          onOpen: (card) => openCard(context, widget.tv, card),
+          header: _Header(page: page),
+        );
+      },
     ),
   );
 }
