@@ -204,6 +204,70 @@ void main() {
     },
   );
 
+  testWidgets('a second OK while the player opens is ignored: one player', (
+    tester,
+  ) async {
+    final tv = await open(
+      tester,
+      shelves: [
+        shelf('A', ['a1', 'a2']),
+      ],
+    );
+    final gate = tv.playGate = Completer<String>();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(tv.calls.where((c) => c.startsWith('play')), ['play a1']);
+    gate.complete('a1');
+    await tester.pumpAndSettle();
+    expect(focusedCard(), 'a1');
+    // Once the player closed, OK plays again
+    tv.playGate = null;
+    await press(tester, LogicalKeyboardKey.select);
+    expect(tv.calls.where((c) => c.startsWith('play')), ['play a1', 'play a1']);
+  });
+
+  testWidgets('a second OK on a channel card opens one page, not two', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final backend = FakeBackend();
+    final tv = FakeTvBackend()
+      ..homeValue = TvPage(
+        shelves: [
+          TvShelf(title: 'A', cards: [card('UC1', kind: TvKind.channel)]),
+        ],
+      )
+      ..channelValue = TvChannelPage(
+        id: 'UC1',
+        title: 'Some Channel',
+        shelves: [
+          TvShelf(title: 'Uploads', cards: [card('c1')]),
+        ],
+      );
+    await tester.pumpWidget(
+      TvApp(
+        tv: tv,
+        backend: backend,
+        settings: await AppSettings.load(),
+        update: UpdateController(backend),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(focusedCard(), 'UC1');
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(tv.calls.where((c) => c.startsWith('channel')), ['channel UC1']);
+    await systemBack(tester);
+    expect(find.byType(TvChannelScreen), findsNothing);
+    expect(focusedCard(), 'UC1');
+  });
+
   testWidgets(
     'entering the page after its focus history is gone still focuses a card',
     (tester) async {

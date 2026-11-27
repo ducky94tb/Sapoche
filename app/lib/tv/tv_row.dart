@@ -160,6 +160,9 @@ class _TvRowsState extends State<TvRows> {
   var _focusRow = 0;
   int? _failedRow;
 
+  /// A card is being opened: the player or the channel page has not closed yet.
+  var _opening = false;
+
   @override
   void initState() {
     super.initState();
@@ -311,9 +314,17 @@ class _TvRowsState extends State<TvRows> {
     return KeyEventResult.ignored;
   }
 
+  /// Opens the card unless one is opening or open already (a second OK pressed before the player or the channel page
+  /// took the remote would open a second one).
   Future<void> _open(int row, int index) async {
+    if (_opening) return;
     final card = _rows[row].cards[index];
-    await widget.onOpen(card);
+    _opening = true;
+    try {
+      await widget.onOpen(card);
+    } finally {
+      _opening = false;
+    }
     if (!mounted || row >= _rows.length) return;
     final at = _rows[row].cards.indexWhere((c) => c.id == card.id);
     if (at >= 0) _rows[row].nodes[at].requestFocus();

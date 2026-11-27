@@ -137,10 +137,21 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
             call.argument<String>("title").orEmpty(),
             call.argument<String>("channel"),
         )
-        playerClosed?.complete(null)
+        // One player at a time: a second call while one is open or opening (two quick OKs) starts nothing and answers at
+        // once with the card's id, which the screens take as "nothing to do"
+        if (playerClosed != null) {
+            EventLog.d("tv", "$videoId not played: a player is open already")
+            return videoId
+        }
         val closed = CompletableDeferred<String?>()
         playerClosed = closed
-        TvPlayerActivity.start(activity, card)
+        try {
+            TvPlayerActivity.start(activity, card)
+        } catch (e: Exception) {
+            // Never opened: nothing will close it, and the next card must still be able to play
+            playerClosed = null
+            throw e
+        }
         return closed.await() ?: videoId
     }
 
