@@ -16,7 +16,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 
 /**
- * Asks YouTube as its own TV app does, for a person who is not signed in, and hands the answers to [TvParser].
+ * Asks YouTube as its own TV app does, for the signed-in person when there is one (a [TvSession]), else signed out, and hands the answers to [TvParser].
  * It is not a documented API and can change, so callers treat a failure as "nothing to show".
  */
 class TvClient(
@@ -28,29 +28,30 @@ class TvClient(
     suspend fun home(): TvPage = page("default")
 
     /** Any browse page by its id, so a card that opens a page ([TvKind.PAGE]) needs no method of its own. */
-    suspend fun page(browseId: String): TvPage =
-        TvParser.page(ask(TvEndpoint.BROWSE.path) { put("browseId", browseId) }!!).from(TvEndpoint.BROWSE)
+    suspend fun page(browseId: String): TvPage {
+        val answer = ask(TvEndpoint.BROWSE.path, accountOnly = isAccountPage(browseId)) { put("browseId", browseId) }
+            ?: return TvPage(emptyList())
+        return TvParser.page(answer).from(TvEndpoint.BROWSE)
+    }
 
-    suspend fun subscriptions(): TvPage = account("FEsubscriptions")
+    suspend fun subscriptions(): TvPage = page("FEsubscriptions")
 
-    suspend fun history(): TvPage = account("FEhistory")
+    suspend fun history(): TvPage = page("FEhistory")
 
-    suspend fun library(): TvPage = account("FElibrary")
+    suspend fun library(): TvPage = page("FElibrary")
 
-    suspend fun watchLater(): TvPage = account("VLWL")
+    suspend fun watchLater(): TvPage = page("VLWL")
 
-    suspend fun liked(): TvPage = account("VLLL")
+    suspend fun liked(): TvPage = page("VLLL")
 
     suspend fun playlist(id: String): TvPlaylist {
-        val answer = ask(TvEndpoint.BROWSE.path, accountOnly = true) { put("browseId", "VL$id") }
+        val answer = ask(TvEndpoint.BROWSE.path, accountOnly = isAccountPage("VL$id")) { put("browseId", "VL$id") }
             ?: return TvPlaylist(id, "", emptyList(), null)
         return TvParser.playlist(id, answer)
     }
 
-    private suspend fun account(browseId: String): TvPage {
-        val answer = ask(TvEndpoint.BROWSE.path, accountOnly = true) { put("browseId", browseId) } ?: return TvPage(emptyList())
-        return TvParser.page(answer).from(TvEndpoint.BROWSE)
-    }
+    /** Pages that exist only for a signed-in person: signed out they answer empty and YouTube is not asked. */
+    private fun isAccountPage(browseId: String) = browseId.startsWith("FE") || browseId == "VLWL" || browseId == "VLLL"
 
     suspend fun search(query: String): TvPage =
         TvParser.page(ask(TvEndpoint.SEARCH.path) { put("query", query) }!!).from(TvEndpoint.SEARCH)
@@ -140,7 +141,10 @@ class TvHttpException(val status: Int) : IOException("YouTube answered $status")
 interface TvSession {
     suspend fun accessToken(): String?
 
-    /** Gets a new access token with the refresh token; null if that is refused. */
+    /**
+     * Gets a new access token with the refresh token; null if that is refused. An IOException from it (no network, say)
+     * propagates and does not sign out.
+     */
     suspend fun refreshed(): String?
 
     fun signedOut()

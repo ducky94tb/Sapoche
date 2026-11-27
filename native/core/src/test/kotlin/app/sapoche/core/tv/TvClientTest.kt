@@ -235,4 +235,25 @@ class TvClientTest {
             assertEquals("FEwhat_to_watch", id("home") { page("FEwhat_to_watch") })
         }
     }
+
+    @Test
+    fun `signed out, only account pages are answered without asking`() {
+        runBlocking {
+            val public = Scripted(listOf(200 to signedIn("playlist")))
+            TvClient(transport = public, session = Session(token = null)).playlist("PLabc")
+            assertEquals(1, public.seen.size)
+            assertEquals("VLPLabc", public.seen[0].second.str("browseId"))
+            assertTrue("Authorization" !in public.seen[0].first)
+            val none = Scripted(emptyList())
+            val out = Session(token = null)
+            assertEquals(TvPage(emptyList()), TvClient(transport = none, session = out).page("FEhistory"))
+            assertEquals(TvPage(emptyList()), TvClient(transport = none, session = out).subscriptions())
+            assertEquals(0, none.seen.size)
+            // A refused refresh empties an account page but a public playlist is asked again signed out
+            val again = Scripted(listOf(401 to "", 200 to signedIn("playlist")))
+            TvClient(transport = again, session = Session(refresh = null)).playlist("PLabc")
+            assertEquals(2, again.seen.size)
+            assertTrue("Authorization" !in again.seen[1].first)
+        }
+    }
 }
