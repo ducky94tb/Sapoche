@@ -2157,6 +2157,7 @@ abstract final class S {
     'No connection. Check your network and try again.',
     'Không có kết nối. Kiểm tra mạng rồi thử lại.',
   );
+  static String get tvBack => _t('Back', 'Quay lại');
   static String get tvNoResults => _t('Nothing found.', 'Không tìm thấy gì.');
   static String get tvSearchHint => _t('Search videos', 'Tìm video');
   static String get tvRecentSearches =>

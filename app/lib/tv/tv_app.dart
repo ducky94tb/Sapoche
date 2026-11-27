@@ -9,6 +9,7 @@ import '../theme/palette.dart';
 import '../theme/theme.dart';
 import 'tv_backend.dart';
 import 'tv_card_view.dart';
+import 'tv_channel.dart';
 import 'tv_shell.dart';
 
 export 'tv_card_view.dart' show TvRoutes;
@@ -41,25 +42,13 @@ class TvApp extends StatelessWidget {
       onGenerateRoute: (route) => switch (route.name) {
         TvRoutes.channel => MaterialPageRoute<void>(
           settings: route,
-          builder: (_) =>
-              _ChannelPlaceholder(id: route.arguments as String? ?? ''),
+          builder: (_) => TvChannelScreen(
+            tv: tv,
+            channelId: route.arguments as String? ?? '',
+          ),
         ),
         _ => null,
       },
-    ),
-  );
-}
-
-/// The channel page until its real one is built: the channel's id, and Back.
-class _ChannelPlaceholder extends StatelessWidget {
-  const _ChannelPlaceholder({required this.id});
-
-  final String id;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: Text(id, style: Theme.of(context).textTheme.headlineMedium),
     ),
   );
 }
