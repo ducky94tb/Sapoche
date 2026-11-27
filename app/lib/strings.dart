@@ -996,6 +996,15 @@ abstract final class S {
     'Chỉ người có liên kết mời đọc được.',
   );
   static String get advanced => _t('Advanced', 'Nâng cao');
+  static String get interfaceMode => _t('Interface', 'Giao diện');
+  static String get interfaceAuto => _t('Automatic', 'Tự động');
+  static String get interfaceTv => _t('TV', 'TV');
+  static String get interfacePhone =>
+      _t('Phone and tablet', 'Điện thoại và máy tính bảng');
+  static String get interfaceHelp => _t(
+    'Takes effect the next time the app opens.',
+    'Có hiệu lực từ lần mở app sau.',
+  );
   static String get inviteEncryptedHint => _t(
     'Send the link or let them scan: someone who types the code cannot read the chat.',
     'Gửi liên kết hoặc cho quét mã: ai gõ mã thì không đọc được chat.',

@@ -12,6 +12,16 @@ export 'calm.dart' show EffectsLevel;
 
 /// How the full player is drawn: the one Sapoche began with, or one laid out like the players of two other music apps.
 /// The app names them without a brand (`S.playerStyleCards`, `S.playerStyleFullCover`).
+/// Which interface the app starts in: its own choice by device, the TV one, or the phone one.
+enum InterfaceMode { auto, tv, phone }
+
+/// Whether the app starts the TV interface: [InterfaceMode.auto] follows the device.
+bool useTvInterface({required InterfaceMode mode, required bool isTv}) => switch (mode) {
+  InterfaceMode.tv => true,
+  InterfaceMode.phone => false,
+  InterfaceMode.auto => isTv,
+};
+
 enum PlayerStyle {
   classic,
   spotify,
@@ -81,6 +91,17 @@ class AppSettings extends ChangeNotifier {
     } else {
       _prefs.setInt(_accentKey, color.toARGB32());
     }
+    notifyListeners();
+  }
+
+  /// Which interface the app opens in; it takes effect the next time the app starts.
+  InterfaceMode get interfaceMode =>
+      InterfaceMode.values.asNameMap()[_prefs.getString(_interfaceModeKey)] ??
+      InterfaceMode.auto;
+
+  set interfaceMode(InterfaceMode mode) {
+    if (mode == interfaceMode) return;
+    _prefs.setString(_interfaceModeKey, mode.name);
     notifyListeners();
   }
 
@@ -167,6 +188,7 @@ class AppSettings extends ChangeNotifier {
   static const _effectsKey = 'effects';
   static const _lightEffectsKey = 'light_effects';
   static const _accentKey = 'accent';
+  static const _interfaceModeKey = 'interface_mode';
   static const _playerStyleKey = 'player_style';
   static const _updateSheetKey = 'update_sheet_';
 

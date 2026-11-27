@@ -879,6 +879,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
         _TrimRow(controller: model.room),
+        _InterfaceRow(settings: model.settings),
       ],
     ),
   ];
@@ -2195,6 +2196,65 @@ class _NavRow extends StatelessWidget {
         leading: Icon(icon, color: p.primary),
         trailing: Icon(Icons.chevron_right_rounded, color: p.textTertiary),
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// Which interface the app opens in: by device, the TV one, or the phone one.
+class _InterfaceRow extends StatelessWidget {
+  const _InterfaceRow({required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) => Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(S.interfaceMode, style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 2),
+            Text(
+              S.interfaceHelp,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: p.textSecondary),
+            ),
+            const SizedBox(height: 10),
+            SegmentedButton<InterfaceMode>(
+              showSelectedIcon: false,
+              expandedInsets: EdgeInsets.zero,
+              style: SegmentedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                selectedBackgroundColor: p.primaryContainer,
+                selectedForegroundColor: p.onPrimaryContainer,
+                foregroundColor: p.textSecondary,
+                side: BorderSide(color: p.outline),
+              ),
+              segments: [
+                for (final (mode, label) in [
+                  (InterfaceMode.auto, S.interfaceAuto),
+                  (InterfaceMode.tv, S.interfaceTv),
+                  (InterfaceMode.phone, S.interfacePhone),
+                ])
+                  ButtonSegment(
+                    value: mode,
+                    label: FittedBox(
+                      key: ValueKey('interface-${mode.name}'),
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, maxLines: 1),
+                    ),
+                  ),
+              ],
+              selected: {settings.interfaceMode},
+              onSelectionChanged: (s) => settings.interfaceMode = s.first,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -23,6 +23,8 @@ import 'data/sync/sync_ports.dart';
 import 'data/update_controller.dart';
 import 'frame_boost.dart';
 import 'frame_stats.dart';
+import 'tv/tv_app.dart';
+import 'tv/tv_backend.dart';
 import 'ui/scope.dart';
 import 'ui/widgets/cached_cover.dart';
 
@@ -47,6 +49,21 @@ Future<void> main() async {
   // Where there is no cable to read the frame statistics from, they go into the log of the app
   watchFrames(report: backend.note);
   final settings = await AppSettings.load();
+  // On a TV (or when chosen in Settings) the TV interface runs instead; the room, library, stickers and sync are the phone's
+  if (useTvInterface(
+    mode: settings.interfaceMode,
+    isTv: await ChannelTvBackend().isTv(),
+  )) {
+    runApp(
+      TvApp(
+        tv: ChannelTvBackend(),
+        backend: backend,
+        settings: settings,
+        update: UpdateController(backend),
+      ),
+    );
+    return;
+  }
   final recents = await RecentRooms.load();
   final searches = await RecentSearches.load();
   // The display runs at its fastest only while someone moves the screen
