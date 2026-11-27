@@ -25,6 +25,8 @@ import '../strings.dart';
 import '../theme/accents.dart';
 import '../theme/palette.dart';
 import '../theme/theme.dart';
+import '../tv/interface_switch.dart';
+import '../tv/tv_backend.dart';
 import 'accent_picker_sheet.dart';
 import 'home_shell.dart';
 import 'log_page.dart';
@@ -2253,7 +2255,12 @@ class _InterfaceRow extends StatelessWidget {
                   ),
               ],
               selected: {settings.interfaceMode},
-              onSelectionChanged: (s) => settings.interfaceMode = s.first,
+              onSelectionChanged: (s) => switchInterface(
+                settings: settings,
+                mode: s.first,
+                showingTv: false,
+                tv: ChannelTvBackend(),
+              ),
             ),
           ],
         ),

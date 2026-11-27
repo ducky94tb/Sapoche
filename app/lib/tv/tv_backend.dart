@@ -16,6 +16,9 @@ abstract class TvBackend {
   /// Whether the TV has a speech recognizer to listen with.
   Future<bool> voiceSupported();
 
+  /// Starts the app's screen again from the beginning, so that it opens in the interface now chosen.
+  Future<void> reopenInterface();
+
   /// What the person said to the system's speech recognizer; null when nothing was heard or it was cancelled (see voiceSupported for "no recognizer").
   Future<String?> voiceSearch();
 
@@ -65,6 +68,18 @@ class ChannelTvBackend implements TvBackend {
   Future<List<String>> suggest(String query) async {
     final list = await _channel.invokeMethod<List<Object?>>('suggest', {'query': query});
     return [for (final s in list ?? const []) if (s is String) s];
+  }
+
+  @override
+  Future<void> reopenInterface() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _channel.invokeMethod<void>('reopenInterface');
+    } on MissingPluginException {
+      // Nothing to reopen: the choice applies the next time the app opens
+    } on PlatformException {
+      // Same: the choice is stored and applies the next time the app opens
+    }
   }
 
   @override

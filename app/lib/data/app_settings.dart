@@ -99,10 +99,14 @@ class AppSettings extends ChangeNotifier {
       InterfaceMode.values.asNameMap()[_prefs.getString(_interfaceModeKey)] ??
       InterfaceMode.auto;
 
-  set interfaceMode(InterfaceMode mode) {
+  set interfaceMode(InterfaceMode mode) => setInterfaceMode(mode);
+
+  /// Stores [mode]; done once it is written, so the app can reopen on it straight after.
+  Future<void> setInterfaceMode(InterfaceMode mode) async {
     if (mode == interfaceMode) return;
-    _prefs.setString(_interfaceModeKey, mode.name);
+    final written = _prefs.setString(_interfaceModeKey, mode.name);
     notifyListeners();
+    await written;
   }
 
   /// When the sheet about [version] last came up; null if it never has.

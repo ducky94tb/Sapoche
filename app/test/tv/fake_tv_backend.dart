@@ -20,6 +20,9 @@ class FakeTvBackend implements TvBackend {
   String? voiceValue;
   bool voiceSupportedValue = true;
 
+  /// Runs when [reopenInterface] is called, before it returns.
+  Future<void> Function()? onReopen;
+
   /// What [videoCeiling] answers; [setVideoCeiling] changes it.
   int ceilingValue = 0;
 
@@ -81,6 +84,12 @@ class FakeTvBackend implements TvBackend {
   Future<void> setVideoCeiling(int height) async {
     await _record('setVideoCeiling $height');
     ceilingValue = height;
+  }
+
+  @override
+  Future<void> reopenInterface() async {
+    await _record('reopenInterface');
+    await onReopen?.call();
   }
 
   @override

@@ -1002,8 +1002,8 @@ abstract final class S {
   static String get interfacePhone =>
       _t('Phone and tablet', 'Điện thoại và máy tính bảng');
   static String get interfaceHelp => _t(
-    'Takes effect the next time the app opens.',
-    'Có hiệu lực từ lần mở app sau.',
+    'The app switches to it at once.',
+    'App chuyển sang giao diện này ngay.',
   );
   static String get inviteEncryptedHint => _t(
     'Send the link or let them scan: someone who types the code cannot read the chat.',

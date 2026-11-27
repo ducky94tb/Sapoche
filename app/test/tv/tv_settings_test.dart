@@ -206,6 +206,19 @@ void main() {
     expect(rig.backend.calls.where((c) => c.startsWith('videoQuality')), isEmpty);
   });
 
+  testWidgets('on a TV, choosing Phone and tablet reopens the app in that interface at once', (tester) async {
+    final rig = await open(tester);
+    await choose(tester, S.interfacePhone);
+    expect(rig.settings.interfaceMode, InterfaceMode.phone);
+    expect(rig.tv.calls, contains('reopenInterface'));
+  });
+
+  testWidgets('on a TV, choosing TV again does not reopen the app', (tester) async {
+    final rig = await open(tester);
+    await choose(tester, 'TV');
+    expect(rig.tv.calls, isNot(contains('reopenInterface')));
+  });
+
   testWidgets('language and interface are set, and the words change', (tester) async {
     final rig = await open(tester);
     await choose(tester, 'Tiếng Việt');

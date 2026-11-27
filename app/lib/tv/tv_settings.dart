@@ -8,6 +8,7 @@ import '../strings.dart';
 import '../theme/accents.dart';
 import '../ui/widgets/motion.dart';
 import '../ui/widgets/release_notes_text.dart';
+import 'interface_switch.dart';
 import 'tv_backend.dart';
 import 'tv_focus.dart';
 
@@ -123,7 +124,12 @@ class _TvSettingsState extends State<TvSettings> {
                         _Choice(
                           label: _modeName(mode),
                           selected: settings.interfaceMode == mode,
-                          onSelect: () => settings.interfaceMode = mode,
+                          onSelect: () => switchInterface(
+                            settings: settings,
+                            mode: mode,
+                            showingTv: true,
+                            tv: widget.tv,
+                          ),
                         ),
                     ],
                   ),

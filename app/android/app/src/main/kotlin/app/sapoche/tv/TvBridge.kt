@@ -72,6 +72,12 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
             "channel" -> TvJson.channel(io { SapocheApp.tv.channel(call.argument<String>("id").orEmpty()) })
             "suggest" -> suggest(call.argument<String>("query").orEmpty())
             "voiceSupported" -> voiceSupported()
+            // The interface chosen in Settings changed which one shows: the screen starts again from the beginning and the
+            // Dart side picks it as it does when the app opens. After the answer, so the call returns first.
+            "reopenInterface" -> {
+                activity.window.decorView.post { activity.recreate() }
+                null
+            }
             "voiceSearch" -> voiceSearch()
             "play" -> play(call)
             "videoCeiling" -> activity.getSharedPreferences("sapoche", Context.MODE_PRIVATE).getInt(CEILING_PREF, 0)
