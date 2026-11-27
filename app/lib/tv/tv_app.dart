@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/app_settings.dart';
 import '../data/backend.dart';
+import '../data/recent_searches.dart';
 import '../data/update_controller.dart';
 import '../strings.dart';
 import '../theme/palette.dart';
@@ -20,12 +21,14 @@ class TvApp extends StatelessWidget {
     required this.backend,
     required this.settings,
     required this.update,
+    this.recents,
   });
 
   final TvBackend tv;
   final Backend backend;
   final AppSettings settings;
   final UpdateController update;
+  final RecentSearches? recents;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -34,7 +37,7 @@ class TvApp extends StatelessWidget {
       title: S.appName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Palette.forAccent(settings.accent, Brightness.dark)),
-      home: TvShell(tv: tv, settings: settings),
+      home: TvShell(tv: tv, settings: settings, recents: recents),
       onGenerateRoute: (route) => switch (route.name) {
         TvRoutes.channel => MaterialPageRoute<void>(
           settings: route,

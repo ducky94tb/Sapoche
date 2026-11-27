@@ -95,3 +95,14 @@ class TvFocusFrame extends StatelessWidget {
     ),
   );
 }
+
+/// ← on a thing at the left edge of a page is the shell's to open the menu with; anywhere else it moves focus. Pages
+/// whose things sit in a grid give this to [TvFocusable.onKeyEvent] so that ← moves to the neighbour when there is one.
+KeyEventResult tvLeftInGrid(FocusNode node, KeyEvent event) {
+  if (event is KeyUpEvent || event.logicalKey != LogicalKeyboardKey.arrowLeft) {
+    return KeyEventResult.ignored;
+  }
+  return node.focusInDirection(TraversalDirection.left)
+      ? KeyEventResult.handled
+      : KeyEventResult.ignored;
+}

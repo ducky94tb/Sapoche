@@ -60,6 +60,7 @@ Future<void> main() async {
         backend: backend,
         settings: settings,
         update: UpdateController(backend),
+        recents: await RecentSearches.load(),
       ),
     );
     return;

@@ -2153,4 +2153,15 @@ abstract final class S {
   );
   static String get tvPlayFailed =>
       _t('Couldn’t play this video.', 'Không phát được video này.');
+  static String get tvNoConnection => _t(
+    'No connection. Check your network and try again.',
+    'Không có kết nối. Kiểm tra mạng rồi thử lại.',
+  );
+  static String get tvNoResults => _t('Nothing found.', 'Không tìm thấy gì.');
+  static String get tvSearchHint => _t('Search videos', 'Tìm video');
+  static String get tvRecentSearches =>
+      _t('Recent searches', 'Tìm kiếm gần đây');
+  static String get tvSuggestions => _t('Suggestions', 'Gợi ý');
+  static String get tvClear => _t('Clear', 'Xóa hết');
+  static String get tvVoice => _t('Speak', 'Nói');
 }

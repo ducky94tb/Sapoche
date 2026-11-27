@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/app_settings.dart';
+import '../data/recent_searches.dart';
 import '../strings.dart';
 import '../ui/widgets/motion.dart';
 import 'tv_backend.dart';
-import 'tv_card_view.dart';
 import 'tv_focus.dart';
+import 'tv_home.dart';
 import 'tv_models.dart';
-import 'tv_row.dart';
+import 'tv_search.dart';
 
 /// The places of the side menu (phase 2 adds Subscriptions and Library).
 enum TvSection { home, search, settings }
@@ -18,10 +19,18 @@ enum TvSection { home, search, settings }
 /// Focus is either in the menu or in the page. ← from the page's left edge opens the menu (which widens to show its
 /// labels), → goes back to where the page had focus. Back goes page → menu → Home → "Leave Sapoche?".
 class TvShell extends StatefulWidget {
-  const TvShell({super.key, required this.tv, required this.settings});
+  const TvShell({
+    super.key,
+    required this.tv,
+    required this.settings,
+    this.recents,
+  });
 
   final TvBackend tv;
   final AppSettings settings;
+
+  /// The last searches; Search shows none when it is null.
+  final RecentSearches? recents;
 
   @override
   State<TvShell> createState() => _TvShellState();
@@ -170,18 +179,17 @@ class _TvShellState extends State<TvShell> {
               child: FocusScope(
                 node: _page,
                 child: switch (_section) {
-                  TvSection.home => _HomePage(
+                  TvSection.home => TvHome(
                     future: _home,
                     tv: widget.tv,
                     autofocus: !_menuOpen || _entering,
                     onRetry: () => setState(() => _home = widget.tv.home()),
                     onSearch: () => _select(TvSection.search),
                   ),
-                  TvSection.search => Center(
-                    child: Text(
-                      S.tvSearch,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
+                  TvSection.search => TvSearch(
+                    tv: widget.tv,
+                    recents: widget.recents,
+                    autofocus: !_menuOpen || _entering,
                   ),
                   TvSection.settings => _InterfaceChoice(
                     settings: widget.settings,
@@ -291,111 +299,6 @@ class _Menu extends StatelessWidget {
                   ),
                 ),
               ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Home: YouTube's rows when there are any, else what YouTube says about it (signed out) with a way to Search.
-class _HomePage extends StatelessWidget {
-  const _HomePage({
-    required this.future,
-    required this.tv,
-    required this.autofocus,
-    required this.onRetry,
-    required this.onSearch,
-  });
-
-  final Future<TvPage> future;
-  final TvBackend tv;
-  final bool autofocus;
-  final VoidCallback onRetry;
-  final VoidCallback onSearch;
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<TvPage>(
-    future: future,
-    builder: (context, snapshot) {
-      final theme = Theme.of(context);
-      if (snapshot.hasError) {
-        return _Message(
-          text: S.tvLoadFailed,
-          action: S.tryAgain,
-          onAction: onRetry,
-          autofocus: autofocus,
-        );
-      }
-      final page = snapshot.data;
-      if (page == null) return const Center(child: CircularProgressIndicator());
-      if (tvHasCards(page.shelves)) {
-        return TvRows(
-          shelves: page.shelves,
-          tv: tv,
-          autofocus: autofocus,
-          onOpen: (card) => openCard(context, tv, card),
-        );
-      }
-      final nudge = page.nudge;
-      return _Message(
-        title: nudge?.title,
-        text: nudge?.text ?? '',
-        action: S.tvSearch,
-        onAction: onSearch,
-        autofocus: autofocus,
-        style: theme.textTheme,
-      );
-    },
-  );
-}
-
-class _Message extends StatelessWidget {
-  const _Message({
-    this.title,
-    required this.text,
-    required this.action,
-    required this.onAction,
-    required this.autofocus,
-    this.style,
-  });
-
-  final String? title;
-  final String text;
-  final String action;
-  final VoidCallback onAction;
-  final bool autofocus;
-  final TextTheme? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (title != null && title!.isNotEmpty)
-              Text(
-                title!,
-                style: theme.textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-            if (text.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                text,
-                style: theme.textTheme.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
-            ],
-            const SizedBox(height: 24),
-            FilledButton(
-              autofocus: autofocus,
-              onPressed: onAction,
-              child: Text(action),
-            ),
           ],
         ),
       ),
