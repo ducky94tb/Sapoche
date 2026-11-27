@@ -44,9 +44,10 @@ Future<FakeTvBackend> open(
   WidgetTester tester, {
   TvPage? home,
   FakeTvBackend? backend,
+  double pixelRatio = 1,
 }) async {
   tester.view.physicalSize = const Size(1920, 1080);
-  tester.view.devicePixelRatio = 1;
+  tester.view.devicePixelRatio = pixelRatio;
   addTearDown(tester.view.reset);
   SharedPreferences.setMockInitialValues({});
   final tv = backend ?? FakeTvBackend();
@@ -181,6 +182,29 @@ void main() {
     expect(focusedCard(), isNull);
     expect(focusIsOnKeyboard(), isTrue);
   });
+
+  testWidgets(
+    'on a 1080p TV (960x540 dp) the first result card is scrolled into view below the Vietnamese keyboard',
+    (tester) async {
+      S.current = 'vi'; // the tallest keyboard: 7 rows
+      final tv = FakeTvBackend()
+        ..searchValue = TvPage(
+          shelves: [
+            shelf('', ['r1', 'r2']),
+          ],
+        );
+      tv.homeValue = const TvPage(shelves: [], nudge: nudge);
+      await open(tester, backend: tv, pixelRatio: 2); // Android TV lays a 1080p screen out at 320 dpi
+      await openSearch(tester);
+      await pressKey(tester, 'key-a');
+      await pressKey(tester, 'key-search');
+      expect(focusedCard(), 'r1');
+      final viewport = Offset.zero & tester.view.physicalSize / tester.view.devicePixelRatio;
+      final rect = tester.getRect(find.byKey(const ValueKey('card-r1')));
+      expect(viewport.top <= rect.top && rect.bottom <= viewport.bottom, isTrue, reason: '$rect is not inside $viewport');
+      expect(viewport.left <= rect.left && rect.right <= viewport.right, isTrue, reason: '$rect is not inside $viewport');
+    },
+  );
 
   testWidgets('a search that fails shows the message and keeps the keyboard', (
     tester,

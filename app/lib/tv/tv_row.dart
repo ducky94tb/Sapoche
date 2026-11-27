@@ -205,12 +205,19 @@ class _TvRowsState extends State<TvRows> {
     return rows.where((r) => r.cards.isNotEmpty).toList();
   }
 
+  /// The first card takes focus and is scrolled into view: below a tall header (Search's keyboard) it can start off
+  /// screen on a 960×540 dp TV.
   void _takeFocus() {
     if (!widget.autofocus) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _rows.isEmpty) return;
       _rows.first.syncNodes();
-      _rows.first.nodes.first.requestFocus();
+      final node = _rows.first.nodes.first;
+      if (node.context == null) {
+        node.requestFocus(); // not built yet: focus at least lands on it
+      } else {
+        _focusCard(0, 0, forward: true, rowChanged: true);
+      }
     });
   }
 
