@@ -33,6 +33,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.DecoderReuseEvaluation
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.LoadEventInfo
@@ -384,6 +385,14 @@ class TvPlayerActivity : Activity() {
             val p = player ?: return
             val videoId = card.videoId
             EventLog.e("tv", "$videoId error ${error.errorCodeName} cause=${error.cause?.javaClass?.simpleName}: ${error.cause?.message}")
+            // The display shows HDR but the decoder could not take the HDR stream: once, the video goes on in SDR
+            val format = (error as? ExoPlaybackException)?.rendererFormat ?: p.videoFormat
+            if (TvPlayback.dropHdr(error.errorCode, playingHdr = isHdr(format), hdrOn = displayHdr)) {
+                EventLog.w("tv", "$videoId the decoder failed on HDR (${format?.codecs}): HDR is off for this player")
+                displayHdr = false
+                load(p.currentPosition)
+                return
+            }
             // A try is given back once the video went on well for a while after the last error
             val position = p.currentPosition
             if (position > lastErrorAtMs + RETRY_WINDOW_MS) retries = 0
@@ -403,6 +412,14 @@ class TvPlayerActivity : Activity() {
                 refuse(TvPlayback.refusal(kind, error) ?: TvRefusal.CANNOT_PLAY_HERE)
             }
         }
+    }
+
+    /** Whether [format] is an HDR picture: VP9 Profile 2 as YouTube writes it, or an HDR transfer. */
+    private fun isHdr(format: Format?): Boolean {
+        if (format == null) return false
+        val transfer = format.colorInfo?.colorTransfer
+        return format.codecs?.let(VideoPicker::isHdr) == true ||
+            transfer == C.COLOR_TRANSFER_ST2084 || transfer == C.COLOR_TRANSFER_HLG
     }
 
     /** What the log needs to tell how a long video loads, and the measure the picture's budget follows. */

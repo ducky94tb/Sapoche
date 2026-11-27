@@ -70,9 +70,12 @@ object VideoPicker {
     /** The heights of [sources] that can be chosen, lowest first. */
     fun heights(sources: List<VideoSource>): List<Int> = sources.map { it.height }.distinct().sorted()
 
+    /** Whether a stream of [codec] is HDR (VP9 profile 2, 10 bits), as YouTube writes it. */
+    fun isHdr(codec: String): Boolean = codec.startsWith("vp09.02") || codec.startsWith("vp9.2")
+
     /** HDR (VP9 profile 2, 10 bits) has the picture draw in the wrong colours: Flutter's texture is SDR. */
     private val VideoSource.isHdr: Boolean
-        get() = codec.startsWith("vp09.02") || codec.startsWith("vp9.2")
+        get() = isHdr(codec)
 
     private val VideoSource.isH264: Boolean
         get() = format.equals("MPEG_4", ignoreCase = true) && codec.startsWith("avc1")

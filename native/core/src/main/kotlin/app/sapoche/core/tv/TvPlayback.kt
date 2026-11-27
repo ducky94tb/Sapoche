@@ -40,6 +40,14 @@ object TvPlayback {
      */
     fun worthRetrying(error: Throwable): Boolean = causes(error).none { isRefused(it) || isOffline(it) }
 
+    /**
+     * Whether a player error is answered by playing on without HDR: a decoder error (Media3's 4000s error codes) while an
+     * HDR stream plays and HDR is still on. It happens once: after it HDR stays off for the player. A TV that lists HDR
+     * for its display may still fail to decode it, and the video is better in SDR than refused.
+     */
+    fun dropHdr(errorCode: Int, playingHdr: Boolean, hdrOn: Boolean): Boolean =
+        hdrOn && playingHdr && errorCode in DECODER_ERRORS
+
     private fun causes(error: Throwable) = generateSequence(error) { it.cause }.take(MAX_CAUSES)
 
     private fun isRefused(error: Throwable) =
@@ -49,6 +57,9 @@ object TvPlayback {
         error is UnknownHostException || error is ConnectException || error is NoRouteToHostException
 
     private const val MAX_CAUSES = 8
+
+    /** Media3's `PlaybackException.ERROR_CODE_DECODER_INIT_FAILED` (4001) to `DECODING_RESOURCES_RECLAIMED` (4006). */
+    private val DECODER_ERRORS = 4000..4999
 }
 
 /**

@@ -98,4 +98,19 @@ class TvPlaybackTest {
         assertFalse(TvPlayback.worthRetrying(InnertubeRefused("Video unavailable", "UNPLAYABLE")))
         assertFalse(TvPlayback.worthRetrying(IOException("wrapped", UnknownHostException("www.youtube.com"))))
     }
+
+    @Test
+    fun `a decoder error while HDR plays is answered by playing on without HDR`() {
+        // Media3's ERROR_CODE_DECODER_INIT_FAILED (4001) and DECODING_FORMAT_EXCEEDS_CAPABILITIES (4004)
+        assertTrue(TvPlayback.dropHdr(errorCode = 4001, playingHdr = true, hdrOn = true))
+        assertTrue(TvPlayback.dropHdr(errorCode = 4004, playingHdr = true, hdrOn = true))
+    }
+
+    @Test
+    fun `HDR is dropped only once, only for a decoder error, only while HDR plays`() {
+        assertFalse(TvPlayback.dropHdr(errorCode = 4001, playingHdr = true, hdrOn = false))
+        assertFalse(TvPlayback.dropHdr(errorCode = 4001, playingHdr = false, hdrOn = true))
+        // ERROR_CODE_IO_BAD_HTTP_STATUS (2004): the streams', not the decoder's
+        assertFalse(TvPlayback.dropHdr(errorCode = 2004, playingHdr = true, hdrOn = true))
+    }
 }
