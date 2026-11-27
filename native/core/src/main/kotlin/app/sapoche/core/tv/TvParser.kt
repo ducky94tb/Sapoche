@@ -18,7 +18,18 @@ object TvParser {
             val title = it.at("title").text() ?: return@let null
             TvNudge(title, it.at("subtitle").text().orEmpty())
         }
-        return TvPage(shelves(root), nudge)
+        return TvPage(pageShelves(root), nudge)
+    }
+
+    /** A playlist's page (PL..., WL, LL): the list's title and its videos, from a `playlistVideoListRenderer`. */
+    fun playlist(id: String, root: JsonElement): TvPlaylist {
+        val list = root.findAll("playlistVideoListRenderer").firstOrNull()
+        return TvPlaylist(
+            id = id,
+            title = root.findAll("entityMetadataRenderer").firstOrNull().at("title").text().orEmpty(),
+            cards = list.at("contents").elements().mapNotNull(::card),
+            more = list.at("continuations", "0", "nextContinuationData", "continuation").string(),
+        )
     }
 
     /**
@@ -80,6 +91,44 @@ object TvParser {
         }
     }
 
+    /**
+     * The rows of a browse page, in the order they appear: titled `shelfRenderer`s (home, subscriptions, library), and
+     * the single list of a page that is one (history's `gridRenderer`, Watch later's and liked's `playlistVideoListRenderer`).
+     */
+    private fun pageShelves(root: JsonElement): List<TvShelf> {
+        val found = ArrayList<TvShelf>()
+        val title = root.findAll("tvSurfaceHeaderRenderer").firstOrNull().at("title").text()
+        fun walk(node: JsonElement) {
+            when (node) {
+                is JsonObject -> node.forEach { (k, v) ->
+                    when (k) {
+                        "shelfRenderer" -> shelf(v)?.let(found::add)
+                        "gridRenderer" -> listShelf(title, v.at("items"), v)?.let(found::add)
+                        "playlistVideoListRenderer" -> {
+                            val heading = root.findAll("entityMetadataRenderer").firstOrNull().at("title").text() ?: title
+                            listShelf(heading, v.at("contents"), v)?.let(found::add)
+                        }
+                        else -> walk(v)
+                    }
+                }
+                is JsonArray -> node.forEach(::walk)
+                else -> Unit
+            }
+        }
+        walk(root)
+        return found
+    }
+
+    private fun listShelf(title: String?, items: JsonElement?, list: JsonElement): TvShelf? {
+        val cards = items.elements().mapNotNull(::card)
+        if (cards.isEmpty()) return null
+        return TvShelf(
+            title.orEmpty(),
+            cards,
+            list.at("continuations", "0", "nextContinuationData", "continuation").string(),
+        )
+    }
+
     private fun shelves(root: JsonElement): List<TvShelf> = root.findAll("shelfRenderer").mapNotNull(::shelf)
 
     private fun shelf(node: JsonElement): TvShelf? {
@@ -132,7 +181,23 @@ object TvParser {
         )
     }
 
+    /** A shortcut tile (a "wormhole"): its title sits in a header overlay, its target is the browse id it opens. */
+    private fun page(n: JsonElement, browseId: String): TvCard? {
+        val title = n.at("header", "tileHeaderRenderer", "thumbnailOverlays").elements()
+            .firstNotNullOfOrNull { it.at("tileMetadataRenderer", "title").text() }
+            ?: n.at("metadata", "tileMetadataRenderer", "title").text()
+            ?: return null
+        return TvCard(
+            kind = TvKind.PAGE,
+            id = browseId,
+            title = title,
+            thumbUrl = n.at("header", "tileHeaderRenderer", "thumbnail", "thumbnails").largest(),
+        )
+    }
+
     private fun tile(n: JsonElement): TvCard? {
+        val target = n.at("onSelectCommand", "browseEndpoint", "browseId").string()
+        if (n.at("contentType").string() != "TILE_CONTENT_TYPE_PLAYLIST" && target != null && (target.startsWith("FE") || target.startsWith("VL"))) return page(n, target)
         val id = n.at("contentId").string()?.takeIf { it.isNotEmpty() } ?: return null
         val meta = n.at("metadata", "tileMetadataRenderer")
         val title = meta.at("title").text() ?: return null

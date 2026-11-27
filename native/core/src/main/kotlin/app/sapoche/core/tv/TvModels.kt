@@ -1,6 +1,10 @@
 package app.sapoche.core.tv
 
-enum class TvKind { VIDEO, SHORT, LIVE, PLAYLIST, CHANNEL }
+/**
+ * PAGE is a shortcut to another browse page (history, a library list); its [TvCard.id] is the browse id (FE..., VL...).
+ * PLAYLIST's id is a playlist id (PL..., WL, LL).
+ */
+enum class TvKind { VIDEO, SHORT, LIVE, PLAYLIST, CHANNEL, PAGE }
 
 /** One thing to look at in a row: a video, a short, a live stream, a playlist or a channel. */
 data class TvCard(
@@ -35,6 +39,9 @@ data class TvShelf(
 data class TvNudge(val title: String, val text: String)
 
 data class TvPage(val shelves: List<TvShelf>, val nudge: TvNudge? = null)
+
+/** A playlist's page: its [title], its videos, and [more], the token for the next ones (asked through browse). */
+data class TvPlaylist(val id: String, val title: String, val cards: List<TvCard>, val more: String?)
 
 data class TvChannel(
     val id: String,
