@@ -17,6 +17,9 @@ class FakeTvBackend implements TvBackend {
   String? voiceValue;
   bool voiceSupportedValue = true;
 
+  /// What [videoCeiling] answers; [setVideoCeiling] changes it.
+  int ceilingValue = 0;
+
   /// What [play] answers; null means the card's own id.
   String? playedValue;
 
@@ -62,6 +65,18 @@ class FakeTvBackend implements TvBackend {
   Future<List<String>> suggest(String query) async {
     await _record('suggest $query');
     return suggestValue;
+  }
+
+  @override
+  Future<int> videoCeiling() async {
+    await _record('videoCeiling');
+    return ceilingValue;
+  }
+
+  @override
+  Future<void> setVideoCeiling(int height) async {
+    await _record('setVideoCeiling $height');
+    ceilingValue = height;
   }
 
   @override

@@ -16,6 +16,21 @@ import kotlin.test.assertTrue
 
 class TvPlaybackTest {
     @Test
+    fun `the ceiling is the display's height when none is stored`() {
+        assertEquals(2160, TvPlayback.ceiling(display = 2160, stored = 0))
+    }
+
+    @Test
+    fun `a stored ceiling below the display lowers it`() {
+        assertEquals(720, TvPlayback.ceiling(display = 1080, stored = 720))
+    }
+
+    @Test
+    fun `a stored ceiling above the display does not raise it`() {
+        assertEquals(1080, TvPlayback.ceiling(display = 1080, stored = 2160))
+    }
+
+    @Test
     fun `a live card opens the not-yet message without resolving`() {
         assertEquals(TvRefusal.LIVE_NOT_YET, TvPlayback.refusal(TvKind.LIVE, null))
     }

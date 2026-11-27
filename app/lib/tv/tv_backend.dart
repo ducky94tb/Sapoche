@@ -20,6 +20,11 @@ abstract class TvBackend {
 
   /// Plays [card] full screen; answers the id of the last video played when the player closes.
   Future<String> play(TvCard card);
+
+  /// The tallest picture the TV player fetches, set in Settings; 0 is Auto (the display's height). It is the TV's own:
+  /// the phone's ceiling is not touched.
+  Future<int> videoCeiling();
+  Future<void> setVideoCeiling(int height);
 }
 
 class ChannelTvBackend implements TvBackend {
@@ -85,4 +90,28 @@ class ChannelTvBackend implements TvBackend {
         'channel': card.channel,
       }) ??
       card.id;
+
+  @override
+  Future<int> videoCeiling() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return 0;
+    try {
+      return await _channel.invokeMethod<int>('videoCeiling') ?? 0;
+    } on MissingPluginException {
+      return 0;
+    } on PlatformException {
+      return 0;
+    }
+  }
+
+  @override
+  Future<void> setVideoCeiling(int height) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _channel.invokeMethod<void>('setVideoCeiling', {'height': height});
+    } on MissingPluginException {
+      // nothing to store it in
+    } on PlatformException {
+      // the choice shows, and is asked for again the next time
+    }
+  }
 }

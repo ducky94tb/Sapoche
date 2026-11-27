@@ -69,6 +69,12 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
             "voiceSupported" -> voiceSupported()
             "voiceSearch" -> voiceSearch()
             "play" -> play(call)
+            "videoCeiling" -> activity.getSharedPreferences("sapoche", Context.MODE_PRIVATE).getInt(CEILING_PREF, 0)
+            "setVideoCeiling" -> {
+                val height = (call.argument<Number>("height") ?: 0).toInt().coerceAtLeast(0)
+                activity.getSharedPreferences("sapoche", Context.MODE_PRIVATE).edit().putInt(CEILING_PREF, height).apply()
+                null
+            }
             else -> throw IllegalArgumentException("Unknown TV method ${call.method}")
         }
     }
@@ -161,7 +167,9 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
         scope.cancel()
     }
 
-    private companion object {
+    internal companion object {
+        /** The TV's own ceiling for the picture in the "sapoche" preferences; 0 is Auto, the display's height. */
+        const val CEILING_PREF = "tv_video_height"
         const val CHANNEL = "app.sapoche/tv"
         const val VOICE_REQUEST = 0x7E2
         const val SUGGESTION_LIMIT = 8

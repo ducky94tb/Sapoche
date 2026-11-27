@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../data/app_settings.dart';
@@ -10,11 +8,11 @@ import '../strings.dart';
 import '../theme/accents.dart';
 import '../ui/widgets/motion.dart';
 import '../ui/widgets/release_notes_text.dart';
+import 'tv_backend.dart';
 import 'tv_focus.dart';
 
-/// The picture heights on offer; 0 is "Auto", which is what the phone starts at (720p) until a person picks another.
+/// The picture heights on offer; 0 is "Auto", the display's own height. They are the TV's own, apart from the phone's.
 const _qualities = [0, 2160, 1440, 1080, 720];
-const _autoHeight = 720;
 
 /// The settings of the TV interface, a column of rows the remote moves through with ↑ and ↓; each row's choices
 /// are in a line, ← and → move along it. Every row has something to focus, so the remote is never lost.
@@ -24,12 +22,16 @@ class TvSettings extends StatefulWidget {
     required this.settings,
     required this.backend,
     required this.update,
+    required this.tv,
   });
 
   final AppSettings settings;
 
-  /// The phone's backend: the language and the picture quality are kept through it, as on the phone.
+  /// The phone's backend: the language is told to it, as on the phone.
   final Backend backend;
+
+  /// The TV's: the picture quality ceiling is kept there.
+  final TvBackend tv;
   final UpdateController update;
 
   @override
@@ -38,24 +40,15 @@ class TvSettings extends StatefulWidget {
 
 class _TvSettingsState extends State<TvSettings> {
   final _first = FocusNode(debugLabel: 'tv-settings-first');
-  StreamSubscription<BackendEvent>? _events;
-
   /// The picture height chosen, 0 for Auto.
   var _quality = 0;
 
   @override
   void initState() {
     super.initState();
-    // What the phone's side says it has stored
-    _events = widget.backend.events.listen((event) {
-      if (event is! StateEvent || !mounted) return;
-      final height = event.snapshot.videoHeight;
-      if (height == _autoHeight && _quality != 0 && _quality != height) {
-        setState(() => _quality = 0);
-      } else if (_qualities.contains(height) && height != _autoHeight) {
-        if (_quality != height) setState(() => _quality = height);
-      }
-    });
+    widget.tv.videoCeiling().then((height) {
+      if (mounted && _qualities.contains(height)) setState(() => _quality = height);
+    }, onError: (_) {});
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _first.context != null) _first.requestFocus();
     });
@@ -63,14 +56,13 @@ class _TvSettingsState extends State<TvSettings> {
 
   @override
   void dispose() {
-    _events?.cancel();
     _first.dispose();
     super.dispose();
   }
 
   void _pickQuality(int height) {
     setState(() => _quality = height);
-    widget.backend.setVideoQuality(height == 0 ? _autoHeight : height);
+    widget.tv.setVideoCeiling(height);
   }
 
   static String _modeName(InterfaceMode m) => switch (m) {

@@ -204,6 +204,7 @@ class _TvShellState extends State<TvShell> {
                     settings: widget.settings,
                     backend: widget.backend,
                     update: widget.update,
+                    tv: widget.tv,
                   ),
                 },
               ),

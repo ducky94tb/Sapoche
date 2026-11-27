@@ -14,6 +14,12 @@ enum class TvRefusal { LIVE_NOT_YET, CANNOT_PLAY_HERE, NO_NETWORK }
 object TvPlayback {
 
     /**
+     * The tallest picture the TV player fetches: the display's height, or the person's own ceiling from Settings when
+     * that is lower. [stored] 0 (or anything below it) is Auto, the display's height.
+     */
+    fun ceiling(display: Int, stored: Int): Int = if (stored > 0) minOf(display, stored) else display
+
+    /**
      * The message to show instead of playing a card of [kind] that failed with [error] (null: nothing failed so far),
      * or null when it plays. A live stream is not even resolved in phase 1. The error is looked for along its causes, as
      * the app's stream cache and the player wrap it: YouTube's or NewPipeExtractor's refusal says the video cannot be

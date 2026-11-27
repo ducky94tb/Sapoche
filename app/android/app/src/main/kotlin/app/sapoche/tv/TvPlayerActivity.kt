@@ -122,6 +122,10 @@ class TvPlayerActivity : Activity() {
     @Volatile
     private var displayHdr = false
 
+    /** The tallest picture allowed: the display's height, or the ceiling chosen in Settings when that is lower. */
+    @Volatile
+    private var limit = VideoPicker.H264_MAX_HEIGHT
+
     /** The tallest picture to play now: the height chosen in the Quality menu, else the display's. */
     @Volatile
     private var ceiling = VideoPicker.H264_MAX_HEIGHT
@@ -183,7 +187,8 @@ class TvPlayerActivity : Activity() {
         setContentView(R.layout.tv_player)
         bindViews()
         readDisplay()
-        ceiling = displayHeight
+        limit = TvPlayback.ceiling(displayHeight, getSharedPreferences("sapoche", MODE_PRIVATE).getInt(TvBridge.CEILING_PREF, 0))
+        ceiling = limit
         styleViews()
         showCard()
         // With predictive back (the default for apps made for Android 16) Back also comes here, as well as to
@@ -260,7 +265,7 @@ class TvPlayerActivity : Activity() {
             val found = try {
                 withContext(Dispatchers.IO) {
                     val streams = SapocheApp.streams
-                    streams.videoManifest(videoId, displayHeight, SapocheApp.pictureBudgetKbps(), PictureDecoders::decodable, hdr = displayHdr)
+                    streams.videoManifest(videoId, limit, SapocheApp.pictureBudgetKbps(), PictureDecoders::decodable, hdr = displayHdr)
                     val playable = VideoPicker.playable(streams.videos(videoId), hdr = displayHdr, decodable = PictureDecoders::decodable)
                     VideoPicker.heights(playable) to streams.captions(videoId)
                 }
@@ -302,7 +307,7 @@ class TvPlayerActivity : Activity() {
         val http = SapocheApp.mediaData.httpFactory(ThroughputLogger())
         // The music's data sources, with the manifest made for this display: its height, and HDR where it shows it
         val dataSourceFactory = SapocheApp.mediaData.playerFactory(http) { videoId ->
-            SapocheApp.streams.videoManifest(videoId, displayHeight, SapocheApp.pictureBudgetKbps(), PictureDecoders::decodable, hdr = displayHdr)
+            SapocheApp.streams.videoManifest(videoId, limit, SapocheApp.pictureBudgetKbps(), PictureDecoders::decodable, hdr = displayHdr)
                 .toByteArray()
         }
         val pictures = PictureTrackSelector(this, { ceiling }, SapocheApp::pictureBudgetKbps, { displayHdr })
@@ -631,7 +636,7 @@ class TvPlayerActivity : Activity() {
                 selected = caption?.let { captions.indexOf(it) + 1 } ?: 0,
             ) { index -> chooseCaption(captions.getOrNull(index - 1)) }
             qualityButton -> {
-                val offered = heights.filter { it <= displayHeight }.ifEmpty { heights }.sortedDescending()
+                val offered = heights.filter { it <= limit }.ifEmpty { heights }.sortedDescending()
                 val playing = p.videoSize.height.takeIf { it > 0 }
                 openMenu(
                     button,
@@ -640,7 +645,7 @@ class TvPlayerActivity : Activity() {
                 ) { index ->
                     chosenHeight = offered.getOrNull(index - 1)
                     // The selector reads it at the next piece of the picture it fetches
-                    ceiling = chosenHeight ?: displayHeight
+                    ceiling = chosenHeight ?: limit
                     EventLog.d("tv", "${card.videoId} quality ${chosenHeight?.let { "${it}p" } ?: "auto"}")
                 }
             }

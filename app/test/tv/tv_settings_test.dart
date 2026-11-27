@@ -15,12 +15,13 @@ import '../fake_backend.dart';
 import 'fake_tv_backend.dart';
 
 class Rig {
-  Rig(this.backend, this.settings);
+  Rig(this.backend, this.settings, this.tv);
+  final FakeTvBackend tv;
   final FakeBackend backend;
   final AppSettings settings;
 }
 
-Future<Rig> open(WidgetTester tester) async {
+Future<Rig> open(WidgetTester tester, {int ceiling = 0}) async {
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -28,9 +29,10 @@ Future<Rig> open(WidgetTester tester) async {
   SharedPreferences.setMockInitialValues({});
   final backend = FakeBackend();
   final settings = await AppSettings.load();
+  final tv = FakeTvBackend()..ceilingValue = ceiling;
   await tester.pumpWidget(
     TvApp(
-      tv: FakeTvBackend(),
+      tv: tv,
       backend: backend,
       settings: settings,
       update: UpdateController(backend),
@@ -42,7 +44,7 @@ Future<Rig> open(WidgetTester tester) async {
   await press(tester, LogicalKeyboardKey.arrowDown);
   await press(tester, LogicalKeyboardKey.arrowDown);
   await press(tester, LogicalKeyboardKey.select);
-  return Rig(backend, settings);
+  return Rig(backend, settings, tv);
 }
 
 Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
@@ -153,12 +155,27 @@ void main() {
     expect([S.languageSystem, 'English', 'Tiếng Việt'], contains(focusedText()));
   });
 
-  testWidgets('the video quality ceiling goes to the same call as the phone', (tester) async {
+  testWidgets('the quality row shows the stored ceiling', (tester) async {
+    await open(tester, ceiling: 1080);
+    Color? fill(String label) => tester
+        .widget<ColoredBox>(
+          find.ancestor(of: find.text(label), matching: find.byType(ColoredBox)).first,
+        )
+        .color;
+    final primary = Theme.of(tester.element(find.text('1080p'))).colorScheme.primaryContainer;
+    expect(fill('1080p'), primary);
+    expect(fill('720p'), isNot(primary));
+    expect(fill('Auto'), isNot(primary));
+  });
+
+  testWidgets('choosing Auto stores 0 and 1080p stores 1080', (tester) async {
     final rig = await open(tester);
     await choose(tester, '1080p');
-    expect(rig.backend.calls, contains('videoQuality 1080'));
+    expect(rig.tv.calls, contains('setVideoCeiling 1080'));
     await choose(tester, 'Auto');
-    expect(rig.backend.calls, contains('videoQuality 720'));
+    expect(rig.tv.calls, contains('setVideoCeiling 0'));
+    // The phone's own ceiling is never touched
+    expect(rig.backend.calls.where((c) => c.startsWith('videoQuality')), isEmpty);
   });
 
   testWidgets('language and interface are set, and the words change', (tester) async {
