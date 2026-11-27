@@ -2138,4 +2138,19 @@ abstract final class S {
       'Không cài được bản cập nhật.',
     ),
   };
+
+  // The TV interface
+  static String get tvHome => _t('Home', 'Trang chủ');
+  static String get tvSearch => _t('Search', 'Tìm kiếm');
+  static String get tvSettings => _t('Settings', 'Cài đặt');
+  static String get tvLeaveTitle => _t('Leave Sapoche?', 'Thoát Sapoche?');
+  static String get tvLeave => _t('Leave', 'Thoát');
+  static String get tvStay => _t('Stay', 'Ở lại');
+  static String get tvLive => _t('LIVE', 'TRỰC TIẾP');
+  static String get tvLoadFailed => _t(
+    'Couldn’t load videos. Check the connection.',
+    'Không tải được video. Kiểm tra kết nối.',
+  );
+  static String get tvPlayFailed =>
+      _t('Couldn’t play this video.', 'Không phát được video này.');
 }
