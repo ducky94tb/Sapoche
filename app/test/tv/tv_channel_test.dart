@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sapoche/strings.dart';
 import 'package:sapoche/tv/tv_card_view.dart';
+import 'package:sapoche/ui/widgets/cached_cover.dart';
 import 'package:sapoche/tv/tv_channel.dart';
 import 'package:sapoche/tv/tv_models.dart';
 
@@ -52,10 +53,8 @@ Future<void> openPage(WidgetTester tester, FakeTvBackend tv) async {
       onGenerateRoute: (route) => route.name == TvRoutes.channel
           ? MaterialPageRoute<void>(
               settings: route,
-              builder: (_) => TvChannelScreen(
-                tv: tv,
-                channelId: route.arguments as String,
-              ),
+              builder: (_) =>
+                  TvChannelScreen(tv: tv, channelId: route.arguments as String),
             )
           : null,
     ),
@@ -78,6 +77,8 @@ void main() {
         id: 'UC1',
         title: 'Some Channel',
         handle: '@some',
+        bannerUrl: 'https://img.test/banner.jpg',
+        avatarUrl: 'https://img.test/avatar.jpg',
         shelves: [
           TvShelf(title: 'Uploads', cards: [card('a'), card('b')]),
         ],
@@ -86,6 +87,21 @@ void main() {
     expect(tv.calls, contains('channel UC1'));
     expect(find.text('Some Channel'), findsOneWidget);
     expect(find.text('@some'), findsOneWidget);
+    // The pictures are CachedCover for the given addresses (not waited for: no network in tests)
+    final urls = [
+      for (final image in tester.widgetList<Image>(find.byType(Image)))
+        if (image.image is ResizeImage &&
+            (image.image as ResizeImage).imageProvider is CachedCover)
+          ((image.image as ResizeImage).imageProvider as CachedCover).url,
+    ];
+    expect(
+      urls,
+      containsAll([
+        'https://img.test/banner.jpg',
+        'https://img.test/avatar.jpg',
+      ]),
+    );
+    expect(find.byKey(const ValueKey('tv-channel-banner')), findsOneWidget);
     expect(find.text('Uploads'), findsOneWidget);
     expect(find.text('Title a'), findsOneWidget);
     expect(focusedCard(), 'a');
@@ -149,6 +165,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.tvLoadFailed), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(TvChannelScreen), findsNothing);
+    expect(focusedCard(), 'UC1');
+  });
+
+  testWidgets('a channel with nothing to show says so, and Select leaves', (
+    tester,
+  ) async {
+    final tv = FakeTvBackend()
+      ..channelValue = TvChannelPage(
+        id: 'UC1',
+        title: 'Empty Channel',
+        handle: '@empty',
+        shelves: [
+          TvShelf(
+            title: 'Lists',
+            cards: [card('p', kind: TvKind.playlist)],
+          ),
+        ],
+      );
+    await openPage(tester, tv);
+    expect(find.text('Empty Channel'), findsOneWidget);
+    expect(find.text('@empty'), findsOneWidget);
+    expect(find.text(S.tvNoResults), findsOneWidget);
+    expect(
+      FocusManager.instance.primaryFocus!.context!
+          .findAncestorWidgetOfExactType<FilledButton>(),
+      isNotNull,
+    );
+    expect(find.widgetWithText(FilledButton, S.tvBack), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
     await tester.pumpAndSettle();
     expect(find.byType(TvChannelScreen), findsNothing);
     expect(focusedCard(), 'UC1');
