@@ -33,7 +33,7 @@ MAX_ITEMS = 4
 IP_RE = re.compile(r"ip=[^&\s\"\\]*")
 
 
-def fetch(endpoint, fields):
+def fetch(endpoint, fields, extra_headers=None):
     body = {
         "context": {
             "client": {
@@ -45,15 +45,17 @@ def fetch(endpoint, fields):
         }
     }
     body.update(fields)
+    headers = {
+        "Content-Type": "application/json",
+        "X-YouTube-Client-Name": "7",
+        "X-YouTube-Client-Version": CLIENT_VERSION,
+        "User-Agent": USER_AGENT,
+    }
+    headers.update(extra_headers or {})
     req = urllib.request.Request(
         "https://www.youtube.com/youtubei/v1/%s?prettyPrint=false" % endpoint,
         data=json.dumps(body).encode(),
-        headers={
-            "Content-Type": "application/json",
-            "X-YouTube-Client-Name": "7",
-            "X-YouTube-Client-Version": CLIENT_VERSION,
-            "User-Agent": USER_AGENT,
-        },
+        headers=headers,
     )
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r)

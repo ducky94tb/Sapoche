@@ -34,6 +34,33 @@ class TvFixturesTest {
     }
 
     @Test
+    fun `signed-in fixtures hold only fake ids, when there are any`() {
+        val url = javaClass.getResource("/tv/signed_in") ?: return
+        val shaped = Regex("^[A-Za-z0-9_-]{11}$")
+        val fake = Regex("^v\\d{10}$")
+        fun idShaped(s: String) = shaped.matches(s) && !fake.matches(s) &&
+            (s.any { it.isDigit() } || '-' in s || (s.any { it.isLowerCase() } && s.any { it.isUpperCase() }))
+        val files = File(url.toURI()).listFiles { f -> f.extension == "json" }.orEmpty()
+        for (file in files) {
+            fun walk(e: JsonElement) {
+                when (e) {
+                    is JsonObject -> e.values.forEach(::walk)
+                    is JsonArray -> e.forEach(::walk)
+                    is JsonPrimitive -> if (e.isString && idShaped(e.content)) {
+                        fail("${file.name} holds a real-looking video id: ${e.content}")
+                    }
+                }
+            }
+            walk(Json.parseToJsonElement(file.readText()))
+            val text = file.readText()
+            for ((what, re) in forbidden) {
+                val hit = re.find(text) ?: continue
+                fail("${file.name} holds $what: ${text.substring(hit.range.first, minOf(text.length, hit.range.last + 20))}")
+            }
+        }
+    }
+
+    @Test
     fun `every search card keeps its channel link`() {
         val root = Json.parseToJsonElement(
             checkNotNull(javaClass.getResource("/tv/search.json")).readText(),
