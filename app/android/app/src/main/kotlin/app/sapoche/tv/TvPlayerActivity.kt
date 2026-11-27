@@ -547,6 +547,15 @@ class TvPlayerActivity : Activity() {
             seekBy(if (key == TvKey.LEFT) -step else step)
             return true
         }
+        // Along the buttons, left and right go to the next one that shows (the framework's search leaps to the progress bar)
+        if (layer == TvLayer.CONTROLS && (key == TvKey.LEFT || key == TvKey.RIGHT)) {
+            val shown = (0 until buttons.childCount).map { buttons.getChildAt(it) }.filter { it.visibility == View.VISIBLE }
+            val at = shown.indexOfFirst { it.isFocused }
+            if (at >= 0) {
+                shown.getOrNull(if (key == TvKey.LEFT) at - 1 else at + 1)?.requestFocus()
+                return true
+            }
+        }
         return when (action) {
             TvAction.TogglePlay -> {
                 togglePlay()
