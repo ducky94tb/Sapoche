@@ -74,7 +74,7 @@ YouTube rather than YouTube Music: videos of any kind, channels, and the owner's
 ## Approaches considered
 
 **A. Sign in on the TV with a code, and talk to YouTube the way its TV app does. (Chosen.)**
-The TV shows a short code; the owner enters it on YouTube's activation page on their phone or computer and approves. The
+The TV shows a short code; the owner enters it on Google's device page (`https://www.google.com/device`, checked 2026-11-27) on their phone or computer and approves. The
 app keeps a refresh token and reads the same data YouTube's TV app reads (home, subscriptions, history, playlists, channel
 pages, search, related videos), and sends the same write-backs (like, subscribe, watch later, watch-history reports).
 Sign-in suits a remote; the token lasts for months; YouTube's TV answers are already shaped as rows. SmartTube, a
