@@ -12,6 +12,7 @@ import 'package:sapoche/tv/tv_app.dart';
 import 'package:sapoche/tv/tv_focus.dart';
 
 import '../fake_backend.dart';
+import 'dialog_buttons.dart';
 import 'fake_tv_backend.dart';
 
 class Rig {
@@ -103,6 +104,33 @@ void main() {
     await choose(tester, 'Install');
     expect(rig.backend.calls, isNot(contains('updateInstall')));
     await press(tester, LogicalKeyboardKey.select); // the confirmation has focus on Install
+    expect(rig.backend.calls, contains('updateInstall'));
+  });
+
+  testWidgets('the question of Install shows which answer has focus, and the remote stays in it', (tester) async {
+    final rig = await open(tester);
+    rig.backend.emit(
+      const UpdateEvent(
+        UpdateInfo(phase: UpdatePhase.ready, installed: '1.0.0', version: '2.5.0'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await choose(tester, 'Install');
+    expectFocusedLook(tester, 'Install', S.cancel);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expectFocusedLook(tester, S.cancel, 'Install');
+    // → past the last answer, ↑ and ↓: focus stays in the question
+    for (final key in [
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+    ]) {
+      await press(tester, key);
+      expect(focusedDialogButton(), isNotNull, reason: '$key');
+    }
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expectFocusedLook(tester, 'Install', S.cancel);
+    await press(tester, LogicalKeyboardKey.select);
     expect(rig.backend.calls, contains('updateInstall'));
   });
 

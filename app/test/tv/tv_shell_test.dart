@@ -13,6 +13,7 @@ import 'package:sapoche/tv/tv_channel.dart';
 import 'package:sapoche/tv/tv_models.dart';
 import 'package:sapoche/tv/tv_shell.dart';
 
+import 'dialog_buttons.dart';
 import 'fake_tv_backend.dart';
 
 TvCard card(String id, {TvKind kind = TvKind.video}) => TvCard(
@@ -96,13 +97,7 @@ List<MethodCall> recordSystem(WidgetTester tester) {
 bool leftApp(List<MethodCall> calls) =>
     calls.any((c) => c.method == 'SystemNavigator.pop');
 
-/// The text of the dialog button that has focus.
-String? focusedButton() {
-  final button = FocusManager.instance.primaryFocus?.context
-      ?.findAncestorWidgetOfExactType<TextButton>();
-  final child = button?.child;
-  return child is Text ? child.data : null;
-}
+String? focusedButton() => focusedDialogButton();
 
 /// The physical key sent with a simulated KEYCODE_BACK. The key simulator knows no Android scan code for Back (a real
 /// remote's is synthesized), so any known one stands in; the TV code looks only at the logical key, goBack.
@@ -431,6 +426,35 @@ void main() {
       expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv-menu-home');
     },
   );
+
+  testWidgets('the question shows which answer has focus, and the remote stays in it', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      shelves: [
+        shelf('A', ['a1']),
+      ],
+    );
+    await systemBack(tester); // menu
+    await systemBack(tester); // the question
+    expectFocusedLook(tester, 'Stay', 'Leave');
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    expectFocusedLook(tester, 'Leave', 'Stay');
+    // → past the last answer, ↑ and ↓: focus stays in the question
+    for (final key in [
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+    ]) {
+      await press(tester, key);
+      expect(focusedButton(), isNotNull, reason: '$key');
+      expect(find.text('Leave Sapoche?'), findsOneWidget);
+    }
+    expect(focusedCard(), isNull);
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    expectFocusedLook(tester, 'Stay', 'Leave');
+  });
 
   testWidgets('Leave leaves the app', (tester) async {
     final calls = recordSystem(tester);

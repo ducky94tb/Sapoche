@@ -124,14 +124,14 @@ class _TvShellState extends State<TvShell> {
       builder: (context) => AlertDialog(
         title: Text(S.tvLeaveTitle),
         actions: [
-          TextButton(
+          TvDialogButton(
             autofocus: true,
             onPressed: () => Navigator.pop(context, false),
-            child: Text(S.tvStay),
+            label: S.tvStay,
           ),
-          TextButton(
+          TvDialogButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(S.tvLeave),
+            label: S.tvLeave,
           ),
         ],
       ),

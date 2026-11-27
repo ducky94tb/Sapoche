@@ -398,14 +398,14 @@ Future<bool> _ask(
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(
+          TvDialogButton(
             autofocus: true,
             onPressed: () => Navigator.pop(context, true),
-            child: Text(yes),
+            label: yes,
           ),
-          TextButton(
+          TvDialogButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(S.cancel),
+            label: S.cancel,
           ),
         ],
       ),
