@@ -2,8 +2,10 @@ package app.sapoche.tv
 
 import app.sapoche.core.tv.TvCard
 import app.sapoche.core.tv.TvChannel
+import app.sapoche.core.tv.TvDeviceCode
 import app.sapoche.core.tv.TvNudge
 import app.sapoche.core.tv.TvPage
+import app.sapoche.core.tv.TvPlaylist
 import app.sapoche.core.tv.TvShelf
 
 /** The maps the TV screens receive over `app.sapoche/tv`. The keys are the Kotlin field names, a contract with lib/tv/tv_models.dart. */
@@ -46,5 +48,20 @@ object TvJson {
         "avatarUrl" to channel.avatarUrl,
         "bannerUrl" to channel.bannerUrl,
         "shelves" to shelves(channel.shelves),
+    )
+
+    fun playlist(playlist: TvPlaylist): Map<String, Any?> = mapOf(
+        "id" to playlist.id,
+        "title" to playlist.title,
+        "cards" to playlist.cards.map(::card),
+        "more" to playlist.more,
+    )
+
+    /** What the TV shows to sign in with. The device code it stands for is a secret and stays on this side. */
+    fun signInCode(code: TvDeviceCode): Map<String, Any?> = mapOf(
+        "userCode" to code.userCode,
+        "verificationUrl" to code.verificationUrl,
+        "expiresIn" to code.expiresInSec,
+        "interval" to code.intervalSec,
     )
 }

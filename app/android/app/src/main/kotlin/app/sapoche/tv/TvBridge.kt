@@ -28,6 +28,10 @@ import java.io.IOException
  * The channel `app.sapoche/tv`, between the TV's Flutter screens and the TV's native side. It is separate from
  * `SapocheBridge` and does not touch the music player. Failures reach Dart as `PlatformException(code: "network" |
  * "youtube")`: the first when YouTube cannot be reached, the second when it answered with something unusable.
+ *
+ * Signing in (see [TvAccount]): `signInStart` answers `{userCode, verificationUrl, expiresIn, interval}`; `signInWait`
+ * answers "approved" | "expired" | "denied" | "cancelled" once the wait ends; `signInCancel` ends it; `account` answers
+ * `{signedIn}` and nothing more; `signOut`. No token or device code ever crosses this channel.
  */
 class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger) : MethodChannel.MethodCallHandler {
 
@@ -70,6 +74,23 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
                 TvJson.shelves(io { SapocheApp.tv.more(call.argument<String>("token").orEmpty(), from) })
             }
             "channel" -> TvJson.channel(io { SapocheApp.tv.channel(call.argument<String>("id").orEmpty()) })
+            "signInStart" -> TvJson.signInCode(SapocheApp.tvAccount.start())
+            "signInWait" -> SapocheApp.tvAccount.await()
+            "signInCancel" -> {
+                SapocheApp.tvAccount.cancel()
+                null
+            }
+            "account" -> mapOf("signedIn" to SapocheApp.tvAccount.signedIn())
+            "signOut" -> {
+                SapocheApp.tvAccount.signOut()
+                null
+            }
+            "subscriptions" -> TvJson.page(io { SapocheApp.tv.subscriptions() })
+            "history" -> TvJson.page(io { SapocheApp.tv.history() })
+            "library" -> TvJson.page(io { SapocheApp.tv.library() })
+            "watchLater" -> TvJson.page(io { SapocheApp.tv.watchLater() })
+            "liked" -> TvJson.page(io { SapocheApp.tv.liked() })
+            "playlist" -> TvJson.playlist(io { SapocheApp.tv.playlist(call.argument<String>("id").orEmpty()) })
             "suggest" -> suggest(call.argument<String>("query").orEmpty())
             "voiceSupported" -> voiceSupported()
             // The interface chosen in Settings changed which one shows: the screen starts again from the beginning and the

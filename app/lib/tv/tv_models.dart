@@ -1,5 +1,6 @@
 /// What the TV screens show, as the native side's `TvJson` writes it (keys are the Kotlin field names).
-enum TvKind { video, short, live, playlist, channel }
+/// [page] is a card that opens another browse page (a topic, a section of the library) by its id.
+enum TvKind { video, short, live, playlist, channel, page }
 
 TvKind? _kindOf(Object? name) {
   if (name is! String) return null;
@@ -154,4 +155,76 @@ class TvChannelPage {
         bannerUrl: _text(m['bannerUrl']),
         shelves: TvShelf.listFrom(m['shelves']),
       );
+}
+
+/// A playlist's videos, as `playlist({id})` answers. [more] asks for the next ones.
+class TvPlaylistPage {
+  final String id;
+  final String title;
+  final List<TvCard> cards;
+  final String? more;
+
+  const TvPlaylistPage({required this.id, required this.title, this.cards = const [], this.more});
+
+  factory TvPlaylistPage.fromMap(Map<Object?, Object?> m) => TvPlaylistPage(
+        id: _text(m['id']) ?? '',
+        title: _text(m['title']) ?? '',
+        cards: [
+          for (final c in _list(m['cards']))
+            if (_map(c) case final map?) ?TvCard.tryFromMap(map),
+        ],
+        more: _text(m['more']),
+      );
+}
+
+int? _int(Object? value) => value is num ? value.toInt() : null;
+
+/// What the TV shows the person to sign in with: [userCode] to type at [verificationUrl] on another device. The device
+/// code it stands for stays on the native side.
+class TvSignInCode {
+  final String userCode;
+  final String verificationUrl;
+  final Duration expiresIn;
+  final Duration interval;
+
+  const TvSignInCode({
+    required this.userCode,
+    this.verificationUrl = defaultVerificationUrl,
+    this.expiresIn = const Duration(minutes: 30),
+    this.interval = const Duration(seconds: 5),
+  });
+
+  static const defaultVerificationUrl = 'https://www.google.com/device';
+
+  factory TvSignInCode.fromMap(Map<Object?, Object?> m) => TvSignInCode(
+        userCode: _text(m['userCode']) ?? '',
+        verificationUrl: _text(m['verificationUrl']) ?? defaultVerificationUrl,
+        expiresIn: Duration(seconds: _int(m['expiresIn']) ?? 1800),
+        interval: Duration(seconds: _int(m['interval']) ?? 5),
+      );
+}
+
+/// How a wait for a sign-in ended: [cancelled] when `signInCancel` (or a new `signInStart`) stopped it.
+enum TvSignInResult {
+  approved,
+  expired,
+  denied,
+  cancelled;
+
+  /// The native side's answer; anything it does not know is a code that can no longer be used, so [expired].
+  static TvSignInResult fromName(Object? name) {
+    for (final r in values) {
+      if (r.name == name) return r;
+    }
+    return expired;
+  }
+}
+
+/// Whether someone is signed in on this TV. Nothing else of the account (no name, email or picture) in phase 2.
+class TvAccount {
+  final bool signedIn;
+
+  const TvAccount({required this.signedIn});
+
+  factory TvAccount.fromMap(Map<Object?, Object?> m) => TvAccount(signedIn: m['signedIn'] == true);
 }

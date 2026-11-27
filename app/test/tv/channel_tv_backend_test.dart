@@ -46,4 +46,60 @@ void main() {
     await ChannelTvBackend().more('tok2', TvEndpoint.search);
     expect(sent!.arguments, {'token': 'tok2', 'from': 'SEARCH'});
   });
+
+  test('the sign-in methods ask the native side and read its answers', () async {
+    final sent = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      sent.add(call);
+      switch (call.method) {
+        case 'signInStart':
+          return {'userCode': 'ABC', 'verificationUrl': 'https://www.google.com/device', 'expiresIn': 1800, 'interval': 5};
+        case 'signInWait':
+          return 'approved';
+        case 'account':
+          return {'signedIn': true};
+        default:
+          return null;
+      }
+    });
+    final tv = ChannelTvBackend();
+    expect((await tv.signInStart()).userCode, 'ABC');
+    expect(await tv.signInWait(), TvSignInResult.approved);
+    await tv.signInCancel();
+    expect((await tv.account()).signedIn, isTrue);
+    await tv.signOut();
+    expect(sent.map((c) => c.method), ['signInStart', 'signInWait', 'signInCancel', 'account', 'signOut']);
+  });
+
+  test('a cancelled wait answers cancelled', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async => 'cancelled');
+    expect(await ChannelTvBackend().signInWait(), TvSignInResult.cancelled);
+  });
+
+  test('the account pages and a playlist are asked by name', () async {
+    final sent = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      sent.add(call);
+      if (call.method == 'playlist') {
+        return {'id': 'PL1', 'title': 'Mix', 'cards': <Object?>[], 'more': null};
+      }
+      return {
+        'shelves': [
+          {'title': call.method, 'cards': <Object?>[]},
+        ],
+      };
+    });
+    final tv = ChannelTvBackend();
+    expect((await tv.subscriptions()).shelves.single.title, 'subscriptions');
+    expect((await tv.history()).shelves.single.title, 'history');
+    expect((await tv.library()).shelves.single.title, 'library');
+    expect((await tv.watchLater()).shelves.single.title, 'watchLater');
+    expect((await tv.liked()).shelves.single.title, 'liked');
+    final playlist = await tv.playlist('PL1');
+    expect(playlist.title, 'Mix');
+    expect(sent.last.arguments, {'id': 'PL1'});
+  });
 }

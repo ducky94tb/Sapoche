@@ -110,4 +110,92 @@ class FakeTvBackend implements TvBackend {
     if (playGate != null) return playGate!.future;
     return playedValue ?? card.id;
   }
+
+  /// What [signInStart] answers.
+  TvSignInCode signInCodeValue = const TvSignInCode(userCode: 'ABC-DEF-GHI');
+
+  /// What [signInWait] answers, unless [signInGate] is set.
+  TvSignInResult signInValue = TvSignInResult.approved;
+
+  /// While set, [signInWait] waits for it; [signInCancel] completes it with [TvSignInResult.cancelled].
+  Completer<TvSignInResult>? signInGate;
+
+  /// What [account] answers; an approved [signInWait] sets it, [signOut] clears it.
+  bool signedInValue = false;
+
+  TvPage subscriptionsValue = const TvPage(shelves: []);
+  TvPage historyValue = const TvPage(shelves: []);
+  TvPage libraryValue = const TvPage(shelves: []);
+  TvPage watchLaterValue = const TvPage(shelves: []);
+  TvPage likedValue = const TvPage(shelves: []);
+  TvPlaylistPage playlistValue = const TvPlaylistPage(id: 'PL', title: 'Playlist');
+
+  @override
+  Future<TvSignInCode> signInStart() async {
+    await _record('signInStart');
+    return signInCodeValue;
+  }
+
+  @override
+  Future<TvSignInResult> signInWait() async {
+    await _record('signInWait');
+    final result = signInGate != null ? await signInGate!.future : signInValue;
+    if (result == TvSignInResult.approved) signedInValue = true;
+    return result;
+  }
+
+  @override
+  Future<void> signInCancel() async {
+    await _record('signInCancel');
+    final gate = signInGate;
+    if (gate != null && !gate.isCompleted) gate.complete(TvSignInResult.cancelled);
+  }
+
+  @override
+  Future<TvAccount> account() async {
+    await _record('account');
+    return TvAccount(signedIn: signedInValue);
+  }
+
+  @override
+  Future<void> signOut() async {
+    await _record('signOut');
+    signedInValue = false;
+  }
+
+  @override
+  Future<TvPage> subscriptions() async {
+    await _record('subscriptions');
+    return subscriptionsValue;
+  }
+
+  @override
+  Future<TvPage> history() async {
+    await _record('history');
+    return historyValue;
+  }
+
+  @override
+  Future<TvPage> library() async {
+    await _record('library');
+    return libraryValue;
+  }
+
+  @override
+  Future<TvPage> watchLater() async {
+    await _record('watchLater');
+    return watchLaterValue;
+  }
+
+  @override
+  Future<TvPage> liked() async {
+    await _record('liked');
+    return likedValue;
+  }
+
+  @override
+  Future<TvPlaylistPage> playlist(String id) async {
+    await _record('playlist $id');
+    return playlistValue;
+  }
 }

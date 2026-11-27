@@ -11,6 +11,13 @@ import org.json.JSONObject
  */
 object LibraryBackup {
 
+    /**
+     * What is never in a backup or the sync's snapshot. Both are built from [LibraryStore]'s database alone and read no
+     * SharedPreferences; above all not the TV sign-in's file ([app.sapoche.tv.TvAccountStore.PREFS]), which holds the
+     * person's Google account (sealed, but still theirs alone). Whoever makes a backup read preferences must leave these out.
+     */
+    val NEVER_BACKED_UP: Set<String> = setOf(app.sapoche.tv.TvAccountStore.PREFS)
+
     /** The file is not a backup of ours, or is one from a newer app. */
     class FormatException(message: String) : Exception(message)
 

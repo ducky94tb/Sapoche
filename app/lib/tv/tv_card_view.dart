@@ -15,7 +15,7 @@ abstract final class TvRoutes {
 }
 
 /// Opens [card]: videos, shorts and live streams play full screen on the native player, a channel opens its page.
-/// Playlists are not shown in phase 1, so there is nothing to do for them.
+/// Playlists and pages are not shown yet (rows leave them out), so there is nothing to do for them.
 Future<void> openCard(BuildContext context, TvBackend tv, TvCard card) async {
   switch (card.kind) {
     case TvKind.video || TvKind.short || TvKind.live:
@@ -28,7 +28,7 @@ Future<void> openCard(BuildContext context, TvBackend tv, TvCard card) async {
     case TvKind.channel:
       await Navigator.of(context)
           .pushNamed(TvRoutes.channel, arguments: card.id);
-    case TvKind.playlist:
+    case TvKind.playlist || TvKind.page:
       break;
   }
 }

@@ -4,6 +4,11 @@ import 'package:flutter/services.dart';
 import 'tv_models.dart';
 
 /// The TV's way to the native side. Errors arrive as [PlatformException] with code `network` or `youtube`.
+///
+/// Signing in: [signInStart] asks for a code to show; [signInWait] then waits (the native side polls) until the person
+/// approves or denies it on another device or it expires. [signInCancel], or a new [signInStart], ends a wait in
+/// progress, which then answers [TvSignInResult.cancelled] (an answer, not an error). One sign-in at a time. No token
+/// ever crosses the channel: the native side keeps them, encrypted, and [account] says only whether someone is signed in.
 abstract class TvBackend {
   Future<bool> isTv();
   Future<TvPage> home();
@@ -29,6 +34,29 @@ abstract class TvBackend {
   /// the phone's ceiling is not touched.
   Future<int> videoCeiling();
   Future<void> setVideoCeiling(int height);
+
+  /// A new sign-in code to show; any wait in progress ends as [TvSignInResult.cancelled].
+  Future<TvSignInCode> signInStart();
+
+  /// Waits for the code of the last [signInStart]; [TvSignInResult.expired] when there is none.
+  Future<TvSignInResult> signInWait();
+
+  /// Ends a wait in progress, which answers [TvSignInResult.cancelled]; nothing when there is none.
+  Future<void> signInCancel();
+
+  Future<TvAccount> account();
+
+  /// Forgets the sign-in on this TV (and tells Google, best effort).
+  Future<void> signOut();
+
+  /// The signed-in person's pages; empty when nobody is signed in.
+  Future<TvPage> subscriptions();
+  Future<TvPage> history();
+  Future<TvPage> library();
+  Future<TvPage> watchLater();
+  Future<TvPage> liked();
+
+  Future<TvPlaylistPage> playlist(String id);
 }
 
 class ChannelTvBackend implements TvBackend {
@@ -130,4 +158,42 @@ class ChannelTvBackend implements TvBackend {
       // the choice shows, and is asked for again the next time
     }
   }
+
+  @override
+  Future<TvSignInCode> signInStart() async =>
+      TvSignInCode.fromMap(_asMap(await _channel.invokeMethod<Object?>('signInStart')));
+
+  @override
+  Future<TvSignInResult> signInWait() async =>
+      TvSignInResult.fromName(await _channel.invokeMethod<String>('signInWait'));
+
+  @override
+  Future<void> signInCancel() => _channel.invokeMethod<void>('signInCancel');
+
+  @override
+  Future<TvAccount> account() async => TvAccount.fromMap(_asMap(await _channel.invokeMethod<Object?>('account')));
+
+  @override
+  Future<void> signOut() => _channel.invokeMethod<void>('signOut');
+
+  Future<TvPage> _page(String method) async => TvPage.fromMap(_asMap(await _channel.invokeMethod<Object?>(method)));
+
+  @override
+  Future<TvPage> subscriptions() => _page('subscriptions');
+
+  @override
+  Future<TvPage> history() => _page('history');
+
+  @override
+  Future<TvPage> library() => _page('library');
+
+  @override
+  Future<TvPage> watchLater() => _page('watchLater');
+
+  @override
+  Future<TvPage> liked() => _page('liked');
+
+  @override
+  Future<TvPlaylistPage> playlist(String id) async =>
+      TvPlaylistPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('playlist', {'id': id})));
 }

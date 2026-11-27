@@ -92,10 +92,10 @@ class _Slot extends StatelessWidget {
   );
 }
 
-/// The cards a row shows in phase 1: playlists are phase 2's.
+/// The cards a row shows: playlists and pages are left out until their screens exist.
 List<TvCard> tvPlayable(List<TvCard> cards) => [
   for (final c in cards)
-    if (c.kind != TvKind.playlist) c,
+    if (c.kind != TvKind.playlist && c.kind != TvKind.page) c,
 ];
 
 /// Whether any of [shelves] has a card to show.

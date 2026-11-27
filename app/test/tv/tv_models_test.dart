@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sapoche/tv/tv_models.dart';
+import 'package:sapoche/tv/tv_row.dart';
 
 void main() {
   test('a card map from Kotlin becomes a TvCard', () {
@@ -69,5 +70,71 @@ void main() {
     });
     expect(withNudge.nudge!.title, 'Hi');
     expect(withNudge.nudge!.text, 'Sign in');
+  });
+
+  test('a page card is kept, and not shown as playable yet', () {
+    final shelf = TvShelf.fromMap({
+      'title': 'Row',
+      'cards': [
+        {'kind': 'PAGE', 'id': 'FEmusic', 'title': 'Music'},
+        {'kind': 'VIDEO', 'id': 'v', 'title': 'V'},
+      ],
+    });
+    expect(shelf.cards.map((c) => c.kind), [TvKind.page, TvKind.video]);
+    expect(tvPlayable(shelf.cards).map((c) => c.id), ['v']);
+  });
+
+  test('a sign-in code map becomes TvSignInCode', () {
+    final code = TvSignInCode.fromMap({
+      'userCode': 'ABC-DEF-GHI',
+      'verificationUrl': 'https://www.google.com/device',
+      'expiresIn': 1800,
+      'interval': 5,
+    });
+    expect(code.userCode, 'ABC-DEF-GHI');
+    expect(code.verificationUrl, 'https://www.google.com/device');
+    expect(code.expiresIn, const Duration(seconds: 1800));
+    expect(code.interval, const Duration(seconds: 5));
+    final bare = TvSignInCode.fromMap({'userCode': 'X'});
+    expect(bare.verificationUrl, 'https://www.google.com/device');
+    expect(bare.expiresIn, const Duration(minutes: 30));
+    expect(bare.interval, const Duration(seconds: 5));
+  });
+
+  test('a sign-in answer becomes TvSignInResult', () {
+    expect(TvSignInResult.fromName('approved'), TvSignInResult.approved);
+    expect(TvSignInResult.fromName('expired'), TvSignInResult.expired);
+    expect(TvSignInResult.fromName('denied'), TvSignInResult.denied);
+    expect(TvSignInResult.fromName('cancelled'), TvSignInResult.cancelled);
+    // Anything else is a code that can no longer be used
+    expect(TvSignInResult.fromName('teleported'), TvSignInResult.expired);
+    expect(TvSignInResult.fromName(null), TvSignInResult.expired);
+  });
+
+  test('an account map says whether someone is signed in, and nothing more', () {
+    expect(TvAccount.fromMap({'signedIn': true}).signedIn, isTrue);
+    expect(TvAccount.fromMap({'signedIn': false}).signedIn, isFalse);
+    expect(TvAccount.fromMap({}).signedIn, isFalse);
+  });
+
+  test('a playlist map becomes TvPlaylistPage', () {
+    final playlist = TvPlaylistPage.fromMap({
+      'id': 'PL1',
+      'title': 'Road trip',
+      'cards': [
+        {'kind': 'VIDEO', 'id': 'a', 'title': 'A'},
+        {'kind': 'HOLOGRAM', 'id': 'b', 'title': 'B'},
+        {'kind': 'VIDEO', 'id': 'c', 'title': 'C'},
+      ],
+      'more': 'tok',
+    });
+    expect(playlist.id, 'PL1');
+    expect(playlist.title, 'Road trip');
+    expect(playlist.cards.map((c) => c.id), ['a', 'c']);
+    expect(playlist.more, 'tok');
+    final empty = TvPlaylistPage.fromMap({'id': 'WL'});
+    expect(empty.title, '');
+    expect(empty.cards, isEmpty);
+    expect(empty.more, isNull);
   });
 }
