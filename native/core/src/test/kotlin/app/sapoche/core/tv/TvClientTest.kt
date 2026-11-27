@@ -110,4 +110,129 @@ class TvClientTest {
         TvClient(language = { "vi" }, transport = fake).home()
         assertEquals("vi", fake.body.client().str("hl"))
     }
+
+    private class Session(var token: String? = "ACCESS", private val refresh: String? = "FRESH") : TvSession {
+        var refreshes = 0
+        var signedOuts = 0
+        override suspend fun accessToken() = token
+        override suspend fun refreshed(): String? {
+            refreshes++
+            token = refresh
+            return refresh
+        }
+        override fun signedOut() {
+            signedOuts++
+            token = null
+        }
+    }
+
+    /** Answers each call from [steps]: a status of 200 gives the fixture, anything else throws [TvHttpException]. */
+    private class Scripted(private val steps: List<Pair<Int, String>>) : InnertubeTransport {
+        val seen = mutableListOf<Pair<Map<String, String>, JsonObject>>()
+        override suspend fun post(endpoint: String, headers: Map<String, String>, body: String): String {
+            val (status, answer) = steps[seen.size]
+            seen += headers to Json.parseToJsonElement(body).jsonObject
+            if (status != 200) throw TvHttpException(status)
+            return answer
+        }
+    }
+
+    private fun signedIn(name: String) = checkNotNull(javaClass.getResource("/tv/signed_in/$name.json")).readText()
+
+    @Test
+    fun `signed in, requests carry the bearer token`() {
+        runBlocking {
+            val fake = Fake(signedIn("home"))
+            TvClient(transport = fake, session = Session()).home()
+            assertEquals("Bearer ACCESS", fake.headers["Authorization"])
+            assertTrue(!fake.body.toString().contains("ACCESS"))
+        }
+    }
+
+    @Test
+    fun `signed out, no Authorization header`() {
+        runBlocking {
+            val fake = Fake(fixture("home_signed_out"))
+            TvClient(transport = fake).home()
+            assertTrue("Authorization" !in fake.headers)
+            val none = Fake(fixture("home_signed_out"))
+            TvClient(transport = none, session = Session(token = null)).home()
+            assertTrue("Authorization" !in none.headers)
+        }
+    }
+
+    @Test
+    fun `a 401 refreshes once and retries`() {
+        runBlocking {
+            val scripted = Scripted(listOf(401 to "", 200 to signedIn("home")))
+            val session = Session()
+            val page = TvClient(transport = scripted, session = session).home()
+            assertTrue(page.shelves.isNotEmpty())
+            assertEquals(1, session.refreshes)
+            assertEquals(0, session.signedOuts)
+            assertEquals("Bearer ACCESS", scripted.seen[0].first["Authorization"])
+            assertEquals("Bearer FRESH", scripted.seen[1].first["Authorization"])
+        }
+    }
+
+    @Test
+    fun `a refused refresh signs out`() {
+        runBlocking {
+            val scripted = Scripted(listOf(401 to "", 200 to fixture("home_signed_out")))
+            val session = Session(refresh = null)
+            val page = TvClient(transport = scripted, session = session).home()
+            assertEquals(1, session.signedOuts)
+            assertEquals(1, session.refreshes)
+            assertNotNull(page.nudge)
+            assertTrue("Authorization" !in scripted.seen[1].first)
+            // An account page answers empty, not an error
+            val again = Scripted(listOf(401 to ""))
+            val gone = Session(refresh = null)
+            assertEquals(TvPage(emptyList()), TvClient(transport = again, session = gone).subscriptions())
+            assertEquals(1, gone.signedOuts)
+        }
+    }
+
+    @Test
+    fun `a second 401 signs out and never refreshes twice`() {
+        runBlocking {
+            val scripted = Scripted(listOf(401 to "", 401 to ""))
+            val session = Session()
+            assertEquals(TvPage(emptyList()), TvClient(transport = scripted, session = session).history())
+            assertEquals(1, session.refreshes)
+            assertEquals(1, session.signedOuts)
+            assertEquals(2, scripted.seen.size)
+        }
+    }
+
+    @Test
+    fun `other failures are not taken for a sign-out`() {
+        runBlocking {
+            val session = Session()
+            val failed = runCatching { TvClient(transport = Scripted(listOf(500 to "")), session = session).home() }
+            assertTrue(failed.exceptionOrNull() is TvHttpException)
+            assertEquals(0, session.refreshes)
+            assertEquals(0, session.signedOuts)
+        }
+    }
+
+    @Test
+    fun `each account page asks its browse id`() {
+        runBlocking {
+            suspend fun id(name: String, ask: suspend TvClient.() -> Any): String {
+                val fake = Fake(signedIn(name))
+                TvClient(transport = fake, session = Session()).ask()
+                assertEquals("browse", fake.endpoint)
+                assertEquals("Bearer ACCESS", fake.headers["Authorization"])
+                return fake.body.str("browseId")
+            }
+            assertEquals("FEsubscriptions", id("subscriptions") { subscriptions() })
+            assertEquals("FEhistory", id("history") { history() })
+            assertEquals("FElibrary", id("library") { library() })
+            assertEquals("VLWL", id("watch_later") { watchLater() })
+            assertEquals("VLLL", id("liked") { liked() })
+            assertEquals("VLPLabc", id("playlist") { playlist("PLabc") })
+            assertEquals("FEwhat_to_watch", id("home") { page("FEwhat_to_watch") })
+        }
+    }
 }

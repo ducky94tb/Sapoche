@@ -23,32 +23,82 @@ class TvClient(
     private val region: () -> String = { "US" },
     private val language: () -> String = { "en" },
     private val transport: InnertubeTransport = OkHttpTvTransport(),
+    private val session: TvSession? = null,
 ) {
-    suspend fun home(): TvPage =
-        TvParser.page(ask(TvEndpoint.BROWSE.path) { put("browseId", "default") }).from(TvEndpoint.BROWSE)
+    suspend fun home(): TvPage = page("default")
+
+    /** Any browse page by its id, so a card that opens a page ([TvKind.PAGE]) needs no method of its own. */
+    suspend fun page(browseId: String): TvPage =
+        TvParser.page(ask(TvEndpoint.BROWSE.path) { put("browseId", browseId) }!!).from(TvEndpoint.BROWSE)
+
+    suspend fun subscriptions(): TvPage = account("FEsubscriptions")
+
+    suspend fun history(): TvPage = account("FEhistory")
+
+    suspend fun library(): TvPage = account("FElibrary")
+
+    suspend fun watchLater(): TvPage = account("VLWL")
+
+    suspend fun liked(): TvPage = account("VLLL")
+
+    suspend fun playlist(id: String): TvPlaylist {
+        val answer = ask(TvEndpoint.BROWSE.path, accountOnly = true) { put("browseId", "VL$id") }
+            ?: return TvPlaylist(id, "", emptyList(), null)
+        return TvParser.playlist(id, answer)
+    }
+
+    private suspend fun account(browseId: String): TvPage {
+        val answer = ask(TvEndpoint.BROWSE.path, accountOnly = true) { put("browseId", browseId) } ?: return TvPage(emptyList())
+        return TvParser.page(answer).from(TvEndpoint.BROWSE)
+    }
 
     suspend fun search(query: String): TvPage =
-        TvParser.page(ask(TvEndpoint.SEARCH.path) { put("query", query) }).from(TvEndpoint.SEARCH)
+        TvParser.page(ask(TvEndpoint.SEARCH.path) { put("query", query) }!!).from(TvEndpoint.SEARCH)
 
     /**
      * The next cards of a row: the token goes back to [endpoint], the one whose answer it came in (see [TvShelf.moreFrom]),
      * and so do the tokens of what it answers.
      */
     suspend fun more(token: String, endpoint: TvEndpoint): List<TvShelf> =
-        TvParser.more(ask(endpoint.path) { put("continuation", token) }).from(endpoint)
+        TvParser.more(ask(endpoint.path) { put("continuation", token) }!!).from(endpoint)
 
     suspend fun channel(id: String): TvChannel {
-        val channel = TvParser.channel(id, ask(TvEndpoint.BROWSE.path) { put("browseId", id) })
+        val channel = TvParser.channel(id, ask(TvEndpoint.BROWSE.path) { put("browseId", id) }!!)
         return channel.copy(shelves = channel.shelves.from(TvEndpoint.BROWSE))
     }
 
-    suspend fun watch(videoId: String): TvWatch = TvParser.watch(videoId, ask("next") { put("videoId", videoId) })
+    suspend fun watch(videoId: String): TvWatch = TvParser.watch(videoId, ask("next") { put("videoId", videoId) }!!)
 
     private fun List<TvShelf>.from(endpoint: TvEndpoint) = map { it.copy(moreFrom = endpoint) }
 
     private fun TvPage.from(endpoint: TvEndpoint) = copy(shelves = shelves.from(endpoint))
 
-    private suspend fun ask(endpoint: String, fields: JsonObjectBuilder.() -> Unit): JsonElement {
+    /**
+     * Asks as the signed-in person when there is one. A 401 gets one refresh and one retry; if there is no new token or the
+     * retry is refused too, the session is told it is signed out and the question is asked signed out instead (null for an
+     * [accountOnly] page, which has no signed-out answer). The token goes in the Authorization header only.
+     */
+    private suspend fun ask(endpoint: String, accountOnly: Boolean = false, fields: JsonObjectBuilder.() -> Unit): JsonElement? {
+        val token = session?.accessToken()
+        if (token == null) return if (accountOnly) null else send(endpoint, null, fields)
+        try {
+            return send(endpoint, token, fields)
+        } catch (e: TvHttpException) {
+            if (e.status != 401) throw e
+        }
+        val fresh = session.refreshed()
+        if (fresh != null) {
+            try {
+                return send(endpoint, fresh, fields)
+            } catch (e: TvHttpException) {
+                if (e.status != 401) throw e
+            }
+        }
+        session.signedOut()
+        return if (accountOnly) null else send(endpoint, null, fields)
+    }
+
+    private suspend fun send(endpoint: String, token: String?, fields: JsonObjectBuilder.() -> Unit): JsonElement {
         val body = buildJsonObject {
             put(
                 "context",
@@ -66,10 +116,11 @@ class TvClient(
             )
             fields()
         }
-        val headers = mapOf(
-            "X-YouTube-Client-Name" to CLIENT_ID.toString(),
-            "X-YouTube-Client-Version" to CLIENT_VERSION,
-        )
+        val headers = buildMap {
+            put("X-YouTube-Client-Name", CLIENT_ID.toString())
+            put("X-YouTube-Client-Version", CLIENT_VERSION)
+            if (token != null) put("Authorization", "Bearer $token")
+        }
         return Json.parseToJsonElement(transport.post(endpoint, headers, body.toString()))
     }
 
@@ -82,6 +133,19 @@ class TvClient(
     }
 }
 
+/** YouTube answered with a status that is not a success; the status alone, never the request or its headers. */
+class TvHttpException(val status: Int) : IOException("YouTube answered $status")
+
+/** Where the signed-in person's tokens come from; a null access token means signed out. */
+interface TvSession {
+    suspend fun accessToken(): String?
+
+    /** Gets a new access token with the refresh token; null if that is refused. */
+    suspend fun refreshed(): String?
+
+    fun signedOut()
+}
+
 class OkHttpTvTransport(private val client: OkHttpClient = OkHttpDownloader.defaultClient()) : InnertubeTransport {
     override suspend fun post(endpoint: String, headers: Map<String, String>, body: String): String = withContext(Dispatchers.IO) {
         val request = Request.Builder()
@@ -91,7 +155,7 @@ class OkHttpTvTransport(private val client: OkHttpClient = OkHttpDownloader.defa
             .post(body.toRequestBody("application/json".toMediaType()))
             .build()
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("YouTube answered ${response.code}")
+            if (!response.isSuccessful) throw TvHttpException(response.code)
             response.body.string()
         }
     }
