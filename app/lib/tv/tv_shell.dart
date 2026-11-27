@@ -155,6 +155,11 @@ class _TvShellState extends State<TvShell> {
     return KeyEventResult.ignored;
   }
 
+  /// Whether the page may take focus by itself: not while the menu has it (unless a section is being entered), and not
+  /// while a route lies over the shell ("Leave Sapoche?", a channel page), which would lose it behind that route.
+  bool get _pageAutofocus =>
+      (!_menuOpen || _entering) && (ModalRoute.of(context)?.isCurrent ?? true);
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: false,
@@ -185,14 +190,14 @@ class _TvShellState extends State<TvShell> {
                   TvSection.home => TvHome(
                     future: _home,
                     tv: widget.tv,
-                    autofocus: !_menuOpen || _entering,
+                    autofocus: _pageAutofocus,
                     onRetry: () => setState(() => _home = widget.tv.home()),
                     onSearch: () => _select(TvSection.search),
                   ),
                   TvSection.search => TvSearch(
                     tv: widget.tv,
                     recents: widget.recents,
-                    autofocus: !_menuOpen || _entering,
+                    autofocus: _pageAutofocus,
                   ),
                   TvSection.settings => TvSettings(
                     settings: widget.settings,

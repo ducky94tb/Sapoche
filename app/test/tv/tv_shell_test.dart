@@ -408,6 +408,30 @@ void main() {
     },
   );
 
+  testWidgets(
+    'the question keeps focus when Home has just been rebuilt (from another section)',
+    (tester) async {
+      // Signed out: Home is the message with its Search button, as on a TV without an account
+      await open(tester, shelves: const []);
+      await systemBack(tester); // menu
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.select); // Search
+      await systemBack(tester); // its menu
+      await systemBack(tester); // Home, menu
+      await systemBack(tester); // the question
+      expect(find.text('Leave Sapoche?'), findsOneWidget);
+      expect(focusedButton(), 'Stay');
+      // The remote stays in the question: Home's button does not take focus behind it
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(focusedButton(), 'Leave');
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(focusedButton(), 'Stay');
+      await press(tester, LogicalKeyboardKey.select);
+      expect(find.text('Leave Sapoche?'), findsNothing);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'tv-menu-home');
+    },
+  );
+
   testWidgets('Leave leaves the app', (tester) async {
     final calls = recordSystem(tester);
     await open(
