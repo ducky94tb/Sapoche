@@ -17,9 +17,11 @@ class TvAuthTest {
 
     private class Fake(var status: Int = 200, var body: String = "{}") : TvAuthTransport {
         val calls = mutableListOf<Pair<String, String>>()
-        override suspend fun post(url: String, json: String): Pair<Int, String> {
-            calls += url to json
-            return status to body
+        val types = mutableListOf<String>()
+        override suspend fun post(url: String, body: String, contentType: String): Pair<Int, String> {
+            calls += url to body
+            types += contentType
+            return status to this.body
         }
     }
 
@@ -91,18 +93,50 @@ class TvAuthTest {
     }
 
     @Test
-    fun `a refused refresh is TvSignedOut`() = runBlocking<Unit> {
+    fun `only an invalid_grant answer signs out`() = runBlocking<Unit> {
         val e = assertFailsWith<TvSignedOut> { auth(Fake(400, """{"error":"invalid_grant"}""")).refresh("secret-rt") }
         assertTrue(!e.message.orEmpty().contains("secret-rt"))
-        assertFailsWith<IOException> { auth(Fake(500, "oops")).refresh("secret-rt") }
-        Unit
+        assertFailsWith<TvSignedOut> { auth(Fake(200, """{"error":"invalid_grant"}""")).refresh("rt") }
+        assertFailsWith<TvSignedOut> { auth(Fake(401, """{"error":"invalid_grant"}""")).refresh("rt") }
+        assertFailsWith<IOException> { auth(Fake(401, "<html>denied</html>")).refresh("rt") }
+        assertFailsWith<IOException> { auth(Fake(400, """{"error":"invalid_request"}""")).refresh("rt") }
+        assertFailsWith<IOException> { auth(Fake(400, """{"error":"unauthorized_client"}""")).refresh("rt") }
+        assertFailsWith<IOException> { auth(Fake(500, "oops")).refresh("rt") }
+        assertFailsWith<IOException> { auth(Fake(200, "{}")).refresh("rt") }
     }
 
     @Test
-    fun `revoke posts the token to the revoke URL`() = runBlocking<Unit> {
+    fun `revoke posts the token as a form to the revoke URL`() = runBlocking<Unit> {
         val fake = Fake()
         auth(fake).revoke("rt value")
-        val (url, _) = fake.calls.single()
-        assertEquals("https://oauth2.googleapis.com/revoke?token=rt+value", url)
+        val (url, body) = fake.calls.single()
+        assertEquals("https://oauth2.googleapis.com/revoke", url)
+        assertEquals("token=rt+value", body)
+        assertEquals("application/x-www-form-urlencoded", fake.types.single())
+    }
+
+    @Test
+    fun `the page is read once for a device code and every poll`() = runBlocking<Unit> {
+        var reads = 0
+        val fake = Fake(body = """{"device_code":"d","user_code":"u","expires_in":1800,"interval":5}""")
+        val a = TvAuth(fake, { reads++; snippet }, null) { 0 }
+        val code = a.deviceCode("id")
+        fake.body = """{"error":"authorization_pending"}"""
+        repeat(3) { a.poll(code) }
+        assertEquals(1, reads)
+        assertEquals(creds, a.lastCredentials)
+        assertEquals(4, fake.calls.count { field(it.second, "client_id") == creds.id })
+    }
+
+    @Test
+    fun `secrets do not print`() {
+        val all = listOf(
+            TvTokens("at-x", "rt-x", 0).toString(),
+            TvPoll.Approved(TvTokens("at-x", "rt-x", 0)).toString(),
+            TvClientCredentials("id-x", "secret-x").toString(),
+            TvDeviceCode("dc-x", "USER-CODE", "https://www.google.com/device", 1, 1).toString(),
+        ).joinToString("\n")
+        for (secret in listOf("at-x", "rt-x", "secret-x", "dc-x")) assertTrue(!all.contains(secret), secret)
+        assertTrue(all.contains("USER-CODE"))
     }
 }
