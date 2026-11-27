@@ -124,7 +124,17 @@ class _TvSearchState extends State<TvSearch> {
   void _keepFocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !widget.autofocus) return;
-      if (!FocusScope.of(context).hasFocus) _entry.requestFocus();
+      // Recover unless focus sits on something of this page that is still there: nowhere, the page's scope itself
+      // (what is left when the focused thing was removed) and something outside the page all count as lost
+      final scope = FocusScope.of(context);
+      final focus = FocusManager.instance.primaryFocus;
+      final onPage =
+          focus != null &&
+          focus != scope &&
+          focus.context != null &&
+          focus.canRequestFocus &&
+          focus.ancestors.contains(scope);
+      if (!onPage) _entry.requestFocus();
     });
   }
 

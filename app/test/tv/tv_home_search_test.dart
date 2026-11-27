@@ -9,6 +9,7 @@ import 'package:sapoche/tv/tv_card_view.dart';
 import 'package:sapoche/tv/tv_focus.dart';
 import 'package:sapoche/tv/tv_keyboard.dart';
 import 'package:sapoche/tv/tv_models.dart';
+import 'package:sapoche/tv/tv_search.dart';
 import 'package:sapoche/tv/tv_shell.dart';
 
 import 'fake_tv_backend.dart';
@@ -206,6 +207,61 @@ void main() {
     await pressKey(tester, 'key-a');
     await pressKey(tester, 'key-search');
     expect(find.text(S.tvNoResults), findsOneWidget);
+    expect(focusIsOnKeyboard(), isTrue);
+  });
+
+  testWidgets('a suggestion whose search fails puts focus back on the keyboard', (
+    tester,
+  ) async {
+    final tv = FakeTvBackend()..suggestValue = ['lofi beats'];
+    await openSignedOut(tester, backend: tv);
+    await pressKey(tester, 'key-l');
+    tv.failWith = PlatformException(code: 'network');
+    await pressKey(tester, 'term-lofi beats');
+    expect(find.text(S.tvNoConnection), findsOneWidget);
+    expect(find.byKey(const ValueKey('term-lofi beats')), findsNothing);
+    expect(focusIsOnKeyboard(), isTrue);
+  });
+
+  testWidgets('a recent term that finds nothing puts focus back on the keyboard', (
+    tester,
+  ) async {
+    // Search alone, entered without the keyboard ever having focus: the only thing focused is the recent term, so
+    // when it goes there is no earlier focus for Flutter to fall back to and the scope itself is left with focus.
+    tester.view.physicalSize = const Size(1920, 1080);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({
+      'recent_searches': ['lofi'],
+    });
+    final tv = FakeTvBackend();
+    final recents = await RecentSearches.load();
+    final autofocus = ValueNotifier(false);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FocusScope(
+            child: ValueListenableBuilder(
+              valueListenable: autofocus,
+              builder: (context, on, _) =>
+                  TvSearch(tv: tv, recents: recents, autofocus: on),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final term = find.descendant(
+      of: find.byKey(const ValueKey('term-lofi')),
+      matching: find.byType(GestureDetector),
+    );
+    Focus.of(tester.element(term.first)).requestFocus();
+    await tester.pump();
+    autofocus.value = true; // the person is in the page now
+    await tester.pump();
+    await press(tester, LogicalKeyboardKey.select);
+    expect(find.text(S.tvNoResults), findsOneWidget);
+    expect(find.byKey(const ValueKey('term-lofi')), findsNothing);
     expect(focusIsOnKeyboard(), isTrue);
   });
 
