@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
@@ -34,29 +35,54 @@ class TvFixturesTest {
     }
 
     @Test
-    fun `signed-in fixtures hold only fake ids, when there are any`() {
+    fun `signed-in fixtures hold only placeholders, when there are any`() {
         val url = javaClass.getResource("/tv/signed_in") ?: return
-        val shaped = Regex("^[A-Za-z0-9_-]{11}$")
-        val fake = Regex("^v\\d{10}$")
-        fun idShaped(s: String) = shaped.matches(s) && !fake.matches(s) &&
-            (s.any { it.isDigit() } || '-' in s || (s.any { it.isLowerCase() } && s.any { it.isUpperCase() }))
         val files = File(url.toURI()).listFiles { f -> f.extension == "json" }.orEmpty()
         for (file in files) {
-            fun walk(e: JsonElement) {
-                when (e) {
-                    is JsonObject -> e.values.forEach(::walk)
-                    is JsonArray -> e.forEach(::walk)
-                    is JsonPrimitive -> if (e.isString && idShaped(e.content)) {
-                        fail("${file.name} holds a real-looking video id: ${e.content}")
-                    }
-                }
+            val leaks = signedInLeaks(file.readText())
+            if (leaks.isNotEmpty()) fail("${file.name} holds ${leaks.first()}")
+        }
+    }
+
+    @Test
+    fun `the signed-in check flags every kind of leak and passes a clean fixture`() {
+        val leaks = mapOf(
+            "channel id" to "UCabcdefghijklmnopqrstuv",
+            "playlist id" to "PLabcdefghijklmnopqrstuvwxyz012345",
+            "album id" to "OLAK5uy_secretalbumlist",
+            "mix id" to "RDdQw4w9WgXcQ",
+            "video id" to "dQw4w9WgXcQ",
+            "id with underscore" to "abc_def_ghi",
+            "id after v=" to "/watch?v=dQw4w9WgXcQ&x=1",
+            "id after /vi/" to "x/vi/dQw4w9WgXcQ/hq.jpg",
+            "id after a dash" to "watch-later-dQw4w9WgXcQ",
+            "image host" to "yt3.ggpht.com/ytc/abc",
+            "other image host" to "i.ytimg.com/vi/x",
+            "user content host" to "lh3.googleusercontent.com/a",
+            "foreign address" to "https://www.youtube.com/watch",
+            "handle" to "@ownerhandle",
+            "email" to "a.b@example.com",
+            "access token" to "ya29.secret",
+        )
+        for ((what, value) in leaks) {
+            val file = File.createTempFile("leak", ".json")
+            try {
+                file.writeText("""{"x": ["$value"]}""")
+                assertTrue(signedInLeaks(file.readText()).isNotEmpty(), "$what was not flagged")
+            } finally {
+                file.delete()
             }
-            walk(Json.parseToJsonElement(file.readText()))
-            val text = file.readText()
-            for ((what, re) in forbidden) {
-                val hit = re.find(text) ?: continue
-                fail("${file.name} holds $what: ${text.substring(hit.range.first, minOf(text.length, hit.range.last + 20))}")
-            }
+        }
+        val clean = File.createTempFile("clean", ".json")
+        try {
+            clean.writeText(
+                """{"contentType":"LOCKUP_CONTENT_TYPE_VIDEO","style":"DEFAULT","a":"Text 12","b":"v0000000001",""" +
+                    """"c":"PL0000000001","d":"VLPL0000000002","e":"UC0000000000000000000001",""" +
+                    """"f":"https://example.invalid/3","g":"12:34","h":"opaque-4","i":"FEsubscriptions","j":"ALIGN_START"}""",
+            )
+            assertEquals(emptyList(), signedInLeaks(clean.readText()))
+        } finally {
+            clean.delete()
         }
     }
 
@@ -100,4 +126,43 @@ class TvFixturesTest {
             assertTrue(ids.isNotEmpty(), "${card["contentType"]} card has no 'Go to channel' item with a UC browseId")
         }
     }
+}
+
+/** What in a signed-in fixture could still belong to the owner: [] when it is all placeholders. */
+internal fun signedInLeaks(text: String): List<String> {
+    val found = mutableListOf<String>()
+    val boundary = """(?<![\w-])"""
+    val rules = mapOf(
+        "a channel id" to (Regex("""${boundary}UC[\w-]{22}(?![\w-])""") to Regex("""UC\d{22}""")),
+        "a playlist id" to (Regex("""$boundary(?:VL)?((?:PL|OLAK5uy_|RD)[\w-]{10,})""") to Regex("""PL\d{10}""")),
+        "a video id in an address" to (Regex("""(?:v=|/vi/|-)([\w-]{11})(?![\w-])""") to Regex("""v\d{10}""")),
+    )
+    for ((what, pair) in rules) {
+        val (find, ok) = pair
+        for (m in find.findAll(text)) {
+            val value = if (m.groupValues.size > 1 && m.groupValues[1].isNotEmpty()) m.groupValues[1] else m.value
+            if (!ok.matches(value)) found += "$what: $value"
+        }
+    }
+    val simple = mapOf(
+        "an image host" to Regex("""ggpht|ytimg|googleusercontent"""),
+        "a foreign address" to Regex("""https?://(?!example\.invalid/)"""),
+        "a handle or email" to Regex("""@\w"""),
+        "an access token" to Regex("""ya29\."""),
+        "a refresh token" to Regex(""""1//"""),
+        "a stream address" to Regex("""googlevideo"""),
+        "an ip address" to Regex("""ip=(?!0\.0\.0\.0)"""),
+    )
+    for ((what, re) in simple) re.find(text)?.let { found += "$what: ${it.value}" }
+    val shaped = Regex("^[A-Za-z0-9_-]{11}$")
+    val enum = Regex("^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$")
+    val fake = Regex("^v\\d{10}$")
+    Regex(""""((?:[^"\\]|\\.)*)"(\s*:)?""").findAll(text).forEach { m ->
+        if (m.groupValues[2].isNotEmpty()) return@forEach  // a key, not a value
+        val s = m.groupValues[1]
+        val idLike = shaped.matches(s) && !fake.matches(s) && !enum.matches(s) &&
+            (s.any { it.isDigit() } || '-' in s || '_' in s || (s.any { it.isLowerCase() } && s.any { it.isUpperCase() }))
+        if (idLike) found += "an id-shaped value: $s"
+    }
+    return found
 }

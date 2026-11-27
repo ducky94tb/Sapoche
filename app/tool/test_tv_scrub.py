@@ -124,6 +124,92 @@ class ScrubTest(unittest.TestCase):
         self.assertEqual(t.first_playlist_id({"a": {"browseId": "VLPLxyz123"}}), "PLxyz123")
         self.assertIsNone(t.first_playlist_id({"a": 1}))
 
+    def test_unknown_keys_and_shapes_do_not_survive(self):
+        secrets = [
+            "Owner Real Name", "Because you watched Secret Song", "Go to channel Owner Name",
+            "owner at gmail dot com", "@ownerzqx", "ownerzqx", "/@ownerzqx",
+            "yt3.ggpht.com/ytc/AIdro_secret=s88", "UCabcdefghijklmnopqrstuv",
+            "PLabcdefghijklmnopqrstuvwxyz012345", "OLAK5uy_secretalbumlist", "RDdQw4w9WgXcQ",
+            "watch-later-dQw4w9WgXcQ", "/vi/dQw4w9WgXcQ/hq.jpg", "/watch?v=dQw4w9WgXcQ",
+            "Secret Title 1", "Secret Title 2", "abc_def_ghi", "Secret query words",
+            "Q2xpY2tTZWNyZXRTZXJpYWxpemVkRW50aXR5S2V5", "zq9SecretValueXY123456",
+            "secret hover words", "secret blurb words",
+        ]
+        s = secrets
+        answer = {
+            "headline": s[0], "subtitle": s[1], "tooltip": s[21], "accessibilityText": s[0],
+            "a11yLabel": s[2], "description": s[22], "userName": s[0], "displayName": s[0],
+            "placeholder": s[0], "hint": s[1], "message": s[1], "body": s[1], "header_text": s[0],
+            "query": s[18], "metadataParts": [{"text2": s[1]}],
+            "weirdKey": {"zzz": s[0], "yyy": [s[15], s[16]]},
+            "email": s[3], "handle": s[4], "channelHandle": s[4], "handleNoAt": s[5],
+            "canonicalBaseUrl": s[6], "avatarUrl": s[7], "id": s[8], "browseIdOther": s[8],
+            "playlistIdList": [s[9]], "plid": s[9], "musicPl": s[10], "rdPl": s[11],
+            "targetId": s[12], "thumbnailUrl": s[13], "navigationUrl": s[14],
+            "entityKey": s[19], "serializedShareEntity": s[19], "feedbackToken": s[20],
+            "undoToken": s[20], "params": s[19], "continuation": s[19], "shortId": s[17],
+            "dQw4w9WgXcQ": {"Owner Real Name": 2, "Because you watched Secret Song": [s[15]]},
+        }
+        scrubbed = t.scrub(answer)
+        out = json.dumps(scrubbed)
+        values = []  # the output's strings: values, and keys other than the field names we wrote
+        def walk(o):
+            if isinstance(o, dict):
+                for k, v in o.items():
+                    if k not in answer and k not in answer["weirdKey"]:
+                        values.append(k)
+                    walk(v)
+            elif isinstance(o, list):
+                [walk(v) for v in o]
+            elif isinstance(o, str):
+                values.append(o)
+        walk(scrubbed)
+        flat = "\n".join(values)
+        for v in set(secrets) | {"dQw4w9WgXcQ", "ownerzqx"}:
+            self.assertNotIn(v, out, v)
+            for i in range(0, len(v) - 5):
+                self.assertNotIn(v[i:i + 6], flat, "%s ... %s" % (v, v[i:i + 6]))
+        for key in ("params", "continuation", "entityKey", "weirdKey", "headline"):
+            self.assertIn('"%s"' % key, out)
+
+    def test_structure_survives(self):
+        a = {"shelfRenderer": {"contentType": "LOCKUP_CONTENT_TYPE_VIDEO", "style": "DEFAULT",
+                               "iconType": "WATCH_LATER", "badgeStyle": "BADGE_STYLE_TYPE_LIVE_NOW",
+                               "size": "SMALL", "layout": "COMPACT",
+                               "title": {"simpleText": "12:34"},
+                               "runs": [{"text": "1,234"}],
+                               "x": {"browseId": "FEwhat_to_watch", "y": "TV_SHELF_STYLE_X"},
+                               "home": {"browseId": "default"}}}
+        out = t.scrub(a)
+        r = out["shelfRenderer"]
+        self.assertEqual(r["contentType"], "LOCKUP_CONTENT_TYPE_VIDEO")
+        self.assertEqual(r["style"], "DEFAULT")
+        self.assertEqual(r["iconType"], "WATCH_LATER")
+        self.assertEqual(r["badgeStyle"], "BADGE_STYLE_TYPE_LIVE_NOW")
+        self.assertEqual((r["size"], r["layout"]), ("SMALL", "COMPACT"))
+        self.assertEqual(r["title"]["simpleText"], "12:34")
+        self.assertEqual(r["runs"][0]["text"], "1,234")
+        self.assertEqual(r["x"], {"browseId": "FEwhat_to_watch", "y": "TV_SHELF_STYLE_X"})
+        self.assertEqual(r["home"]["browseId"], "default")
+
+    def test_revoke_checks_the_status(self):
+        calls = []
+        def fake(status):
+            def post(url, body, form=False):
+                calls.append((url, body, form))
+                return status, {}
+            return post
+        import io, contextlib
+        for status, ok in ((200, True), (400, False)):
+            t._post = fake(status)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                t.revoke("secret-token-value")
+            self.assertEqual("Signed out" in buf.getvalue(), ok)
+            self.assertEqual("permissions" in buf.getvalue(), not ok)
+            self.assertNotIn("secret-token-value", buf.getvalue())
+        self.assertEqual(calls[0], ("https://oauth2.googleapis.com/revoke", {"token": "secret-token-value"}, True))
+
 
 if __name__ == "__main__":
     unittest.main()
