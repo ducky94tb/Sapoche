@@ -54,12 +54,11 @@ class TvRow extends StatelessWidget {
         height: listHeight,
         child: ListView.builder(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
           // Wide enough that the card next door is always built, so that the remote can move onto it
           scrollCacheExtent: const ScrollCacheExtent.pixels(1200),
           itemCount: cards.length,
-          itemBuilder: (context, i) => Padding(
-            padding: const EdgeInsets.only(right: 16),
+          itemBuilder: (context, i) => _Slot(
             child: TvCardView(
               key: ValueKey('card-${cards[i].id}'),
               card: cards[i],
@@ -76,6 +75,32 @@ class TvRow extends StatelessWidget {
     ],
   );
 }
+
+/// A card and the room around it that its focused, bigger self needs (8% of 280 px is 11 px each side), so that
+/// scrolling the slot into view scrolls the whole of the scaled card and its outline into view.
+class _Slot extends StatelessWidget {
+  const _Slot({required this.child});
+
+  final Widget child;
+
+  static const margin = 14.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: margin),
+    child: child,
+  );
+}
+
+/// The cards a row shows in phase 1: playlists are phase 2's.
+List<TvCard> tvPlayable(List<TvCard> cards) => [
+  for (final c in cards)
+    if (c.kind != TvKind.playlist) c,
+];
+
+/// Whether any of [shelves] has a card to show.
+bool tvHasCards(List<TvShelf> shelves) =>
+    shelves.any((s) => tvPlayable(s.cards).isNotEmpty);
 
 class _RowData {
   _RowData(this.title, this.cards, this.more);
@@ -130,6 +155,7 @@ class _TvRowsState extends State<TvRows> {
   var _generation = 0;
   var _loading = false;
   var _focusRow = 0;
+  int? _failedRow;
 
   @override
   void initState() {
@@ -153,6 +179,7 @@ class _TvRowsState extends State<TvRows> {
       _generation++;
       _used.clear();
       _loading = false;
+      _failedRow = null;
       _focusRow = 0;
       _rows = _build(widget.shelves);
       _takeFocus();
@@ -170,14 +197,10 @@ class _TvRowsState extends State<TvRows> {
   }
 
   /// Playlists are phase 2's; a row left without a card goes.
-  static List<TvCard> _playable(List<TvCard> cards) => [
-    for (final c in cards)
-      if (c.kind != TvKind.playlist) c,
-  ];
 
   List<_RowData> _build(List<TvShelf> shelves) {
     final rows = [
-      for (final s in shelves) _RowData(s.title, _playable(s.cards), s.more),
+      for (final s in shelves) _RowData(s.title, tvPlayable(s.cards), s.more),
     ];
     return rows.where((r) => r.cards.isNotEmpty).toList();
   }
@@ -198,8 +221,16 @@ class _TvRowsState extends State<TvRows> {
     required bool rowChanged,
   }) {
     final node = _rows[row].nodes[index];
-    final ctx = node.context;
-    if (ctx == null) return;
+    final cardCtx = node.context;
+    if (cardCtx == null) return;
+    BuildContext ctx = cardCtx;
+    cardCtx.visitAncestorElements((e) {
+      if (e.widget is _Slot) {
+        ctx = e;
+        return false;
+      }
+      return true;
+    });
     node.requestFocus();
     final policy = forward
         ? ScrollPositionAlignmentPolicy.keepVisibleAtEnd
@@ -286,35 +317,45 @@ class _TvRowsState extends State<TvRows> {
   /// token belonged to; titled ones become rows at the bottom.
   void _loadMore() {
     if (_loading || _focusRow < _rows.length - 1 - _nearEnd) return;
+    // After a failure the same row does not ask again; moving to another row does
+    if (_failedRow == _focusRow) return;
     final owner = _rows
         .where((r) => r.more != null && !_used.contains(r.more))
         .firstOrNull;
     if (owner == null) return;
-    final token = owner.more!;
+    unawaited(_fetchMore(owner, owner.more!));
+  }
+
+  Future<void> _fetchMore(_RowData owner, String token) async {
     _used.add(token);
     _loading = true;
     final generation = _generation;
-    widget.tv
-        .more(token)
-        .then((shelves) {
-          if (!mounted || generation != _generation) return;
-          setState(() {
-            for (final s in shelves) {
-              final cards = _playable(s.cards);
-              if (s.title.isEmpty) {
-                owner.cards.addAll(cards);
-                owner.more = s.more;
-              } else if (cards.isNotEmpty) {
-                _rows.add(_RowData(s.title, cards, s.more));
-              }
-            }
-          });
-        })
-        // A page that did not come is not asked for again; the next token is
-        .catchError((Object _) {})
-        .whenComplete(() {
-          if (generation == _generation) _loading = false;
-        });
+    final List<TvShelf> shelves;
+    try {
+      shelves = await widget.tv.more(token);
+    } on PlatformException catch (e) {
+      debugPrint('TV: more($token) failed: ${e.code} ${e.message}');
+      if (generation == _generation) {
+        _used.remove(token);
+        _failedRow = _focusRow;
+        _loading = false;
+      }
+      return;
+    }
+    if (generation == _generation) _loading = false;
+    if (!mounted || generation != _generation) return;
+    setState(() {
+      _failedRow = null;
+      for (final s in shelves) {
+        final cards = tvPlayable(s.cards);
+        if (s.title.isEmpty) {
+          owner.cards.addAll(cards);
+          owner.more = s.more;
+        } else if (cards.isNotEmpty) {
+          _rows.add(_RowData(s.title, cards, s.more));
+        }
+      }
+    });
   }
 
   @override

@@ -54,18 +54,43 @@ class _TvShellState extends State<TvShell> {
 
   void _focusMenu() => _items[_section]!.requestFocus();
 
-  void _enterPage() {
-    if (_page.traversalDescendants.isNotEmpty) _page.requestFocus();
+  /// Focus goes to where the page had it; when that is gone (its nodes were disposed with the old page), to the first
+  /// thing the page can focus. Answers false when the page has nothing to focus.
+  bool _enterPage() {
+    final last = _page.focusedChild;
+    if (last != null && last.canRequestFocus && last.context != null) {
+      last.requestFocus();
+      return true;
+    }
+    final first = _page.traversalDescendants.firstOrNull;
+    first?.requestFocus();
+    return first != null;
+  }
+
+  /// Some element always has focus: when a page change left it nowhere (the focused button went with its page), it goes
+  /// to the page, or to the menu when the page has nothing to focus.
+  void _keepFocus() {
+    if (!mounted || _menu.hasFocus || _page.hasFocus) return;
+    if (!_enterPage()) _focusMenu();
   }
 
   void _select(TvSection section) {
-    if (section == _section) return _enterPage();
+    if (section == _section) {
+      _enterPage();
+      return;
+    }
     setState(() {
       _section = section;
       _entering = true;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _entering = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _entering = false;
+      _keepFocus();
+    });
   }
+
+  /// True from a Back key going down until it comes up: Android turns an unhandled key-up into a second Back.
+  var _backHeld = false;
 
   Future<void> _back() async {
     if (!_menu.hasFocus) return _focusMenu();
@@ -95,12 +120,18 @@ class _TvShellState extends State<TvShell> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
     final key = event.logicalKey;
     if (isBackKey(key)) {
-      _back();
+      // One press acts once: its repeats and its release are consumed so that the system does not act on them
+      if (event is KeyDownEvent) {
+        _backHeld = true;
+        _back();
+      } else if (event is KeyUpEvent) {
+        _backHeld = false;
+      }
       return KeyEventResult.handled;
     }
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.arrowLeft && !_menu.hasFocus) {
       _focusMenu();
       return KeyEventResult.handled;
@@ -116,7 +147,7 @@ class _TvShellState extends State<TvShell> {
   Widget build(BuildContext context) => PopScope(
     canPop: false,
     onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) _back();
+      if (!didPop && !_backHeld) _back();
     },
     child: Focus(
       autofocus: true,
@@ -298,7 +329,7 @@ class _HomePage extends StatelessWidget {
       }
       final page = snapshot.data;
       if (page == null) return const Center(child: CircularProgressIndicator());
-      if (page.shelves.isNotEmpty) {
+      if (tvHasCards(page.shelves)) {
         return TvRows(
           shelves: page.shelves,
           tv: tv,

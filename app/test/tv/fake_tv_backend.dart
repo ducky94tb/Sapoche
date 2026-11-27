@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:sapoche/tv/tv_backend.dart';
 import 'package:sapoche/tv/tv_models.dart';
 
@@ -16,6 +18,9 @@ class FakeTvBackend implements TvBackend {
 
   /// What [play] answers; null means the card's own id.
   String? playedValue;
+
+  /// While set, [play] waits for it: the native player is open until the test completes it.
+  Completer<String>? playGate;
 
   Future<void> _record(String call) async {
     calls.add(call);
@@ -67,6 +72,7 @@ class FakeTvBackend implements TvBackend {
   @override
   Future<String> play(TvCard card) async {
     await _record('play ${card.id}');
+    if (playGate != null) return playGate!.future;
     return playedValue ?? card.id;
   }
 }

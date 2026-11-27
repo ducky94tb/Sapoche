@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +28,16 @@ String? focusedCard() {
   final ctx = FocusManager.instance.primaryFocus?.context;
   return ctx?.findAncestorWidgetOfExactType<TvCardView>()?.card.id;
 }
+
+/// Where the focused card is drawn, scaled: the card's column is the thing inside the scale.
+Rect scaledRect(WidgetTester tester) => tester.getRect(
+  find
+      .descendant(
+        of: find.byKey(ValueKey('card-${focusedCard()}')),
+        matching: find.byType(Column),
+      )
+      .first,
+);
 
 Future<FakeTvBackend> open(
   WidgetTester tester, {
@@ -130,12 +142,176 @@ void main() {
           shelf('A', ['a1', 'a2']),
         ],
       );
+      final gate = tv.playGate = Completer<String>();
       await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.select);
       expect(tv.calls, contains('play a2'));
+      // While the player is open, focus goes elsewhere (the menu)
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(focusedCard(), isNull);
+      gate.complete('a2');
+      await tester.pumpAndSettle();
       expect(focusedCard(), 'a2');
     },
   );
+
+  testWidgets(
+    'entering the page after its focus history is gone still focuses a card',
+    (tester) async {
+      await open(
+        tester,
+        shelves: [
+          shelf('A', ['a1', 'a2']),
+        ],
+      );
+      await press(tester, LogicalKeyboardKey.escape); // menu
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.select); // Settings
+      await press(tester, LogicalKeyboardKey.escape); // its menu
+      await press(tester, LogicalKeyboardKey.escape); // Home, menu
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(focusedCard(), isNotNull);
+    },
+  );
+
+  testWidgets(
+    'an empty Home sends to Search, and something is always focused',
+    (tester) async {
+      await open(tester, shelves: const []);
+      expect(
+        find.text('Search'),
+        findsOneWidget,
+      ); // the button; the menu shows icons only
+      expect(
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<FilledButton>(),
+        isNotNull,
+      );
+      await press(tester, LogicalKeyboardKey.select); // to Search
+      final focus = FocusManager.instance.primaryFocus;
+      expect(focus, isNotNull);
+      expect(focus!.context, isNotNull);
+      expect(focus.debugLabel, isNot('tv-page'));
+    },
+  );
+
+  testWidgets('a Home of playlists only shows the message, not nothing', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      shelves: [
+        TvShelf(
+          title: 'Lists',
+          cards: [card('p1', kind: TvKind.playlist)],
+        ),
+      ],
+    );
+    expect(find.text('Lists'), findsNothing);
+    expect(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<FilledButton>(),
+      isNotNull,
+    );
+  });
+
+  testWidgets(
+    'the focused card and its outline stay inside the row after scrolling',
+    (tester) async {
+      await open(
+        tester,
+        shelves: [
+          shelf('A', [for (var i = 0; i < 12; i++) 'a$i']),
+        ],
+      );
+      final viewport = tester.getRect(find.byType(ListView).last);
+      for (var i = 0; i < 8; i++) {
+        await press(tester, LogicalKeyboardKey.arrowRight);
+        final rect = scaledRect(tester);
+        expect(
+          rect.left,
+          greaterThanOrEqualTo(viewport.left),
+          reason: 'step $i',
+        );
+        expect(
+          rect.right,
+          lessThanOrEqualTo(viewport.right),
+          reason: 'step $i',
+        );
+      }
+      for (var i = 0; i < 8; i++) {
+        await press(tester, LogicalKeyboardKey.arrowLeft);
+        final rect = scaledRect(tester);
+        expect(
+          rect.left,
+          greaterThanOrEqualTo(viewport.left),
+          reason: 'back $i',
+        );
+        expect(
+          rect.right,
+          lessThanOrEqualTo(viewport.right),
+          reason: 'back $i',
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'a failed more() is logged, its token stays usable, and the same row does not retry',
+    (tester) async {
+      final tv = await open(
+        tester,
+        shelves: [
+          shelf('A', ['a1'], more: 'tokA'),
+          shelf('B', ['b1']),
+          shelf('C', ['c1']),
+          shelf('D', ['d1']),
+        ],
+      );
+      tv.failWith = PlatformException(code: 'network');
+      // Rows B, C and D are within 2 of the last: the first down already asks
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      List<String> asked() =>
+          tv.calls.where((c) => c.startsWith('more')).toList();
+      expect(asked(), ['more tokA']);
+      await press(
+        tester,
+        LogicalKeyboardKey.arrowRight,
+      ); // same row, no focus change
+      expect(asked(), hasLength(1));
+      await press(
+        tester,
+        LogicalKeyboardKey.arrowDown,
+      ); // another row: may try again
+      expect(asked(), ['more tokA', 'more tokA']);
+    },
+  );
+
+  testWidgets('one press of Back acts once, by key or by the system', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      shelves: [
+        shelf('A', ['a1']),
+      ],
+    );
+    // Key: down, repeat, up from a card: the menu, not also the dialog
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+    // The system's own Back for the same press is ignored
+    await tester.binding.handlePopRoute();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(focusedCard(), isNull);
+    expect(find.text('Leave Sapoche?'), findsNothing);
+    // A system Back on its own acts once too: menu -> dialog
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Leave Sapoche?'), findsOneWidget);
+  });
 
   testWidgets("back on Home's menu asks before leaving", (tester) async {
     await open(
