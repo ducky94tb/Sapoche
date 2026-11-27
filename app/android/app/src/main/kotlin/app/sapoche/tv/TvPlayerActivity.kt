@@ -50,6 +50,7 @@ import app.sapoche.core.VideoPicker
 import app.sapoche.core.tv.TvAction
 import app.sapoche.core.tv.TvBackPairs
 import app.sapoche.core.tv.TvCard
+import app.sapoche.core.tv.TvForeground
 import app.sapoche.core.tv.TvKey
 import app.sapoche.core.tv.TvKind
 import app.sapoche.core.tv.TvLayer
@@ -145,6 +146,9 @@ class TvPlayerActivity : Activity() {
     private var retries = 0
     private var lastErrorAtMs = -RETRY_WINDOW_MS
 
+    /** Nothing plays while the activity is stopped: a video asked for then waits for it to start again. */
+    private val foreground = TvForeground<Pair<TvCardArgs, Long>>()
+
     /** One Back press can come both as a key and through the back callback: it is acted on once. */
     private val backPairs = TvBackPairs()
 
@@ -204,10 +208,16 @@ class TvPlayerActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        if (::card.isInitialized && refusal == null) play(card, resumeAtMs)
+        val waiting = foreground.start()
+        if (!::card.isInitialized) return
+        when {
+            waiting != null -> play(waiting.first, waiting.second)
+            refusal == null -> play(card, resumeAtMs)
+        }
     }
 
     override fun onStop() {
+        foreground.stop()
         player?.let {
             resumeAtMs = it.currentPosition.coerceAtLeast(0)
             picture.player = null
@@ -224,13 +234,23 @@ class TvPlayerActivity : Activity() {
 
     override fun onDestroy() {
         scope.cancel()
+        // Whatever built a player after onStop (it should not have) does not outlive the screen
+        player?.let {
+            picture.player = null
+            it.release()
+        }
+        player = null
         super.onDestroy()
     }
 
     // ---- What plays
 
-    /** Plays [args] from [startMs], or shows why it cannot be. */
+    /** Plays [args] from [startMs], or shows why it cannot be. While the activity is stopped it waits for onStart. */
     private fun play(args: TvCardArgs, startMs: Long) {
+        if (!foreground.mayPlay(args to startMs)) {
+            EventLog.d("tv", "${args.videoId} waits: the player is not in front")
+            return
+        }
         card = args
         kind = kindOf(args.kind)
         captionsDroppedFor = null

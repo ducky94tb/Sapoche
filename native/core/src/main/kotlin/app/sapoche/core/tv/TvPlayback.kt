@@ -50,3 +50,30 @@ object TvPlayback {
 
     private const val MAX_CAUSES = 8
 }
+
+/**
+ * Whether the TV player's screen is started (between its onStart and onStop), and the video asked for while it was not.
+ * Nothing plays while the screen is stopped: a video asked for then (what plays next, once YouTube answered after the
+ * person left) is kept, and plays when the screen starts again, in place of the one that was let go.
+ */
+class TvForeground<T> {
+    private var started = false
+    private var waiting: T? = null
+
+    /** The screen started: answers the video kept for it, if one was asked for while it was stopped (once). */
+    fun start(): T? {
+        started = true
+        return waiting.also { waiting = null }
+    }
+
+    fun stop() {
+        started = false
+    }
+
+    /** Whether [video] may play now; when not, it is kept for the next [start]. */
+    fun mayPlay(video: T): Boolean {
+        if (started) return true
+        waiting = video
+        return false
+    }
+}
