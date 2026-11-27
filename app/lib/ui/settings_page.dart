@@ -879,7 +879,6 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
         _TrimRow(controller: model.room),
-        _InterfaceRow(settings: model.settings),
       ],
     ),
   ];
@@ -923,6 +922,9 @@ class _SettingsPageState extends State<SettingsPage> {
       );
 
   static List<Widget> _advanced(BuildContext context, AppModel model) => [
+    // Only Android can be a TV; on iOS and in a browser the choice means nothing
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+      _Group(children: [_InterfaceRow(settings: model.settings)]),
     _Group(
       children: [
         _NavRow(

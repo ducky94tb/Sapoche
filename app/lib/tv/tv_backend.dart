@@ -29,6 +29,9 @@ class ChannelTvBackend implements TvBackend {
       return await _channel.invokeMethod<bool>('isTv') ?? false;
     } on MissingPluginException {
       return false;
+    } on PlatformException {
+      // Whatever goes wrong on the native side, the app starts as it always has
+      return false;
     }
   }
 

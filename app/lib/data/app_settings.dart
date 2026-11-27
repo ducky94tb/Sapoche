@@ -10,8 +10,6 @@ import 'shelf_stats.dart';
 
 export 'calm.dart' show EffectsLevel;
 
-/// How the full player is drawn: the one Sapoche began with, or one laid out like the players of two other music apps.
-/// The app names them without a brand (`S.playerStyleCards`, `S.playerStyleFullCover`).
 /// Which interface the app starts in: its own choice by device, the TV one, or the phone one.
 enum InterfaceMode { auto, tv, phone }
 
@@ -22,6 +20,8 @@ bool useTvInterface({required InterfaceMode mode, required bool isTv}) => switch
   InterfaceMode.auto => isTv,
 };
 
+/// How the full player is drawn: the one Sapoche began with, or one laid out like the players of two other music apps.
+/// The app names them without a brand (`S.playerStyleCards`, `S.playerStyleFullCover`).
 enum PlayerStyle {
   classic,
   spotify,
