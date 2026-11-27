@@ -1,0 +1,7 @@
+home	default
+subscriptions	FEsubscriptions
+history	FEhistory
+library	FElibrary
+watch_later	VLWL
+liked	VLLL
+playlist	VL<first playlist of the library>
