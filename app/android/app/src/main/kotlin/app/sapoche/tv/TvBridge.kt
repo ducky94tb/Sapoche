@@ -66,6 +66,7 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
             "more" -> TvJson.shelves(io { SapocheApp.tv.more(call.argument<String>("token").orEmpty()) })
             "channel" -> TvJson.channel(io { SapocheApp.tv.channel(call.argument<String>("id").orEmpty()) })
             "suggest" -> suggest(call.argument<String>("query").orEmpty())
+            "voiceSupported" -> voiceSupported()
             "voiceSearch" -> voiceSearch()
             "play" -> play(call)
             else -> throw IllegalArgumentException("Unknown TV method ${call.method}")
@@ -91,6 +92,10 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
             emptyList()
         }
     }
+
+    /** Whether the system has a speech recognizer to open. */
+    private fun voiceSupported(): Boolean =
+        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).resolveActivity(activity.packageManager) != null
 
     /** Opens the system's speech recognizer in the app's language; null when there is none or it was cancelled. */
     private suspend fun voiceSearch(): String? {

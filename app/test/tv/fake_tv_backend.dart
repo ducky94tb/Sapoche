@@ -15,6 +15,7 @@ class FakeTvBackend implements TvBackend {
   TvChannelPage channelValue = const TvChannelPage(id: 'UC', title: 'Channel');
   List<String> suggestValue = const [];
   String? voiceValue;
+  bool voiceSupportedValue = true;
 
   /// What [play] answers; null means the card's own id.
   String? playedValue;
@@ -61,6 +62,12 @@ class FakeTvBackend implements TvBackend {
   Future<List<String>> suggest(String query) async {
     await _record('suggest $query');
     return suggestValue;
+  }
+
+  @override
+  Future<bool> voiceSupported() async {
+    await _record('voiceSupported');
+    return voiceSupportedValue;
   }
 
   @override

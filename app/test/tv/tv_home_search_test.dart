@@ -6,6 +6,7 @@ import 'package:sapoche/data/app_settings.dart';
 import 'package:sapoche/data/recent_searches.dart';
 import 'package:sapoche/strings.dart';
 import 'package:sapoche/tv/tv_card_view.dart';
+import 'package:sapoche/tv/tv_focus.dart';
 import 'package:sapoche/tv/tv_keyboard.dart';
 import 'package:sapoche/tv/tv_models.dart';
 import 'package:sapoche/tv/tv_shell.dart';
@@ -223,14 +224,27 @@ void main() {
     expect(focusedCard(), 'v1');
   });
 
-  testWidgets('without a recognizer the microphone goes and focus stays', (
-    tester,
-  ) async {
-    await openSignedOut(tester); // voiceValue is null: nothing heard
-    expect(find.byKey(const ValueKey('tv-mic')), findsOneWidget);
-    await pressKey(tester, 'tv-mic');
+  testWidgets('no microphone when the TV has no recognizer', (tester) async {
+    final tv = FakeTvBackend()..voiceSupportedValue = false;
+    await openSignedOut(tester, backend: tv);
+    expect(tv.calls, contains('voiceSupported'));
     expect(find.byKey(const ValueKey('tv-mic')), findsNothing);
     expect(focusIsOnKeyboard(), isTrue);
+  });
+
+  testWidgets('a cancelled voice search keeps the microphone', (tester) async {
+    final tv = FakeTvBackend(); // voiceValue null: nothing heard
+    await openSignedOut(tester, backend: tv);
+    await pressKey(tester, 'tv-mic');
+    expect(tv.calls, contains('voiceSearch'));
+    expect(tv.calls.where((c) => c.startsWith('search ')), isEmpty);
+    expect(find.byKey(const ValueKey('tv-mic')), findsOneWidget);
+    expect(find.text(S.tvSearchHint), findsOneWidget); // field as it was
+    final focused = FocusManager.instance.primaryFocus!.context!;
+    expect(
+      focused.findAncestorWidgetOfExactType<TvFocusable>()?.key,
+      const ValueKey('tv-mic'),
+    );
   });
 
   testWidgets('recent searches show while the field is empty', (tester) async {

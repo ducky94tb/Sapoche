@@ -34,21 +34,19 @@ class TvSearch extends StatefulWidget {
 }
 
 class _TvSearchState extends State<TvSearch> {
-  /// An answer to the microphone that comes faster than this is "no recognizer": a person needs longer to speak.
-  static const _recognizerTime = Duration(seconds: 1);
-
   var _text = '';
   var _suggestions = <String>[];
   var _shelves = <TvShelf>[];
   var _loading = false;
   String? _message;
-  var _voice = true;
+  var _voice = false;
   var _generation = 0;
   final _entry = FocusNode(debugLabel: 'tv-keyboard-entry');
 
   @override
   void initState() {
     super.initState();
+    unawaited(_checkVoice());
     if (widget.autofocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && widget.autofocus) _entry.requestFocus();
@@ -60,6 +58,16 @@ class _TvSearchState extends State<TvSearch> {
   void dispose() {
     _entry.dispose();
     super.dispose();
+  }
+
+  Future<void> _checkVoice() async {
+    bool supported;
+    try {
+      supported = await widget.tv.voiceSupported();
+    } on PlatformException {
+      supported = false;
+    }
+    if (mounted && supported) setState(() => _voice = true);
   }
 
   void _typed(String text) {
@@ -121,22 +129,14 @@ class _TvSearchState extends State<TvSearch> {
   }
 
   Future<void> _speak() async {
-    final started = DateTime.now();
     String? heard;
     try {
       heard = await widget.tv.voiceSearch();
     } on PlatformException {
       heard = null;
     }
-    if (!mounted) return;
-    if (heard == null || heard.trim().isEmpty) {
-      // Answered at once with nothing: the TV has no recognizer, so the button goes
-      if (DateTime.now().difference(started) < _recognizerTime) {
-        setState(() => _voice = false);
-        _keepFocus();
-      }
-      return;
-    }
+    // Nothing heard or cancelled: the field stays as it was and focus stays on the microphone
+    if (!mounted || heard == null || heard.trim().isEmpty) return;
     await _search(heard);
   }
 

@@ -12,7 +12,10 @@ abstract class TvBackend {
   Future<TvChannelPage> channel(String id);
   Future<List<String>> suggest(String query);
 
-  /// What the person said to the system's speech recognizer; null when nothing was heard or it was cancelled.
+  /// Whether the TV has a speech recognizer to listen with.
+  Future<bool> voiceSupported();
+
+  /// What the person said to the system's speech recognizer; null when nothing was heard or it was cancelled (see voiceSupported for "no recognizer").
   Future<String?> voiceSearch();
 
   /// Plays [card] full screen; answers the id of the last video played when the player closes.
@@ -56,6 +59,18 @@ class ChannelTvBackend implements TvBackend {
   Future<List<String>> suggest(String query) async {
     final list = await _channel.invokeMethod<List<Object?>>('suggest', {'query': query});
     return [for (final s in list ?? const []) if (s is String) s];
+  }
+
+  @override
+  Future<bool> voiceSupported() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      return await _channel.invokeMethod<bool>('voiceSupported') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
   }
 
   @override
