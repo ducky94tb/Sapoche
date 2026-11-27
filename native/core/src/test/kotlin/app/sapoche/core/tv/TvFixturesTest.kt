@@ -63,6 +63,8 @@ class TvFixturesTest {
             "handle" to "@ownerhandle",
             "email" to "a.b@example.com",
             "access token" to "ya29.secret",
+            "21-digit account id" to "104857392015648392015",
+            "16-digit timestamp" to "1764412345678901",
         )
         for ((what, value) in leaks) {
             val file = File.createTempFile("leak", ".json")
@@ -78,7 +80,9 @@ class TvFixturesTest {
             clean.writeText(
                 """{"contentType":"LOCKUP_CONTENT_TYPE_VIDEO","style":"DEFAULT","a":"Text 12","b":"v0000000001",""" +
                     """"c":"PL0000000001","d":"VLPL0000000002","e":"UC0000000000000000000001",""" +
-                    """"f":"https://example.invalid/3","g":"12:34","h":"opaque-4","i":"FEsubscriptions","j":"ALIGN_START"}""",
+                    """"f":"https://example.invalid/3","g":"12:34","h":"opaque-4","i":"FEsubscriptions","j":"ALIGN_START",""" +
+                    """"k":"PLAYLIST_ADD","l":"PLAYLIST_LOOP_STATE_NONE","m":"PLAYER_PLAY_NEXT","n":"PLAYER_STYLE",""" +
+                    """"o":"WL","p":"LL","q":"VLWL","r":"VLLL","s":"Go to channel","t":"1,234,567"}""",
             )
             assertEquals(emptyList(), signedInLeaks(clean.readText()))
         } finally {
@@ -131,6 +135,7 @@ class TvFixturesTest {
 /** What in a signed-in fixture could still belong to the owner: [] when it is all placeholders. */
 internal fun signedInLeaks(text: String): List<String> {
     val found = mutableListOf<String>()
+    val enumName = Regex("^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$")  // PLAYLIST_ADD is an enum, not an id
     val boundary = """(?<![\w-])"""
     val rules = mapOf(
         "a channel id" to (Regex("""${boundary}UC[\w-]{22}(?![\w-])""") to Regex("""UC\d{22}""")),
@@ -141,7 +146,7 @@ internal fun signedInLeaks(text: String): List<String> {
         val (find, ok) = pair
         for (m in find.findAll(text)) {
             val value = if (m.groupValues.size > 1 && m.groupValues[1].isNotEmpty()) m.groupValues[1] else m.value
-            if (!ok.matches(value)) found += "$what: $value"
+            if (!ok.matches(value) && !enumName.matches(value)) found += "$what: $value"
         }
     }
     val simple = mapOf(
@@ -157,12 +162,15 @@ internal fun signedInLeaks(text: String): List<String> {
     val shaped = Regex("^[A-Za-z0-9_-]{11}$")
     val enum = Regex("^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$")
     val fake = Regex("^v\\d{10}$")
+    val longDigits = Regex("""\d{13,}""")  // account ids, microsecond stamps (strings only; JSON numbers are counts)
+    val placeholder = Regex("""^(UC\d{22}|(VL)?PL\d{10}|v\d{10})$""")
     Regex(""""((?:[^"\\]|\\.)*)"(\s*:)?""").findAll(text).forEach { m ->
         if (m.groupValues[2].isNotEmpty()) return@forEach  // a key, not a value
         val s = m.groupValues[1]
         val idLike = shaped.matches(s) && !fake.matches(s) && !enum.matches(s) &&
             (s.any { it.isDigit() } || '-' in s || '_' in s || (s.any { it.isLowerCase() } && s.any { it.isUpperCase() }))
         if (idLike) found += "an id-shaped value: $s"
+        if (longDigits.containsMatchIn(s) && !placeholder.matches(s)) found += "a long number: $s"
     }
     return found
 }

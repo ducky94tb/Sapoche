@@ -58,7 +58,10 @@ ID_SHAPE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 FAKE_VIDEO = re.compile(r"^v\d{10}$")
 SAFE_VALUE = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 ENUM_RE = re.compile(r"^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$")  # needs a "_": a bare CAPS word may be a name
-NUMBER_RE = re.compile(r"^\d[\d:,.]*$")  # 12:34, 1,234, 3.5
+NUMBER_RE = re.compile(r"^\d{1,10}([:,.]\d{1,10})*$")  # 12:34, 1,234, 3.5; not account ids or microsecond stamps
+LONG_NUMBER_RE = re.compile(r"^\d{11,}$")
+# Fixed names, not personal: Watch later, Liked, and YouTube's own menu label (the parser finds a card's channel by it).
+FIXED = {"WL", "LL", "VLWL", "VLLL", "Go to channel"}
 PAGE_RE = re.compile(r"^FE[A-Za-z_]+$")
 BLOB_RE = re.compile(r"^[A-Za-z0-9+/_=-]{24,}$")
 CHANNEL_RE = re.compile(r"^UC[\w-]{22}$")
@@ -120,24 +123,27 @@ class Scrubber:
         return self.text(s)
 
     def string(self, key, s):
-        if not s:
+        if not s or s in FIXED:
             return s
         k = (key or "").lower()
+        enum = ENUM_RE.match(s)  # real ids are mixed-case: PLAYLIST_ADD is an enum, not a playlist
         if any(w in k for w in OPAQUE_WORDS):
             return self.opaque(s)
         if k.endswith("browseid") or k == "browseid":
             return self.browse(s)
-        if CHANNEL_RE.match(s):
+        if not enum and CHANNEL_RE.match(s):
             return self.channel(s)
-        if PLAYLIST_RE.match(s):
+        if not enum and PLAYLIST_RE.match(s):
             return self.playlist(s)
+        if LONG_NUMBER_RE.match(s):
+            return self.opaque(s)
         if k.endswith("videoid") or key == "contentId" or id_shaped(s):
             return self.video(s)
         if k.endswith("playlistid"):
             return self.playlist(s)
         if k.endswith("channelid"):
             return self.channel(s)
-        if (key in STRUCTURAL_KEYS and SAFE_VALUE.match(s)) or ENUM_RE.match(s) or NUMBER_RE.match(s):
+        if (key in STRUCTURAL_KEYS and SAFE_VALUE.match(s)) or enum or NUMBER_RE.match(s):
             return s
         if s == "default" or PAGE_RE.match(s):
             return s

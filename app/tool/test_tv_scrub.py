@@ -179,7 +179,12 @@ class ScrubTest(unittest.TestCase):
                                "title": {"simpleText": "12:34"},
                                "runs": [{"text": "1,234"}],
                                "x": {"browseId": "FEwhat_to_watch", "y": "TV_SHELF_STYLE_X"},
-                               "home": {"browseId": "default"}}}
+                               "home": {"browseId": "default"},
+                               "enums": {"iconType2": "PLAYLIST_ADD", "state": "PLAYLIST_LOOP_STATE_NONE",
+                                         "signal": "PLAYER_PLAY_NEXT", "style": "PLAYER_STYLE"},
+                               "fixed": {"playlistId": "WL", "p2": {"browseId": "VLWL"},
+                                         "p3": {"browseId": "VLLL"}, "p4": {"playlistId": "LL"},
+                                         "text": "Go to channel"}}}
         out = t.scrub(a)
         r = out["shelfRenderer"]
         self.assertEqual(r["contentType"], "LOCKUP_CONTENT_TYPE_VIDEO")
@@ -191,6 +196,21 @@ class ScrubTest(unittest.TestCase):
         self.assertEqual(r["runs"][0]["text"], "1,234")
         self.assertEqual(r["x"], {"browseId": "FEwhat_to_watch", "y": "TV_SHELF_STYLE_X"})
         self.assertEqual(r["home"]["browseId"], "default")
+        self.assertEqual(r["enums"], {"iconType2": "PLAYLIST_ADD", "state": "PLAYLIST_LOOP_STATE_NONE",
+                                      "signal": "PLAYER_PLAY_NEXT", "style": "PLAYER_STYLE"})
+        self.assertEqual(r["fixed"], {"playlistId": "WL", "p2": {"browseId": "VLWL"},
+                                      "p3": {"browseId": "VLLL"}, "p4": {"playlistId": "LL"},
+                                      "text": "Go to channel"})
+
+    def test_long_numbers_do_not_survive(self):
+        long21, long16 = "104857392015648392015", "1764412345678901"
+        out = t.scrub({"accountId": long21, "someStamp": long16, "x": [long16], "dur": "1:02:03",
+                       "count": "1,234,567", "n": "12345", "views": 1234567})
+        text = json.dumps(out)
+        self.assertNotIn(long21, text)
+        self.assertNotIn(long16, text)
+        self.assertEqual((out["dur"], out["count"], out["n"], out["views"]), ("1:02:03", "1,234,567", "12345", 1234567))
+        self.assertRegex(out["accountId"], r"^opaque-\d+$")
 
     def test_revoke_checks_the_status(self):
         calls = []
