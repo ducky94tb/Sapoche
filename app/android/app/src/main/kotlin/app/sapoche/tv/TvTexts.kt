@@ -19,6 +19,14 @@ object TvTexts {
     val quality get() = t("Quality", "Chất lượng")
     val speed get() = t("Speed", "Tốc độ")
     val startOver get() = t("Start over", "Xem từ đầu")
+    val next get() = t("Next", "Tiếp theo")
+
+    /** How far taps in a row seeked: "+30 s", "-10 s". */
+    fun seekBy(ms: Long): String {
+        val seconds = kotlin.math.abs(ms) / 1000
+        val sign = if (ms < 0) "-" else "+"
+        return t("$sign$seconds s", "$sign$seconds giây")
+    }
     val off get() = t("Off", "Tắt")
     val normalSpeed get() = t("Normal", "Bình thường")
 

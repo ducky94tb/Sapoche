@@ -1,11 +1,12 @@
 package app.sapoche.core.tv
 
 import app.sapoche.core.InnertubeRefused
-import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
-import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException
+import app.sapoche.core.VideoPicker
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.UnknownHostException
+import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
+import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException
 
 /** Why the TV player shows a message instead of the video. */
 enum class TvRefusal { LIVE_NOT_YET, CANNOT_PLAY_HERE, NO_NETWORK }
@@ -47,6 +48,19 @@ object TvPlayback {
      */
     fun dropHdr(errorCode: Int, playingHdr: Boolean, hdrOn: Boolean): Boolean =
         hdrOn && playingHdr && errorCode in DECODER_ERRORS
+
+    /**
+     * The tallest picture to try next after the decoder failed (Media3's 4000s error codes) on a picture [failedHeight]
+     * tall, among the [heights] the video has; null when the error is not the decoder's or there is nothing lower. Above
+     * 1080p it goes straight to 1080p, where the picture is H.264 that every TV decodes in hardware (see VideoPicker);
+     * from there one height lower each time. A TV that says it decodes 4K VP9 and then cannot is better served in 1080p
+     * than told the video cannot be played.
+     */
+    fun stepDown(errorCode: Int, failedHeight: Int, heights: List<Int>): Int? {
+        if (errorCode !in DECODER_ERRORS) return null
+        val lower = heights.filter { it < failedHeight }
+        return lower.filter { it <= VideoPicker.H264_MAX_HEIGHT }.maxOrNull() ?: lower.maxOrNull()
+    }
 
     private fun causes(error: Throwable) = generateSequence(error) { it.cause }.take(MAX_CAUSES)
 

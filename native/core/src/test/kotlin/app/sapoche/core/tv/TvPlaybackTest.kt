@@ -113,4 +113,29 @@ class TvPlaybackTest {
         // ERROR_CODE_IO_BAD_HTTP_STATUS (2004): the streams', not the decoder's
         assertFalse(TvPlayback.dropHdr(errorCode = 2004, playingHdr = true, hdrOn = true))
     }
+
+    @Test
+    fun aDecoderErrorAbove1080pStepsDownTo1080p() {
+        assertEquals(1080, TvPlayback.stepDown(4001, failedHeight = 2160, heights = listOf(2160, 1440, 1080, 720, 360)))
+    }
+
+    @Test
+    fun aDecoderErrorAt1080pStepsToTheNextLowerHeight() {
+        assertEquals(720, TvPlayback.stepDown(4003, failedHeight = 1080, heights = listOf(2160, 1080, 720, 360)))
+    }
+
+    @Test
+    fun without1080pItStepsToTheTallestBelowWhatFailed() {
+        assertEquals(720, TvPlayback.stepDown(4001, failedHeight = 1440, heights = listOf(1440, 720, 360)))
+    }
+
+    @Test
+    fun atTheLowestHeightThereIsNothingToStepDownTo() {
+        assertNull(TvPlayback.stepDown(4001, failedHeight = 360, heights = listOf(1080, 720, 360)))
+    }
+
+    @Test
+    fun anErrorThatIsNotTheDecodersDoesNotStepDown() {
+        assertNull(TvPlayback.stepDown(2004, failedHeight = 2160, heights = listOf(2160, 1080, 720)))
+    }
 }

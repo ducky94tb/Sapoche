@@ -1,5 +1,6 @@
 package app.sapoche.tv
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -12,16 +13,21 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.Display
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.window.OnBackInvokedDispatcher
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import android.window.OnBackInvokedDispatcher
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -30,9 +36,9 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
-import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -47,6 +53,7 @@ import app.sapoche.SapocheApp
 import app.sapoche.SapocheMediaSourceFactory
 import app.sapoche.ThroughputLogger
 import app.sapoche.core.CaptionTrack
+import app.sapoche.core.VideoLevels
 import app.sapoche.core.VideoPicker
 import app.sapoche.core.tv.TvAction
 import app.sapoche.core.tv.TvBackPairs
@@ -58,6 +65,12 @@ import app.sapoche.core.tv.TvLayer
 import app.sapoche.core.tv.TvPlayback
 import app.sapoche.core.tv.TvRefusal
 import app.sapoche.core.tv.TvRemote
+import app.sapoche.core.tv.TvSide
+import app.sapoche.core.tv.TvTap
+import app.sapoche.core.tv.TvTaps
+import app.sapoche.core.tv.TvTouch
+import java.io.IOException
+import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -68,7 +81,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 /** The card the TV's player is opened with, carried as the extras of its intent. [kind] is a [TvKind] name. */
 data class TvCardArgs(val videoId: String, val kind: String, val title: String, val channel: String?)
@@ -101,6 +113,9 @@ class TvPlayerActivity : Activity() {
     private lateinit var time: TextView
     private lateinit var buttons: LinearLayout
     private lateinit var playPause: TextView
+    private lateinit var nextButton: TextView
+    private lateinit var seekLeft: TextView
+    private lateinit var seekRight: TextView
     private lateinit var captionsButton: TextView
     private lateinit var qualityButton: TextView
     private lateinit var speedButton: TextView
@@ -235,6 +250,8 @@ class TvPlayerActivity : Activity() {
 
     override fun onDestroy() {
         scope.cancel()
+        // A tap still waiting to be told single, a label still to hide: nothing runs on a screen that is gone
+        main.removeCallbacksAndMessages(null)
         // Whatever built a player after onStop (it should not have) does not outlive the screen
         player?.let {
             picture.player = null
@@ -294,7 +311,7 @@ class TvPlayerActivity : Activity() {
                 throw e
             } catch (e: Exception) {
                 EventLog.w("tv", "$videoId cannot be played: ${e.javaClass.simpleName}: ${e.message}")
-                refuse(TvPlayback.refusal(kind, e) ?: TvRefusal.CANNOT_PLAY_HERE)
+                refuse(TvPlayback.refusal(kind, e) ?: TvRefusal.CANNOT_PLAY_HERE, technical("${e.javaClass.simpleName}: ${e.message}", null))
                 return@launch
             }
             heights = found.first
@@ -393,6 +410,16 @@ class TvPlayerActivity : Activity() {
                 load(p.currentPosition)
                 return
             }
+            // The decoder could not take this picture: the video goes on from here, lower, and stays lower for the player
+            val failedHeight = format?.let { VideoLevels.nominalHeight(it.width, it.height) }?.takeIf { it > 0 } ?: ceiling
+            TvPlayback.stepDown(error.errorCode, failedHeight, heights)?.let { lower ->
+                EventLog.w("tv", "$videoId the decoder failed at ${failedHeight}p (${format?.codecs}): ${lower}p from now on")
+                limit = minOf(limit, lower)
+                if ((chosenHeight ?: 0) > limit) chosenHeight = null
+                ceiling = chosenHeight ?: limit
+                load(p.currentPosition)
+                return
+            }
             // A try is given back once the video went on well for a while after the last error
             val position = p.currentPosition
             if (position > lastErrorAtMs + RETRY_WINDOW_MS) retries = 0
@@ -409,7 +436,11 @@ class TvPlayerActivity : Activity() {
                 SapocheApp.streams.invalidate(videoId)
                 load(position)
             } else {
-                refuse(TvPlayback.refusal(kind, error) ?: TvRefusal.CANNOT_PLAY_HERE)
+                val cause = error.cause
+                refuse(
+                    TvPlayback.refusal(kind, error) ?: TvRefusal.CANNOT_PLAY_HERE,
+                    technical("${error.errorCodeName} · ${cause?.javaClass?.simpleName}: ${cause?.message}", format),
+                )
             }
         }
     }
@@ -449,7 +480,7 @@ class TvPlayerActivity : Activity() {
 
     // ---- What is on screen
 
-    private fun refuse(refusal: TvRefusal) {
+    private fun refuse(refusal: TvRefusal, detail: String? = null) {
         this.refusal = refusal
         loadJob?.cancel()
         stopCountdown()
@@ -457,9 +488,23 @@ class TvPlayerActivity : Activity() {
         loading.visibility = View.GONE
         player?.stop()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        message.text = TvTexts.refusal(refusal)
+        val text = TvTexts.refusal(refusal)
+        // What went wrong, in small type under the message: a TV without debugging has no other way to tell it
+        message.text = if (detail == null) text else SpannableStringBuilder(text).apply {
+            append("\n\n")
+            val start = length
+            append(detail)
+            setSpan(RelativeSizeSpan(0.55f), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         message.visibility = View.VISIBLE
-        EventLog.d("tv", "${card.videoId} (${card.kind}) not played: $refusal")
+        EventLog.d("tv", "${card.videoId} (${card.kind}) not played: $refusal" + (detail?.let { " ($it)" } ?: ""))
+    }
+
+    /** The technical side of a refusal: the error, the picture stream it was on, and this TV's screen and Android. */
+    private fun technical(error: String, format: Format?): String = buildString {
+        append(error.replace(Regex("https?://\\S+"), "<url>").take(240))
+        format?.let { append("\n${it.sampleMimeType} ${it.codecs} ${it.width}x${it.height} ${it.frameRate}fps") }
+        append("\nscreen ${displayHeight}p hdr=$displayHdr · Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL}")
     }
 
     private fun showCard() {
@@ -666,12 +711,94 @@ class TvPlayerActivity : Activity() {
         scheduleHide()
     }
 
+    // ---- Touch
+
+    private val taps = TvTaps()
+    private var downX = 0f
+    private var downY = 0f
+    private val hideSeekLabels = Runnable {
+        seekLeft.visibility = View.GONE
+        seekRight.visibility = View.GONE
+    }
+
+    /** Taps on the picture, read by [TvTaps]: one shows or hides the controls, two on a side seek, two in the middle pause. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun onPictureTouch(view: View, event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+            }
+            MotionEvent.ACTION_UP -> {
+                val slop = ViewConfiguration.get(this).scaledTouchSlop
+                // A finger that moved was not a tap; a refused video has nothing to show but the message
+                if (abs(event.x - downX) > slop || abs(event.y - downY) > slop || refusal != null) return true
+                onTap(TvTouch.side(event.x, view.width.toFloat()))
+            }
+        }
+        return true
+    }
+
+    private fun onTap(side: TvSide) {
+        when (val tap = taps.up(side, SystemClock.uptimeMillis())) {
+            TvTap.Wait -> main.postDelayed({ if (taps.singleTap(SystemClock.uptimeMillis())) onSingleTap() }, TvTaps.DOUBLE_TAP_MS)
+            is TvTap.Do -> when (val action = tap.action) {
+                is TvAction.SeekBy -> {
+                    seekBy(action.ms)
+                    showSeekLabel(side, if (action.ms < 0) -tap.streakMs else tap.streakMs)
+                }
+                TvAction.TogglePlay -> togglePlay()
+                else -> Unit
+            }
+        }
+    }
+
+    /** One tap alone: the controls come or go, and an open menu closes. */
+    private fun onSingleTap() {
+        setLayer(if (layer == TvLayer.CONTROLS) TvLayer.PICTURE else TvLayer.CONTROLS)
+    }
+
+    private fun showSeekLabel(side: TvSide, totalMs: Long) {
+        val label = if (side == TvSide.LEFT) seekLeft else seekRight
+        (if (label === seekLeft) seekRight else seekLeft).visibility = View.GONE
+        label.text = TvTexts.seekBy(totalMs)
+        label.visibility = View.VISIBLE
+        main.removeCallbacks(hideSeekLabels)
+        main.postDelayed(hideSeekLabels, SEEK_LABEL_MS)
+    }
+
+    /** A finger on the progress bar: the bar follows it, and the video goes to that point when it lifts. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun onProgressTouch(view: View, event: MotionEvent): Boolean {
+        val p = player ?: return false
+        val duration = p.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return false
+        val target = TvTouch.position(event.x, view.width.toFloat(), duration)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                main.removeCallbacks(hide)
+                progress.progress = (target * 1000 / duration).toInt()
+                time.text = "${clock(target)} / ${clock(duration)}"
+            }
+            MotionEvent.ACTION_UP -> {
+                p.seekTo(target)
+                showProgress()
+                scheduleHide()
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                showProgress()
+                scheduleHide()
+            }
+        }
+        return true
+    }
+
     // ---- Buttons and their menus
 
     private fun onButton(button: View) {
         val p = player ?: return
         when (button) {
             playPause -> togglePlay()
+            nextButton -> playNextNow()
             startOver -> {
                 p.seekTo(0)
                 p.play()
@@ -831,6 +958,9 @@ class TvPlayerActivity : Activity() {
         time = findViewById(R.id.tv_time)
         buttons = findViewById(R.id.tv_buttons)
         playPause = findViewById(R.id.tv_play_pause)
+        nextButton = findViewById(R.id.tv_next)
+        seekLeft = findViewById(R.id.tv_seek_left)
+        seekRight = findViewById(R.id.tv_seek_right)
         captionsButton = findViewById(R.id.tv_captions)
         qualityButton = findViewById(R.id.tv_quality)
         speedButton = findViewById(R.id.tv_speed)
@@ -850,10 +980,14 @@ class TvPlayerActivity : Activity() {
         qualityButton.text = TvTexts.quality
         speedButton.text = TvTexts.speed
         startOver.text = TvTexts.startOver
-        for (button in listOf(playPause, captionsButton, qualityButton, speedButton, startOver)) {
+        nextButton.text = TvTexts.next
+        for (button in listOf(playPause, nextButton, captionsButton, qualityButton, speedButton, startOver)) {
             button.background = buttonBackground(accent, idle = IDLE_BUTTON)
             button.setOnClickListener(::onButton)
         }
+        // Touch, for a TV with a touch screen or a mouse, and the emulator: taps on the picture, a finger on the progress
+        picture.setOnTouchListener(::onPictureTouch)
+        progress.setOnTouchListener(::onProgressTouch)
         progress.progressTintList = android.content.res.ColorStateList.valueOf(accent)
         progress.secondaryProgressTintList = android.content.res.ColorStateList.valueOf(0x66FFFFFF)
         progress.background = StateListDrawable().apply {
@@ -915,6 +1049,8 @@ class TvPlayerActivity : Activity() {
         private const val EXTRA_CHANNEL = "channel"
 
         private const val HIDE_AFTER_MS = 4_000L
+        /** How long the "+20 s" of taps on a side stays. */
+        private const val SEEK_LABEL_MS = 800L
         private const val PROGRESS_EVERY_MS = 500L
         private const val UP_NEXT_SECONDS = 10
         private const val MAX_RETRIES = 2
