@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sapoche/data/app_settings.dart';
+import 'package:sapoche/data/update_controller.dart';
+import '../fake_backend.dart';
 import 'package:sapoche/tv/tv_card_view.dart';
 import 'package:sapoche/tv/tv_models.dart';
 import 'package:sapoche/tv/tv_shell.dart';
@@ -52,7 +54,7 @@ Future<FakeTvBackend> open(
   final s = settings ?? await AppSettings.load();
   await tester.pumpWidget(
     MaterialApp(
-      home: TvShell(tv: tv, settings: s),
+      home: TvShell(tv: tv, settings: s, backend: FakeBackend(), update: UpdateController(FakeBackend())),
     ),
   );
   await tester.pumpAndSettle();
@@ -81,7 +83,7 @@ void main() {
       final settings = await AppSettings.load();
       await tester.pumpWidget(
         MaterialApp(
-          home: TvShell(tv: tv, settings: settings),
+          home: TvShell(tv: tv, settings: settings, backend: FakeBackend(), update: UpdateController(FakeBackend())),
         ),
       );
       expect(focusedCard(), isNull); // first frame: nothing has arrived yet
@@ -359,7 +361,9 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select);
     expect(find.text('Automatic'), findsOneWidget);
-    await press(tester, LogicalKeyboardKey.arrowDown);
+    // Focus is on the first language; the remote reaches the choice of TV by the arrows, here put there directly
+    Focus.of(tester.element(find.text('TV'))).requestFocus();
+    await tester.pumpAndSettle();
     await press(tester, LogicalKeyboardKey.select);
     expect(settings.interfaceMode, InterfaceMode.tv);
   });
@@ -413,7 +417,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       MaterialApp(
-        home: TvShell(tv: tv, settings: await AppSettings.load()),
+        home: TvShell(tv: tv, settings: await AppSettings.load(), backend: FakeBackend(), update: UpdateController(FakeBackend())),
       ),
     );
     await tester.pumpAndSettle();

@@ -2143,6 +2143,14 @@ abstract final class S {
   static String get tvHome => _t('Home', 'Trang chủ');
   static String get tvSearch => _t('Search', 'Tìm kiếm');
   static String get tvSettings => _t('Settings', 'Cài đặt');
+  static String get tvInstall => _t('Install', 'Cài đặt');
+  static String get tvQualityAuto => _t('Auto', 'Tự động');
+  static String get tvUpdates => _t('Updates', 'Cập nhật');
+  static String get tvAbout => _t('About', 'Giới thiệu');
+  static String get tvAboutLine => _t(
+    'Sapoche is a personal project. It is not made by YouTube.',
+    'Sapoche là một dự án cá nhân, không phải do YouTube làm ra.',
+  );
   static String get tvLeaveTitle => _t('Leave Sapoche?', 'Thoát Sapoche?');
   static String get tvLeave => _t('Leave', 'Thoát');
   static String get tvStay => _t('Stay', 'Ở lại');

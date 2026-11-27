@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/app_settings.dart';
+import '../data/backend.dart';
 import '../data/recent_searches.dart';
+import '../data/update_controller.dart';
 import '../strings.dart';
 import '../ui/widgets/motion.dart';
 import 'tv_backend.dart';
@@ -10,6 +12,7 @@ import 'tv_focus.dart';
 import 'tv_home.dart';
 import 'tv_models.dart';
 import 'tv_search.dart';
+import 'tv_settings.dart';
 
 /// The places of the side menu (phase 2 adds Subscriptions and Library).
 enum TvSection { home, search, settings }
@@ -23,11 +26,17 @@ class TvShell extends StatefulWidget {
     super.key,
     required this.tv,
     required this.settings,
+    required this.backend,
+    required this.update,
     this.recents,
   });
 
   final TvBackend tv;
   final AppSettings settings;
+
+  /// The phone's backend: Settings keeps the language and the picture quality the way the phone does.
+  final Backend backend;
+  final UpdateController update;
 
   /// The last searches; Search shows none when it is null.
   final RecentSearches? recents;
@@ -191,8 +200,10 @@ class _TvShellState extends State<TvShell> {
                     recents: widget.recents,
                     autofocus: !_menuOpen || _entering,
                   ),
-                  TvSection.settings => _InterfaceChoice(
+                  TvSection.settings => TvSettings(
                     settings: widget.settings,
+                    backend: widget.backend,
+                    update: widget.update,
                   ),
                 },
               ),
@@ -300,111 +311,6 @@ class _Menu extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Settings until their page is built: the choice of interface, so that a person who picked TV on a phone can go back.
-class _InterfaceChoice extends StatefulWidget {
-  const _InterfaceChoice({required this.settings});
-
-  final AppSettings settings;
-
-  @override
-  State<_InterfaceChoice> createState() => _InterfaceChoiceState();
-}
-
-class _InterfaceChoiceState extends State<_InterfaceChoice> {
-  final _nodes = {
-    for (final m in InterfaceMode.values)
-      m: FocusNode(debugLabel: 'tv-interface-${m.name}'),
-  };
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _nodes[widget.settings.interfaceMode]!.requestFocus();
-    });
-  }
-
-  @override
-  void dispose() {
-    for (final node in _nodes.values) {
-      node.dispose();
-    }
-    super.dispose();
-  }
-
-  static String _label(InterfaceMode m) => switch (m) {
-    InterfaceMode.auto => S.interfaceAuto,
-    InterfaceMode.tv => S.interfaceTv,
-    InterfaceMode.phone => S.interfacePhone,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return ListenableBuilder(
-      listenable: widget.settings,
-      builder: (context, _) => Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: FocusTraversalGroup(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(S.interfaceMode, style: theme.textTheme.headlineMedium),
-                const SizedBox(height: 16),
-                for (final mode in InterfaceMode.values)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: TvFocusable(
-                      focusNode: _nodes[mode],
-                      onSelect: () => widget.settings.interfaceMode = mode,
-                      builder: (context, focused) => TvFocusFrame(
-                        focused: focused,
-                        radius: 12,
-                        child: ColoredBox(
-                          color: theme.colorScheme.surfaceContainerHigh,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 16,
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  widget.settings.interfaceMode == mode
-                                      ? Icons.radio_button_checked_rounded
-                                      : Icons.radio_button_unchecked_rounded,
-                                  color: theme.colorScheme.primary,
-                                ),
-                                const SizedBox(width: 16),
-                                Text(
-                                  _label(mode),
-                                  style: theme.textTheme.titleMedium,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                const SizedBox(height: 12),
-                Text(
-                  S.interfaceHelp,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

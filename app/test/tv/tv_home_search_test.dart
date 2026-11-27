@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sapoche/data/app_settings.dart';
+import 'package:sapoche/data/update_controller.dart';
+import '../fake_backend.dart';
 import 'package:sapoche/data/recent_searches.dart';
 import 'package:sapoche/strings.dart';
 import 'package:sapoche/tv/tv_card_view.dart';
@@ -54,6 +56,8 @@ Future<FakeTvBackend> open(
       home: TvShell(
         tv: tv,
         settings: await AppSettings.load(),
+        backend: FakeBackend(),
+        update: UpdateController(FakeBackend()),
         recents: await RecentSearches.load(),
       ),
     ),
