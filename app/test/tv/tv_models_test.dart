@@ -43,6 +43,18 @@ void main() {
     expect(shelf.more, 'tok');
   });
 
+  test('a shelf says which endpoint its token goes back to', () {
+    TvShelf from(Object? name) => TvShelf.fromMap({
+      'title': '',
+      'cards': <Object?>[],
+      'more': 'tok',
+      'moreFrom': ?name,
+    });
+    expect(from('SEARCH').moreFrom, TvEndpoint.search);
+    expect(from('BROWSE').moreFrom, TvEndpoint.browse);
+    expect(from(null).moreFrom, TvEndpoint.browse);
+  });
+
   test('a page without nudge has null nudge', () {
     final page = TvPage.fromMap({
       'shelves': [

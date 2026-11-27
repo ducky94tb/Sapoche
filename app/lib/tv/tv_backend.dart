@@ -8,7 +8,8 @@ abstract class TvBackend {
   Future<bool> isTv();
   Future<TvPage> home();
   Future<TvPage> search(String query);
-  Future<List<TvShelf>> more(String token);
+  /// The rows that follow [token], asked through [from], the endpoint whose answer the token came in.
+  Future<List<TvShelf>> more(String token, TvEndpoint from);
   Future<TvChannelPage> channel(String id);
   Future<List<String>> suggest(String query);
 
@@ -53,8 +54,8 @@ class ChannelTvBackend implements TvBackend {
       TvPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('search', {'query': query})));
 
   @override
-  Future<List<TvShelf>> more(String token) async =>
-      TvShelf.listFrom(await _channel.invokeMethod<Object?>('more', {'token': token}));
+  Future<List<TvShelf>> more(String token, TvEndpoint from) async => TvShelf.listFrom(
+      await _channel.invokeMethod<Object?>('more', {'token': token, 'from': from.name.toUpperCase()}));
 
   @override
   Future<TvChannelPage> channel(String id) async =>

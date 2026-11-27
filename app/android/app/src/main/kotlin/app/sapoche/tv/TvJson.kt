@@ -27,6 +27,7 @@ object TvJson {
         "title" to shelf.title,
         "cards" to shelf.cards.map(::card),
         "more" to shelf.more,
+        "moreFrom" to shelf.moreFrom.name,
     )
 
     fun shelves(shelves: List<TvShelf>): List<Map<String, Any?>> = shelves.map(::shelf)

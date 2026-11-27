@@ -12,6 +12,9 @@ class FakeTvBackend implements TvBackend {
   TvPage homeValue = const TvPage(shelves: []);
   TvPage searchValue = const TvPage(shelves: []);
   List<TvShelf> moreValue = const [];
+
+  /// Every token [more] was asked with, and the endpoint it was to go to.
+  final moreAsked = <(String, TvEndpoint)>[];
   TvChannelPage channelValue = const TvChannelPage(id: 'UC', title: 'Channel');
   List<String> suggestValue = const [];
   String? voiceValue;
@@ -50,7 +53,8 @@ class FakeTvBackend implements TvBackend {
   }
 
   @override
-  Future<List<TvShelf>> more(String token) async {
+  Future<List<TvShelf>> more(String token, TvEndpoint from) async {
+    moreAsked.add((token, from));
     await _record('more $token');
     return moreValue;
   }

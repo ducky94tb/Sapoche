@@ -24,16 +24,29 @@ class TvClient(
     private val language: () -> String = { "en" },
     private val transport: InnertubeTransport = OkHttpTvTransport(),
 ) {
-    suspend fun home(): TvPage = TvParser.page(ask("browse") { put("browseId", "default") })
+    suspend fun home(): TvPage =
+        TvParser.page(ask(TvEndpoint.BROWSE.path) { put("browseId", "default") }).from(TvEndpoint.BROWSE)
 
-    suspend fun search(query: String): TvPage = TvParser.page(ask("search") { put("query", query) })
+    suspend fun search(query: String): TvPage =
+        TvParser.page(ask(TvEndpoint.SEARCH.path) { put("query", query) }).from(TvEndpoint.SEARCH)
 
-    /** The next cards of a search; the TV app asks for them through `search` with the token. */
-    suspend fun more(token: String): List<TvShelf> = TvParser.more(ask("search") { put("continuation", token) })
+    /**
+     * The next cards of a row: the token goes back to [endpoint], the one whose answer it came in (see [TvShelf.moreFrom]),
+     * and so do the tokens of what it answers.
+     */
+    suspend fun more(token: String, endpoint: TvEndpoint): List<TvShelf> =
+        TvParser.more(ask(endpoint.path) { put("continuation", token) }).from(endpoint)
 
-    suspend fun channel(id: String): TvChannel = TvParser.channel(id, ask("browse") { put("browseId", id) })
+    suspend fun channel(id: String): TvChannel {
+        val channel = TvParser.channel(id, ask(TvEndpoint.BROWSE.path) { put("browseId", id) })
+        return channel.copy(shelves = channel.shelves.from(TvEndpoint.BROWSE))
+    }
 
     suspend fun watch(videoId: String): TvWatch = TvParser.watch(videoId, ask("next") { put("videoId", videoId) })
+
+    private fun List<TvShelf>.from(endpoint: TvEndpoint) = map { it.copy(moreFrom = endpoint) }
+
+    private fun TvPage.from(endpoint: TvEndpoint) = copy(shelves = shelves.from(endpoint))
 
     private suspend fun ask(endpoint: String, fields: JsonObjectBuilder.() -> Unit): JsonElement {
         val body = buildJsonObject {

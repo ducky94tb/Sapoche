@@ -69,12 +69,39 @@ class TvClientTest {
     }
 
     @Test
-    fun `more sends the continuation token`() = runBlocking {
-        val fake = Fake(fixture("more"))
-        val shelves = TvClient(transport = fake).more("TOKEN")
-        assertEquals("search", fake.endpoint)
-        assertEquals("TOKEN", fake.body.str("continuation"))
-        assertTrue(shelves.isNotEmpty())
+    fun `more sends the continuation token to the endpoint it came from`() {
+        runBlocking {
+            // A search's rows go on through search
+            val fake = Fake(fixture("more"))
+            val shelves = TvClient(transport = fake).more("TOKEN", TvEndpoint.SEARCH)
+            assertEquals("search", fake.endpoint)
+            assertEquals("TOKEN", fake.body.str("continuation"))
+            assertTrue(shelves.isNotEmpty())
+            assertTrue(shelves.all { it.moreFrom == TvEndpoint.SEARCH })
+            // A channel's row goes on through browse: its answer (recorded) is one untitled row that extends the asking row
+            val browse = Fake(fixture("channel_more"))
+            val row = TvClient(transport = browse).more("CHANNEL_TOKEN", TvEndpoint.BROWSE).single()
+            assertEquals("browse", browse.endpoint)
+            assertEquals("CHANNEL_TOKEN", browse.body.str("continuation"))
+            assertEquals("", row.title)
+            assertTrue(row.cards.size > 4, "only ${row.cards.size} cards")
+            assertNotNull(row.more)
+            assertEquals(TvEndpoint.BROWSE, row.moreFrom)
+        }
+    }
+
+    @Test
+    fun `every row says which endpoint its token goes back to`() {
+        runBlocking {
+            val search = TvClient(transport = Fake(fixture("search"))).search("lofi")
+            assertTrue(search.shelves.any { it.more != null })
+            assertTrue(search.shelves.all { it.moreFrom == TvEndpoint.SEARCH })
+            val channel = TvClient(transport = Fake(fixture("channel"))).channel("UCiC2wfbkgr8DU5uOQFz9OrQ")
+            assertTrue(channel.shelves.any { it.more != null })
+            assertTrue(channel.shelves.all { it.moreFrom == TvEndpoint.BROWSE })
+            val home = TvClient(transport = Fake(fixture("home_signed_out"))).home()
+            assertTrue(home.shelves.all { it.moreFrom == TvEndpoint.BROWSE })
+        }
     }
 
     @Test

@@ -25,8 +25,17 @@ TvCard card(String id, {TvKind kind = TvKind.video}) => TvCard(
   age: '1 day ago',
 );
 
-TvShelf shelf(String title, List<String> ids, {String? more}) =>
-    TvShelf(title: title, cards: [for (final id in ids) card(id)], more: more);
+TvShelf shelf(
+  String title,
+  List<String> ids, {
+  String? more,
+  TvEndpoint from = TvEndpoint.browse,
+}) => TvShelf(
+  title: title,
+  cards: [for (final id in ids) card(id)],
+  more: more,
+  moreFrom: from,
+);
 
 /// The id of the card that has focus, or null when focus is not on a card.
 String? focusedCard() {
@@ -649,4 +658,32 @@ void main() {
     expect(focusedCard(), 'n1'); // the titled shelf became the last row
     expect(find.text('Fresh'), findsOneWidget);
   });
+
+  testWidgets(
+    "a row's token goes back to the endpoint it came from, and an extended row takes the answer's",
+    (tester) async {
+      final tv = await open(
+        tester,
+        shelves: [
+          shelf('A', ['a1'], more: 'tokA'),
+          shelf('B', ['b1'], more: 'tokB', from: TvEndpoint.search),
+          shelf('C', ['c1']),
+          shelf('D', ['d1']),
+        ],
+      );
+      tv.moreValue = [
+        shelf('', ['a2'], more: 'tokA2', from: TvEndpoint.search),
+      ];
+      await press(tester, LogicalKeyboardKey.arrowDown); // within 2 rows of the last: asks
+      expect(tv.moreAsked, [('tokA', TvEndpoint.browse)]);
+      await press(tester, LogicalKeyboardKey.arrowDown); // another row: the next token not used yet
+      expect(tv.moreAsked, [
+        ('tokA', TvEndpoint.browse),
+        ('tokA2', TvEndpoint.search),
+      ]);
+      tv.moreValue = const [];
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(tv.moreAsked.last, ('tokB', TvEndpoint.search));
+    },
+  );
 }

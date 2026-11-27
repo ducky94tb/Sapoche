@@ -103,11 +103,14 @@ bool tvHasCards(List<TvShelf> shelves) =>
     shelves.any((s) => tvPlayable(s.cards).isNotEmpty);
 
 class _RowData {
-  _RowData(this.title, this.cards, this.more);
+  _RowData(this.title, this.cards, this.more, this.moreFrom);
 
   final String title;
   final List<TvCard> cards;
   String? more;
+
+  /// The endpoint [more] goes back to.
+  TvEndpoint moreFrom;
   final nodes = <FocusNode>[];
   final key = GlobalKey();
 
@@ -200,7 +203,8 @@ class _TvRowsState extends State<TvRows> {
 
   List<_RowData> _build(List<TvShelf> shelves) {
     final rows = [
-      for (final s in shelves) _RowData(s.title, tvPlayable(s.cards), s.more),
+      for (final s in shelves)
+        _RowData(s.title, tvPlayable(s.cards), s.more, s.moreFrom),
     ];
     return rows.where((r) => r.cards.isNotEmpty).toList();
   }
@@ -330,16 +334,16 @@ class _TvRowsState extends State<TvRows> {
         .where((r) => r.more != null && !_used.contains(r.more))
         .firstOrNull;
     if (owner == null) return;
-    unawaited(_fetchMore(owner, owner.more!));
+    unawaited(_fetchMore(owner, owner.more!, owner.moreFrom));
   }
 
-  Future<void> _fetchMore(_RowData owner, String token) async {
+  Future<void> _fetchMore(_RowData owner, String token, TvEndpoint from) async {
     _used.add(token);
     _loading = true;
     final generation = _generation;
     final List<TvShelf> shelves;
     try {
-      shelves = await widget.tv.more(token);
+      shelves = await widget.tv.more(token, from);
     } on PlatformException catch (e) {
       debugPrint('TV: more($token) failed: ${e.code} ${e.message}');
       if (generation == _generation) {
@@ -358,8 +362,9 @@ class _TvRowsState extends State<TvRows> {
         if (s.title.isEmpty) {
           owner.cards.addAll(cards);
           owner.more = s.more;
+          owner.moreFrom = s.moreFrom;
         } else if (cards.isNotEmpty) {
-          _rows.add(_RowData(s.title, cards, s.more));
+          _rows.add(_RowData(s.title, cards, s.more, s.moreFrom));
         }
       }
     });

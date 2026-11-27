@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.speech.RecognizerIntent
 import app.sapoche.EventLog
 import app.sapoche.SapocheApp
+import app.sapoche.core.tv.TvEndpoint
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -63,7 +64,11 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
             "isTv" -> isTv()
             "home" -> TvJson.page(io { SapocheApp.tv.home() })
             "search" -> TvJson.page(io { SapocheApp.tv.search(call.argument<String>("query").orEmpty()) })
-            "more" -> TvJson.shelves(io { SapocheApp.tv.more(call.argument<String>("token").orEmpty()) })
+            "more" -> {
+                // The endpoint the token came from (TvShelf.moreFrom): a channel's token is turned away by search
+                val from = TvEndpoint.valueOf(call.argument<String>("from") ?: throw IllegalArgumentException("more without from"))
+                TvJson.shelves(io { SapocheApp.tv.more(call.argument<String>("token").orEmpty(), from) })
+            }
             "channel" -> TvJson.channel(io { SapocheApp.tv.channel(call.argument<String>("id").orEmpty()) })
             "suggest" -> suggest(call.argument<String>("query").orEmpty())
             "voiceSupported" -> voiceSupported()

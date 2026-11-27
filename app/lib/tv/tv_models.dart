@@ -73,13 +73,23 @@ class TvCard {
   }
 }
 
-/// A row of cards. [more] is the token that asks for the row's next cards.
+/// The endpoint a continuation token is asked through: the one whose answer it came in. A search's token goes back to
+/// `search`, a browse's (home, a channel) to `browse`; YouTube turns a token away at the other one.
+enum TvEndpoint { browse, search }
+
+/// A row of cards. [more] is the token that asks for the row's next cards, through [moreFrom].
 class TvShelf {
   final String title;
   final List<TvCard> cards;
   final String? more;
+  final TvEndpoint moreFrom;
 
-  const TvShelf({required this.title, required this.cards, this.more});
+  const TvShelf({
+    required this.title,
+    required this.cards,
+    this.more,
+    this.moreFrom = TvEndpoint.browse,
+  });
 
   factory TvShelf.fromMap(Map<Object?, Object?> m) => TvShelf(
         title: _text(m['title']) ?? '',
@@ -88,6 +98,7 @@ class TvShelf {
             if (_map(c) case final map?) ?TvCard.tryFromMap(map),
         ],
         more: _text(m['more']),
+        moreFrom: m['moreFrom'] == 'SEARCH' ? TvEndpoint.search : TvEndpoint.browse,
       );
 
   static List<TvShelf> listFrom(Object? value) => [

@@ -22,8 +22,9 @@ object TvParser {
     }
 
     /**
-     * Every row of a continuation answer. The real answer is a `sectionListContinuation` holding the next, titled rows;
-     * the `horizontalListContinuation` shape is one untitled row whose cards extend the row that asked.
+     * Every row of a continuation answer. A search's (through `search`) is a `sectionListContinuation` holding the next,
+     * titled rows; a channel row's (through `browse`, recorded in channel_more.json) is a `horizontalListContinuation`, one
+     * untitled row whose cards extend the row that asked.
      */
     fun more(root: JsonElement): List<TvShelf> {
         val list = root.at("continuationContents", "horizontalListContinuation")

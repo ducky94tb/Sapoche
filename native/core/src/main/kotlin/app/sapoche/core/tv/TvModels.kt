@@ -17,8 +17,19 @@ data class TvCard(
     val badges: List<String> = emptyList(),
 )
 
-/** A row of cards. [more] is the token that asks for the row's next cards. */
-data class TvShelf(val title: String, val cards: List<TvCard>, val more: String? = null)
+/**
+ * The endpoint a continuation token is asked through: the one whose answer it came in. A search's token goes back to
+ * `search`, a browse's (home, a channel) to `browse`; YouTube turns a token away at the other one.
+ */
+enum class TvEndpoint(val path: String) { BROWSE("browse"), SEARCH("search") }
+
+/** A row of cards. [more] is the token that asks for the row's next cards, through [moreFrom]. */
+data class TvShelf(
+    val title: String,
+    val cards: List<TvCard>,
+    val more: String? = null,
+    val moreFrom: TvEndpoint = TvEndpoint.BROWSE,
+)
 
 /** The message YouTube shows instead of rows when nobody is signed in. */
 data class TvNudge(val title: String, val text: String)
