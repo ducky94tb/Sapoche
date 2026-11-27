@@ -362,16 +362,44 @@ void main() {
   });
 
   group('tone marks', () {
-    test('go on the last vowel and toggle', () {
-      expect(tvApplyTone('toi', 1), 'toì');
-      expect(tvApplyTone('viêt', 4), 'việt');
-      expect(tvApplyTone('toì', 0), 'toí');
+    test('go where Vietnamese puts them (modern style)', () {
+      const sac = 0, huyen = 1, hoi = 2;
+      final cases = {
+        ('mưa', hoi): 'mửa', // a vowel with a diacritic takes it
+        ('tôi', huyen): 'tồi',
+        ('nay', huyen): 'này', // open, two vowels: the first
+        ('hoi', hoi): 'hỏi',
+        ('hoa', huyen): 'hoà', // oa, oe, uy: the second
+        ('thuy', hoi): 'thuỷ',
+        ('khoe', hoi): 'khoẻ',
+        ('toan', sac): 'toán', // a consonant after: the last vowel
+        ('qua', sac): 'quá', // the u of qu and the i of gi are the consonant's
+        ('gia', huyen): 'già',
+        ('gin', huyen): 'gìn',
+        ('ngươi', huyen): 'người', // ươ: on ơ
+        ('ngoai', huyen): 'ngoài', // three vowels: the middle one
+        ('khuyu', hoi): 'khuỷu',
+        ('tồi', sac): 'tối', // a toned word takes the new tone in place of the old
+        ('viêt', 4): 'việt',
+      };
+      for (final MapEntry(key: (text, tone), value: want) in cases.entries) {
+        expect(tvApplyTone(text, tone), want, reason: '$text + tone $tone');
+      }
+    });
+
+    test('toggle, keep the case, and touch only the last word', () {
+      expect(tvApplyTone('tồi', 1), 'tôi'); // the same tone again takes it off
       expect(tvApplyTone('toì', 1), 'toi');
+      expect(tvApplyTone('toì', 0), 'tói'); // a tone in the wrong place moves to the right one
       expect(tvApplyTone('Ma', 3), 'Mã');
       expect(tvApplyTone('MA', 2), 'MẢ');
+      expect(tvApplyTone('HOA', 1), 'HOÀ');
+      expect(tvApplyTone('Gia', 1), 'Già');
+      expect(tvApplyTone('bài hat', 0), 'bài hát');
       expect(tvApplyTone('nam ', 0), 'nam ');
       expect(tvApplyTone('xyz', 0), 'xýz');
       expect(tvApplyTone('', 0), '');
+      expect(tvApplyTone('bcd', 0), 'bcd');
     });
 
     testWidgets('the Vietnamese rows show in Vietnamese only', (tester) async {

@@ -28,22 +28,74 @@ final _plain = {
     for (var t = 0; t < 5; t++) e.value[t]: (e.key, t),
 };
 
-/// Puts tone [tone] (0 sắc, 1 huyền, 2 hỏi, 3 ngã, 4 nặng) on the last vowel of the last word of [text]. A vowel that
-/// has the tone already loses it (the key works both ways); one with another tone takes the new one. Text without a
-/// vowel in its last word is returned as it is.
+/// The vowels that carry a mark of their own (a hat, a breve or a horn): a tone goes on them first.
+const _marked = 'ăâêôơư';
+
+/// Puts tone [tone] (0 sắc, 1 huyền, 2 hỏi, 3 ngã, 4 nặng) on the last word of [text], where Vietnamese puts it (the
+/// modern style, as in hoà, khoẻ, thuỷ):
+///  * the u of "qu" and the i of "gi" before another vowel belong to the consonant (quá, già);
+///  * a vowel with a mark of its own (ă â ê ô ơ ư) takes it, ơ in ươ (mửa, người);
+///  * else, with a consonant after the vowels, the last vowel (toán);
+///  * else two vowels: the first (hỏi, này), but the second of oa, oe and uy (hoà, khoẻ, thuỷ); three: the middle one
+///    (ngoài, khuỷu).
+/// A word that has the tone already loses it (the key works both ways); one with another tone takes the new one in its
+/// place. Upper and lower case stay. Text without a vowel in its last word is returned as it is.
 String tvApplyTone(String text, int tone) {
-  for (var i = text.length - 1; i >= 0; i--) {
-    final c = text[i];
-    if (c == ' ') return text;
+  final start = text.lastIndexOf(' ') + 1;
+  final word = text.substring(start);
+  // The word without its tone, letter by letter, and the tone it had
+  var had = -1;
+  final plain = <String>[];
+  for (final c in word.split('')) {
     final lower = c.toLowerCase();
-    final (base, current) = _plain[lower] ?? (lower, -1);
-    final marks = _toned[base];
-    if (marks == null) continue;
-    final next = current == tone ? base : marks[tone];
-    final out = c == lower ? next : next.toUpperCase();
-    return text.replaceRange(i, i + 1, out);
+    final found = _plain[lower];
+    if (found == null) {
+      plain.add(c);
+      continue;
+    }
+    if (had < 0) had = found.$2;
+    plain.add(c == lower ? found.$1 : found.$1.toUpperCase());
   }
-  return text;
+  final at = _tonePlace(plain.map((c) => c.toLowerCase()).toList());
+  if (at == null) return text;
+  if (had != tone) {
+    final base = plain[at].toLowerCase();
+    final marked = _toned[base]![tone];
+    plain[at] = plain[at] == base ? marked : marked.toUpperCase();
+  }
+  return text.replaceRange(start, text.length, plain.join());
+}
+
+/// Where in [letters] (lower case, without tone) the tone goes; null when there is no vowel.
+int? _tonePlace(List<String> letters) {
+  bool vowel(int i) => _toned.containsKey(letters[i]);
+  // The last vowels together: the last syllable's
+  var end = letters.length;
+  while (end > 0 && !vowel(end - 1)) {
+    end--;
+  }
+  if (end == 0) return null;
+  var first = end - 1;
+  while (first > 0 && vowel(first - 1)) {
+    first--;
+  }
+  // qu, and gi before another vowel: the u and the i are the consonant's
+  if (end - first > 1 && first > 0) {
+    final before = letters[first - 1];
+    if ((before == 'q' && letters[first] == 'u') || (before == 'g' && letters[first] == 'i')) first++;
+  }
+  for (var i = end - 1; i >= first; i--) {
+    if (_marked.contains(letters[i])) return i;
+  }
+  final closed = end < letters.length;
+  final count = end - first;
+  if (closed || count == 1) return end - 1;
+  if (count == 2) {
+    final pair = letters[first] + letters[first + 1];
+    // Modern style: hoà, khoẻ, thuỷ (the old style writes hòa, khỏe, thủy)
+    return const {'oa', 'oe', 'uy'}.contains(pair) ? first + 1 : first;
+  }
+  return first + 1;
 }
 
 /// The on-screen keyboard: letters, digits, space, delete, clear and Search; in Vietnamese also the extra letters and
