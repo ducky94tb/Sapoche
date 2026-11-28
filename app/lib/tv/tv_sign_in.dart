@@ -37,6 +37,8 @@ class _TvSignInScreenState extends State<TvSignInScreen> {
   }
 
   Future<void> _begin() async {
+    // Only a code that ended (or never came) is asked for again: a second press on New code does nothing
+    if (_attempt > 0 && _phase != _Phase.expired && _phase != _Phase.failed) return;
     final attempt = ++_attempt;
     setState(() => _phase = _Phase.starting);
     try {

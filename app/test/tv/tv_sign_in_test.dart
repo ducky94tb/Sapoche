@@ -194,6 +194,18 @@ void main() {
     );
   });
 
+  String? focusedText() {
+    final ctx = FocusManager.instance.primaryFocus?.context;
+    if (ctx == null) return null;
+    String? found;
+    void visit(Element e) {
+      if (found == null && e.widget is Text) found = (e.widget as Text).data;
+      if (found == null) e.visitChildren(visit);
+    }
+    (ctx as Element).visitChildren(visit);
+    return found;
+  }
+
   Future<FakeTvBackend> openSettingsSignedIn(WidgetTester tester) async {
     final tv = FakeTvBackend()..signedInValue = true;
     await open(tester, backend: tv);
@@ -253,5 +265,88 @@ void main() {
     expect(find.text('Signed in'), findsNothing);
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('Sign out'), findsNothing);
+  });
+
+  /// Focus is on a real control, not on the page scope or nowhere.
+  void expectRealFocus() {
+    final focus = FocusManager.instance.primaryFocus;
+    expect(focus, isNotNull);
+    expect(focus!.context, isNotNull);
+    expect(focus, isNot(isA<FocusScopeNode>()));
+    expect(focus.debugLabel, isNot('tv-page'));
+  }
+
+  Future<void> focusSignOut(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Sign out'));
+    Focus.of(tester.element(find.text('Sign out'))).requestFocus();
+    await tester.pump();
+  }
+
+  testWidgets('after Sign out, focus is on a control (the same button, now Sign in)', (tester) async {
+    final tv = await openSettingsSignedIn(tester);
+    await focusSignOut(tester);
+    await press(tester, LogicalKeyboardKey.select);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.select);
+    expect(tv.signedInValue, isFalse);
+    expectRealFocus();
+    expect(focusedText(), 'Sign in');
+  });
+
+  testWidgets('after Sign in started from Settings, focus is on a control', (tester) async {
+    final tv = FakeTvBackend();
+    await open(tester, backend: tv);
+    await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.select);
+    await tester.ensureVisible(find.text('Sign in'));
+    Focus.of(tester.element(find.text('Sign in'))).requestFocus();
+    await tester.pump();
+    // The fake approves at once: the screen returns true
+    await press(tester, LogicalKeyboardKey.select);
+    expect(find.text('ABC-DEF-GHI'), findsNothing);
+    expect(find.text('Signed in'), findsOneWidget);
+    expectRealFocus();
+    expect(focusedText(), 'Sign out');
+  });
+
+  testWidgets('a sign-out that fails says so, and the button keeps focus', (tester) async {
+    final tv = await openSettingsSignedIn(tester);
+    tv.signOutFailure = PlatformException(code: 'network');
+    await focusSignOut(tester);
+    await press(tester, LogicalKeyboardKey.select);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+    await press(tester, LogicalKeyboardKey.select);
+    expect(find.text('Couldn’t sign out. Try again.'), findsOneWidget);
+    expect(find.text('Signed in'), findsOneWidget);
+    expect(focusedText(), 'Sign out');
+    // Home was not told: it still shows the rows
+    expect(tv.calls.where((c) => c == 'home').length, 1);
+  });
+
+  testWidgets('when signInStart fails, the message shows with New code and Back, and New code retries', (tester) async {
+    final tv = FakeTvBackend()..signInStartFailure = PlatformException(code: 'network');
+    await open(tester, backend: tv);
+    await press(tester, LogicalKeyboardKey.select);
+    expect(find.text('Couldn’t load videos. Check the connection.'), findsOneWidget);
+    expectFocusedLook(tester, 'New code', 'Back');
+    tv.signInStartFailure = null;
+    tv.signInGate = Completer();
+    await press(tester, LogicalKeyboardKey.select);
+    expect(find.text('ABC-DEF-GHI'), findsOneWidget);
+    expect(tv.calls.where((c) => c == 'signInStart').length, 2);
+  });
+
+  testWidgets('a double press on New code asks for one code', (tester) async {
+    final gate = Completer<TvSignInResult>();
+    final tv = await openSignIn(tester, gate: gate);
+    gate.complete(TvSignInResult.expired);
+    await tester.pumpAndSettle();
+    tv.signInGate = Completer();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    expect(tv.calls.where((c) => c == 'signInStart').length, 2);
   });
 }

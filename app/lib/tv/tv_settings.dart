@@ -52,6 +52,9 @@ class _TvSettingsState extends State<TvSettings> {
   /// Whether someone is signed in; null until the TV has said.
   bool? _signedIn;
 
+  /// True after a Sign out that did not take: the account is still signed in.
+  var _signOutFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -84,7 +87,10 @@ class _TvSettingsState extends State<TvSettings> {
   Future<void> _signIn() async {
     final ok = await Navigator.of(context).pushNamed<bool>(TvRoutes.signIn);
     if (ok != true || !mounted) return;
-    setState(() => _signedIn = true);
+    setState(() {
+      _signedIn = true;
+      _signOutFailed = false;
+    });
     widget.onAccountChanged?.call();
   }
 
@@ -112,8 +118,17 @@ class _TvSettingsState extends State<TvSettings> {
       await widget.tv.signOut();
     } catch (_) {}
     if (!mounted) return;
-    setState(() => _signedIn = false);
-    widget.onAccountChanged?.call();
+    // Ask what the TV says now instead of assuming the sign-out took
+    var stillSignedIn = true;
+    try {
+      stillSignedIn = (await widget.tv.account()).signedIn;
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _signedIn = stillSignedIn;
+      _signOutFailed = stillSignedIn;
+    });
+    if (!stillSignedIn) widget.onAccountChanged?.call();
   }
 
   void _pickQuality(int height) {
@@ -206,19 +221,35 @@ class _TvSettingsState extends State<TvSettings> {
                   if (_signedIn != null)
                     _Section(
                       title: S.tvAccount,
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (_signedIn!) ...[
-                            Text(
-                              S.tvSignedIn,
-                              style: theme.textTheme.titleMedium,
-                            ),
-                            const SizedBox(width: 24),
-                          ],
-                          _Choice(
-                            label: _signedIn! ? S.tvSignOut : S.tvSignIn,
-                            onSelect: _signedIn! ? _signOut : _signIn,
+                          Row(
+                            children: [
+                              if (_signedIn!) ...[
+                                Text(
+                                  S.tvSignedIn,
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                const SizedBox(width: 24),
+                              ],
+                              // Keyed: the same control, so that it keeps focus when the account changes
+                              _Choice(
+                                key: const ValueKey('account-button'),
+                                label: _signedIn! ? S.tvSignOut : S.tvSignIn,
+                                onSelect: _signedIn! ? _signOut : _signIn,
+                              ),
+                            ],
                           ),
+                          if (_signOutFailed) ...[
+                            const SizedBox(height: 10),
+                            Text(
+                              S.tvSignOutFailed,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -294,6 +325,7 @@ class _Section extends StatelessWidget {
 /// One thing to choose or press: a label (and a colour dot for accents), ticked when it is the current choice.
 class _Choice extends StatelessWidget {
   const _Choice({
+    super.key,
     required this.label,
     required this.onSelect,
     this.selected = false,

@@ -123,6 +123,10 @@ class FakeTvBackend implements TvBackend {
   /// What [account] answers; an approved [signInWait] sets it, [signOut] clears it.
   bool signedInValue = false;
 
+  /// When set, [signInStart] / [signOut] throw it (after being recorded); a [signOut] that throws signs nobody out.
+  Object? signInStartFailure;
+  Object? signOutFailure;
+
   TvPage subscriptionsValue = const TvPage(shelves: []);
   TvPage historyValue = const TvPage(shelves: []);
   TvPage libraryValue = const TvPage(shelves: []);
@@ -133,6 +137,7 @@ class FakeTvBackend implements TvBackend {
   @override
   Future<TvSignInCode> signInStart() async {
     await _record('signInStart');
+    if (signInStartFailure != null) throw signInStartFailure!;
     return signInCodeValue;
   }
 
@@ -160,6 +165,7 @@ class FakeTvBackend implements TvBackend {
   @override
   Future<void> signOut() async {
     await _record('signOut');
+    if (signOutFailure != null) throw signOutFailure!;
     signedInValue = false;
   }
 

@@ -92,7 +92,9 @@ class _TvShellState extends State<TvShell> {
   /// Some element always has focus: when a page change left it nowhere (the focused button went with its page), it goes
   /// to the page, or to the menu when the page has nothing to focus.
   void _keepFocus() {
-    if (!mounted || _menu.hasFocus || _page.hasFocus) return;
+    if (!mounted || _menu.hasFocus) return;
+    // The page scope itself holding focus is nowhere: its focused thing went (a scope has focus when nothing inside does)
+    if (_page.hasFocus && FocusManager.instance.primaryFocus != _page) return;
     if (!_enterPage()) _focusMenu();
   }
 

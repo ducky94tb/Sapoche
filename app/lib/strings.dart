@@ -2162,6 +2162,8 @@ abstract final class S {
       _t('Sign-in was refused.', 'Đăng nhập đã bị từ chối.');
   static String get tvSignOut => _t('Sign out', 'Đăng xuất');
   static String get tvSignedIn => _t('Signed in', 'Đã đăng nhập');
+  static String get tvSignOutFailed =>
+      _t('Couldn’t sign out. Try again.', 'Không đăng xuất được. Hãy thử lại.');
   static String get tvAccount => _t('Account', 'Tài khoản');
   static String get tvSignOutTitle =>
       _t('Sign out of Sapoche?', 'Đăng xuất khỏi Sapoche?');
