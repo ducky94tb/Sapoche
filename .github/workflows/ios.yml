@@ -10,7 +10,8 @@ on:
     paths:
       - 'app/**'
       - '.github/workflows/ios.yml'
-    tags: ['v*']
+    # For now a tag releases the TV (Android) app only; put `tags: ['v*']` back here to release the iPhone app with it
+
 
 jobs:
   # A release pushes `main` and its tag `v<version>` together, which starts two runs of this workflow on the very same commit.
