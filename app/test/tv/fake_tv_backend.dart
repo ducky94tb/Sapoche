@@ -127,6 +127,15 @@ class FakeTvBackend implements TvBackend {
   Object? signInStartFailure;
   Object? signOutFailure;
 
+  /// When set, an account page (Subscriptions, Library, History, Watch later, Liked) signs the person out as it answers,
+  /// as the TV does when YouTube refuses the refresh: the page comes back empty and [account] then says signed out.
+  bool signsOutOnAccountPage = false;
+
+  Future<void> _accountPage(String call) async {
+    await _record(call);
+    if (signsOutOnAccountPage) signedInValue = false;
+  }
+
   TvPage subscriptionsValue = const TvPage(shelves: []);
   TvPage historyValue = const TvPage(shelves: []);
   TvPage libraryValue = const TvPage(shelves: []);
@@ -173,31 +182,31 @@ class FakeTvBackend implements TvBackend {
 
   @override
   Future<TvPage> subscriptions() async {
-    await _record('subscriptions');
+    await _accountPage('subscriptions');
     return subscriptionsValue;
   }
 
   @override
   Future<TvPage> history() async {
-    await _record('history');
+    await _accountPage('history');
     return historyValue;
   }
 
   @override
   Future<TvPage> library() async {
-    await _record('library');
+    await _accountPage('library');
     return libraryValue;
   }
 
   @override
   Future<TvPage> watchLater() async {
-    await _record('watchLater');
+    await _accountPage('watchLater');
     return watchLaterValue;
   }
 
   @override
   Future<TvPage> liked() async {
-    await _record('liked');
+    await _accountPage('liked');
     return likedValue;
   }
 

@@ -258,4 +258,40 @@ void main() {
     expect(find.text('Now'), findsOneWidget);
     expect(focusedCardId(), 's1');
   });
+
+  testWidgets(
+    'a sign-out found while Subscriptions loads shows Sign in at once',
+    (tester) async {
+      // Signed in when asked, but YouTube refuses the refresh: the feed is empty and the TV is now signed out
+      final tv = signedIn()..signsOutOnAccountPage = true;
+      await open(tester, tv);
+      await goTo(tester, S.tvSubscriptions);
+      expect(tv.calls, contains('subscriptions'));
+      expect(find.text(S.tvSignInForSubscriptions), findsOneWidget);
+      expect(find.text(S.tvNoResults), findsNothing);
+      expect(buttonFocused(), isTrue);
+    },
+  );
+
+  testWidgets('a sign-out found while Library loads shows Sign in at once', (
+    tester,
+  ) async {
+    final tv = signedIn()..signsOutOnAccountPage = true;
+    await open(tester, tv);
+    await goTo(tester, S.tvLibrary);
+    expect(tv.calls, contains('library'));
+    expect(find.text(S.tvSignInForLibrary), findsOneWidget);
+    expect(find.text(S.tvNoResults), findsNothing);
+    expect(buttonFocused(), isTrue);
+  });
+
+  testWidgets('signed in with nothing to show, Subscriptions says so', (
+    tester,
+  ) async {
+    final tv = signedIn();
+    await open(tester, tv);
+    await goTo(tester, S.tvSubscriptions);
+    expect(find.text(S.tvNoResults), findsOneWidget);
+    expect(find.text(S.tvSignInForSubscriptions), findsNothing);
+  });
 }
