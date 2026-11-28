@@ -2,6 +2,7 @@ package app.sapoche
 
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.Uri
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.FlutterShellArgs
@@ -24,15 +25,21 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        bridge = SapocheBridge(this, flutterEngine.dartExecutor.binaryMessenger, flutterEngine.renderer).also { it.onLink(intent?.data); it.onOpenChat(intent) }
+        bridge = SapocheBridge(this, flutterEngine.dartExecutor.binaryMessenger, flutterEngine.renderer).also { it.onLink(takeLink(intent)); it.onOpenChat(intent) }
         tvBridge = app.sapoche.tv.TvBridge(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        bridge?.onLink(intent.data)
+        bridge?.onLink(takeLink(intent))
         bridge?.onOpenChat(intent)
     }
+
+    /**
+     * The link an intent carries, handed on once: the activity keeps its intent through recreate() (the switch between the
+     * phone and TV interfaces), which must not show the link's prompt again. Like the chat to open, it is removed once read.
+     */
+    private fun takeLink(intent: Intent?): Uri? = intent?.data?.also { intent.data = null }
 
     @Deprecated("The file picker answers through the framework callback")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
