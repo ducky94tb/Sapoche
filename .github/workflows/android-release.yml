@@ -69,6 +69,9 @@ jobs:
 
       - run: flutter pub get
 
+      # The Gradle wrapper is not in git (the Flutter template ignores it): the Flutter tool writes it
+      - run: flutter build apk --config-only
+
       - name: Test the native core
         working-directory: app/android
         run: ./gradlew :core:test --no-daemon -q
