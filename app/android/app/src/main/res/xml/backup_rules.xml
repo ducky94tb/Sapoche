@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Before Android 12. The TV's sign-in (sealed tokens, device id) is never in a backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="tv_account.xml" />
+</full-backup-content>

@@ -7,16 +7,11 @@ import org.json.JSONObject
 
 /**
  * The file a library is saved to and read back from: plain JSON, so that a person can look inside it. Songs are
- * listed once, and likes, playlists and listens point to them by video id.
+ * listed once, and likes, playlists and listens point to them by video id. Built from [LibraryStore]'s database alone:
+ * it reads no preference files, so the TV sign-in ([app.sapoche.tv.TvAccountStore.PREFS]) is never in it
+ * (test/tv/tv_backup_rules_test.dart holds it to that).
  */
 object LibraryBackup {
-
-    /**
-     * What is never in a backup or the sync's snapshot. Both are built from [LibraryStore]'s database alone and read no
-     * SharedPreferences; above all not the TV sign-in's file ([app.sapoche.tv.TvAccountStore.PREFS]), which holds the
-     * person's Google account (sealed, but still theirs alone). Whoever makes a backup read preferences must leave these out.
-     */
-    val NEVER_BACKED_UP: Set<String> = setOf(app.sapoche.tv.TvAccountStore.PREFS)
 
     /** The file is not a backup of ours, or is one from a newer app. */
     class FormatException(message: String) : Exception(message)

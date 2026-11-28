@@ -274,4 +274,26 @@ class TvTokenKeeperTest {
             scope.cancel()
         }
     }
+
+    @Test
+    fun `each refresh asks for the auth of that moment, as for the pair saved with the tokens`() {
+        runBlocking {
+            val bodies = mutableListOf<String>()
+            val transport = TvAuthTransport { _, body, _ ->
+                bodies += body
+                200 to """{"access_token":"new-at","expires_in":3600}"""
+            }
+            var pair = TvClientCredentials("old-id", "old-secret")
+            val keeper = TvTokenKeeper(
+                { TvAuth(transport, { throw IOException("not read for a refresh") }, pair) { clock } },
+                Storage(tokens(expiresInMs = 10_000)),
+            ) { clock }
+            keeper.accessToken()
+            pair = TvClientCredentials("new-id", "new-secret")
+            clock += 3_600_000
+            keeper.accessToken()
+            assertTrue("\"old-id\"" in bodies[0], "the first refresh uses the pair of that time")
+            assertTrue("\"new-id\"" in bodies[1], "the second refresh uses the pair of that time")
+        }
+    }
 }

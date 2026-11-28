@@ -18,12 +18,17 @@ interface TvTokenStorage {
  * Holds the signed-in person's tokens for [TvClient]. An access token within [EARLY_MS] of its expiry is refreshed before it
  * is answered; one refresh at a time, so callers that need one together share it. A refused refresh token ([TvSignedOut])
  * forgets the sign-in; a network failure propagates and keeps it. No token is ever put in a message, log or exception.
+ *
+ * [auth] is asked for at each refresh and revoke: a refresh must use the client pair that issued the tokens, which the
+ * caller keeps beside them (see TvAccount on Android), not whatever pair the TV page shows today.
  */
 class TvTokenKeeper(
-    private val auth: TvAuth,
+    private val auth: () -> TvAuth,
     private val storage: TvTokenStorage,
     private val now: () -> Long,
 ) : TvSession {
+    constructor(auth: TvAuth, storage: TvTokenStorage, now: () -> Long) : this({ auth }, storage, now)
+
     /** One refresh at a time. */
     private val lock = Mutex()
 
@@ -101,7 +106,7 @@ class TvTokenKeeper(
         if (refreshToken != null) {
             val revoking = scope.async {
                 try {
-                    auth.revoke(refreshToken)
+                    auth().revoke(refreshToken)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -116,7 +121,7 @@ class TvTokenKeeper(
     /** Must hold [lock]. Answers the new access token, or null when the refresh token was refused. */
     private suspend fun refresh(t: TvTokens, gen: Int): String? {
         val fresh = try {
-            auth.refresh(t.refreshToken)
+            auth().refresh(t.refreshToken)
         } catch (_: TvSignedOut) {
             synchronized(state) { if (generation == gen) clear() }
             return null
