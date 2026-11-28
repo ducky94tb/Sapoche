@@ -103,7 +103,7 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           for apk in *.apk; do
             certs=$("$tools/apksigner" verify --print-certs "$apk")
-            echo "$certs" | grep -q "Signer #1 certificate DN: CN=${SIGNER_CN}$" || { echo "::error::$apk is not signed by CN=$SIGNER_CN"; echo "$certs" | grep DN; exit 1; }
+            echo "$certs" | grep -qE "^(V[0-9]+ )?Signer( #1)?:? certificate DN: CN=${SIGNER_CN}$" || { echo "::error::$apk is not signed by CN=$SIGNER_CN"; echo "$certs" | grep DN; exit 1; }
             badging=$("$tools/aapt2" dump badging "$apk" | head -1)
             echo "$badging" | grep -q "versionCode='${CODE}' versionName='${VERSION}'" || { echo "::error::$apk: $badging"; exit 1; }
             echo "$apk: $(stat -c %s "$apk") bytes, signed by CN=$SIGNER_CN, $VERSION ($CODE)"
