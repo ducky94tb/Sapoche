@@ -403,7 +403,11 @@ class TvPlayerActivity : Activity() {
             val videoId = card.videoId
             EventLog.e("tv", "$videoId error ${error.errorCodeName} cause=${error.cause?.javaClass?.simpleName}: ${error.cause?.message}")
             // The display shows HDR but the decoder could not take the HDR stream: once, the video goes on in SDR
-            val format = (error as? ExoPlaybackException)?.rendererFormat ?: p.videoFormat
+            // The format that failed: the renderer's when a renderer failed (the audio one too), else the picture playing.
+            // Only a picture is stepped down, loses HDR or is shown in the detail line; an audio error goes the normal way
+            val renderer = (error as? ExoPlaybackException)?.takeIf { it.type == ExoPlaybackException.TYPE_RENDERER }
+            val failing = if (renderer != null) renderer.rendererFormat else p.videoFormat
+            val format = failing?.takeIf { TvPlayback.isPicture(it.sampleMimeType) }
             if (TvPlayback.dropHdr(error.errorCode, playingHdr = isHdr(format), hdrOn = displayHdr)) {
                 EventLog.w("tv", "$videoId the decoder failed on HDR (${format?.codecs}): HDR is off for this player")
                 displayHdr = false
@@ -412,7 +416,7 @@ class TvPlayerActivity : Activity() {
             }
             // The decoder could not take this picture: the video goes on from here, lower, and stays lower for the player
             val failedHeight = format?.let { VideoLevels.nominalHeight(it.width, it.height) }?.takeIf { it > 0 } ?: ceiling
-            TvPlayback.stepDown(error.errorCode, failedHeight, heights)?.let { lower ->
+            if (format != null) TvPlayback.stepDown(error.errorCode, failedHeight, heights)?.let { lower ->
                 EventLog.w("tv", "$videoId the decoder failed at ${failedHeight}p (${format?.codecs}): ${lower}p from now on")
                 limit = minOf(limit, lower)
                 if ((chosenHeight ?: 0) > limit) chosenHeight = null
@@ -559,6 +563,12 @@ class TvPlayerActivity : Activity() {
     private fun scheduleHide() {
         main.removeCallbacks(hide)
         if (layer != TvLayer.PICTURE || top.visibility == View.VISIBLE) main.postDelayed(hide, HIDE_AFTER_MS)
+    }
+
+    /** The progress timer again after a drag: at once, and every [PROGRESS_EVERY_MS] while the controls show. */
+    private fun restartTick() {
+        main.removeCallbacks(tick)
+        if (top.visibility == View.VISIBLE) tick.run() else showProgress()
     }
 
     private fun showProgress() {
@@ -776,16 +786,18 @@ class TvPlayerActivity : Activity() {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 main.removeCallbacks(hide)
+                // The progress timer would put the bar back where the video is while the finger moves it
+                main.removeCallbacks(tick)
                 progress.progress = (target * 1000 / duration).toInt()
                 time.text = "${clock(target)} / ${clock(duration)}"
             }
             MotionEvent.ACTION_UP -> {
                 p.seekTo(target)
-                showProgress()
+                restartTick()
                 scheduleHide()
             }
             MotionEvent.ACTION_CANCEL -> {
-                showProgress()
+                restartTick()
                 scheduleHide()
             }
         }

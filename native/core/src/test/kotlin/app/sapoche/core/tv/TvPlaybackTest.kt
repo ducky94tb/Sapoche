@@ -138,4 +138,16 @@ class TvPlaybackTest {
     fun anErrorThatIsNotTheDecodersDoesNotStepDown() {
         assertNull(TvPlayback.stepDown(2004, failedHeight = 2160, heights = listOf(2160, 1080, 720)))
     }
+
+    @Test
+    fun onlyAVideoFormatIsThePicture() {
+        assertTrue(TvPlayback.isPicture("video/avc"))
+        assertTrue(TvPlayback.isPicture("video/x-vnd.on2.vp9"))
+        assertTrue(TvPlayback.isPicture("video/av01"))
+        // An audio decoder's error goes the normal retry and refusal way, never a lower picture
+        assertFalse(TvPlayback.isPicture("audio/opus"))
+        assertFalse(TvPlayback.isPicture("audio/mp4a-latm"))
+        assertFalse(TvPlayback.isPicture("text/vtt"))
+        assertFalse(TvPlayback.isPicture(null))
+    }
 }

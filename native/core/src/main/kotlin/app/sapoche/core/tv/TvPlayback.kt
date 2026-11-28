@@ -62,6 +62,12 @@ object TvPlayback {
         return lower.filter { it <= VideoPicker.H264_MAX_HEIGHT }.maxOrNull() ?: lower.maxOrNull()
     }
 
+    /**
+     * Whether a failing format of [sampleMimeType] is the picture. Media3's decoder errors come from the audio renderer too,
+     * and only the picture's step it down (see [stepDown]) or drop HDR ([dropHdr]).
+     */
+    fun isPicture(sampleMimeType: String?): Boolean = sampleMimeType?.startsWith("video/") == true
+
     private fun causes(error: Throwable) = generateSequence(error) { it.cause }.take(MAX_CAUSES)
 
     private fun isRefused(error: Throwable) =
