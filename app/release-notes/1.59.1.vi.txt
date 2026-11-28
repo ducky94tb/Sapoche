@@ -1,0 +1,2 @@
+Sửa vài lỗi nhỏ
+- Trên TV, mã đăng nhập nay hiện trên màn hình Đăng nhập: trước đây nó bị tô màu đen trên nền đen.

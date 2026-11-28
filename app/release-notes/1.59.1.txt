@@ -1,0 +1,2 @@
+Small fixes
+- On a TV, the code to sign in with now shows on the sign-in screen: it was drawn black on the black background.
