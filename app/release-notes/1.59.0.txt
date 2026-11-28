@@ -1,0 +1,6 @@
+A TV app for Android TV and Google TV
+- On a TV, Sapoche opens its own interface, made for the remote: home, search, channels and a full-screen video player. Settings > Interface switches between the phone and TV interfaces at once.
+- Sign in to YouTube with a code shown on the TV to see your own home, subscriptions, history and playlists.
+- The TV player picks the best quality the TV's decoder can play, steps down by itself when it cannot, and says why when a video will not play here.
+- The player also takes touch and a mouse: tap to show the controls, double tap the sides to skip 10 s, and a Next button.
+- Updates now come from the GitHub releases of the app. Phones and TV boxes that had an earlier build need to install this one by hand, once.

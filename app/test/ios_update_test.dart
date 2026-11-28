@@ -15,6 +15,11 @@ void main() {
     expect(offer.url, 'https://github.com/x/y/releases/tag/v1.33.0');
   });
 
+  test('the notes stop where the Vietnamese part of the release begins', () async {
+    final offer = await _check(_release('v1.33.0', body: 'Widgets\\n\\n<!-- vi -->\\nTiện ích')).newer();
+    expect(offer!.notes, 'Widgets');
+  });
+
   test('the same version or an older one is not news', () async {
     expect(await _check(_release('v1.32.0')).newer(), isNull);
     expect(await _check(_release('v1.31.9')).newer(), isNull);

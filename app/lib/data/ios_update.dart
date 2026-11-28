@@ -42,7 +42,9 @@ class IosUpdateCheck {
       if (url == null || !isNewer(tag, installed)) {
         return null;
       }
-      return ReleaseOffer(version: tag, notes: (json['body'] as String? ?? '').trim(), url: url);
+      // The Android app reads a Vietnamese part after this marker; the sheet shows the part before it
+      final notes = (json['body'] as String? ?? '').split('<!-- vi -->').first.trim();
+      return ReleaseOffer(version: tag, notes: notes, url: url);
     } on Object {
       return null;
     }

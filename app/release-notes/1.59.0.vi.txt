@@ -1,0 +1,6 @@
+Ứng dụng cho Android TV và Google TV
+- Trên TV, Sapoche mở giao diện riêng, dùng bằng điều khiển từ xa: trang chủ, tìm kiếm, kênh và trình phát video toàn màn hình. Cài đặt > Giao diện chuyển ngay giữa giao diện điện thoại và TV.
+- Đăng nhập YouTube bằng mã hiện trên TV để xem trang chủ, kênh đăng ký, lịch sử và danh sách phát của bạn.
+- Trình phát trên TV chọn chất lượng cao nhất mà bộ giải mã của TV phát được, tự hạ xuống khi không phát được, và cho biết lý do khi một video không phát được ở đây.
+- Trình phát dùng được cả cảm ứng và chuột: chạm để hiện nút, chạm hai lần ở hai bên để tua 10 giây, và có nút Tiếp theo.
+- Bản cập nhật nay lấy từ trang phát hành GitHub của app. Điện thoại và TV box đang dùng bản cũ cần cài tay bản này một lần.

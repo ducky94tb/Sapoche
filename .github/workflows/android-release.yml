@@ -1,0 +1,131 @@
+# A tag `v<version>` builds the Android app, signs it with the release key and puts it on the release of that tag, next to
+# the iOS build (ios.yml). The app asks GitHub for the latest release and updates itself from it (GithubUpdateClient):
+#   Sapoche-v<version>-arm64.apk   most phones and TV boxes
+#   Sapoche-v<version>-arm32.apk   a 32-bit Android (older TV boxes); a 64-bit APK would install there and crash
+# The release body is app/release-notes/<version>.txt, then `<!-- vi -->` and <version>.vi.txt: the app shows the part in
+# its own language. Every APK must carry the same key, or it cannot update the installed app: the job stops rather than
+# publish one signed otherwise. The key lives only in the repository secrets (see the release-signing script).
+name: Android release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: android-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  SIGNER_CN: Sapoche
+  APK_PREFIX: Sapoche
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag, the version and the notes
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})$ ]] || { echo "::error::tag $TAG is not vX.Y.Z"; exit 1; }
+          version="${TAG#v}"
+          # Same formula as GithubUpdateClient.versionCode: a phone only takes a higher number
+          code=$(( 10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]} ))
+          pubspec=$(sed -n 's/^version: *//p' pubspec.yaml)
+          [ "$pubspec" = "${version}+${code}" ] || { echo "::error::pubspec.yaml says $pubspec, the tag needs ${version}+${code}"; exit 1; }
+          [ -s "release-notes/${version}.txt" ] || { echo "::error::release-notes/${version}.txt is missing"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Unpack the release key
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          [ -n "$RELEASE_KEYSTORE_BASE64" ] || { echo "::error::secret RELEASE_KEYSTORE_BASE64 is not set"; exit 1; }
+          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "RELEASE_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.5
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Test the native core
+        working-directory: app/android
+        run: ./gradlew :core:test --no-daemon -q
+
+      - name: Build both APKs
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          # The public build carries no room key
+          SAPOCHE_NO_KEY: '1'
+          VERSION: ${{ steps.version.outputs.version }}
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          mkdir -p ../out
+          for pair in arm64:android-arm64 arm32:android-arm; do
+            abi="${pair%%:*}"; platform="${pair#*:}"
+            flutter build apk --release --target-platform "$platform" \
+              --build-name "$VERSION" --build-number "$CODE" \
+              --split-debug-info="build/symbols/$abi" --obfuscate
+            cp build/app/outputs/flutter-apk/app-release.apk "../out/${APK_PREFIX}-v${VERSION}-${abi}.apk"
+          done
+
+      - name: Check the signer and the version
+        working-directory: out
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          CODE: ${{ steps.version.outputs.code }}
+        run: |
+          set -euo pipefail
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for apk in *.apk; do
+            certs=$("$tools/apksigner" verify --print-certs "$apk")
+            echo "$certs" | grep -q "Signer #1 certificate DN: CN=${SIGNER_CN}$" || { echo "::error::$apk is not signed by CN=$SIGNER_CN"; echo "$certs" | grep DN; exit 1; }
+            badging=$("$tools/aapt2" dump badging "$apk" | head -1)
+            echo "$badging" | grep -q "versionCode='${CODE}' versionName='${VERSION}'" || { echo "::error::$apk: $badging"; exit 1; }
+            echo "$apk: $(stat -c %s "$apk") bytes, signed by CN=$SIGNER_CN, $VERSION ($CODE)"
+          done
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          {
+            cat "release-notes/${VERSION}.txt"
+            if [ -s "release-notes/${VERSION}.vi.txt" ]; then
+              printf '\n\n<!-- vi -->\n'
+              cat "release-notes/${VERSION}.vi.txt"
+            fi
+          } > "$RUNNER_TEMP/body.md"
+          # ios.yml may make the release first, or at the same moment: whichever comes second finds it there
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --title "Sapoche ${VERSION}" --notes-file "$RUNNER_TEMP/body.md" --verify-tag \
+            || gh release view "$TAG" >/dev/null
+          gh release edit "$TAG" --notes-file "$RUNNER_TEMP/body.md"
+          gh release upload "$TAG" ../out/*.apk --clobber
