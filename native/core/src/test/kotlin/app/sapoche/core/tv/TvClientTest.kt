@@ -6,8 +6,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -114,9 +116,17 @@ class TvClientTest {
     private class Session(var token: String? = "ACCESS", private val refresh: String? = "FRESH") : TvSession {
         var refreshes = 0
         var signedOuts = 0
-        override suspend fun accessToken() = token
+
+        /** Thrown by [accessToken] / [refreshed] when set: a refresh that keeps failing (no network, a refused client). */
+        var accessFails: IOException? = null
+        var refreshFails: IOException? = null
+        override suspend fun accessToken(): String? {
+            accessFails?.let { throw it }
+            return token
+        }
         override suspend fun refreshed(): String? {
             refreshes++
+            refreshFails?.let { throw it }
             token = refresh
             return refresh
         }
@@ -254,6 +264,43 @@ class TvClientTest {
             TvClient(transport = again, session = Session(refresh = null)).playlist("PLabc")
             assertEquals(2, again.seen.size)
             assertTrue("Authorization" !in again.seen[1].first)
+        }
+    }
+
+    @Test
+    fun `a refresh that keeps failing goes on signed out and keeps the sign-in`() {
+        runBlocking {
+            // The token is near its expiry and its refresh fails (offline, or the TV client refused): browsing goes on
+            val session = Session().apply { accessFails = IOException("unauthorized_client") }
+            val public = Scripted(listOf(200 to fixture("search")))
+            val page = TvClient(transport = public, session = session).search("lofi")
+            assertTrue(page.shelves.isNotEmpty())
+            assertEquals(1, public.seen.size)
+            assertTrue("Authorization" !in public.seen[0].first)
+            assertEquals(0, session.signedOuts)
+            // An account page has no signed-out answer: the failure is shown as one, not as "signed out"
+            val none = Scripted(emptyList())
+            assertFailsWith<IOException> { TvClient(transport = none, session = session).subscriptions() }
+            assertEquals(0, none.seen.size)
+            assertEquals(0, session.signedOuts)
+        }
+    }
+
+    @Test
+    fun `a 401 whose refresh fails goes on signed out and keeps the sign-in`() {
+        runBlocking {
+            val session = Session().apply { refreshFails = IOException("offline") }
+            val scripted = Scripted(listOf(401 to "", 200 to fixture("search")))
+            val page = TvClient(transport = scripted, session = session).search("lofi")
+            assertTrue(page.shelves.isNotEmpty())
+            assertEquals("Bearer ACCESS", scripted.seen[0].first["Authorization"])
+            assertTrue("Authorization" !in scripted.seen[1].first)
+            assertEquals(1, session.refreshes)
+            assertEquals(0, session.signedOuts)
+            val account = Scripted(listOf(401 to ""))
+            assertFailsWith<IOException> { TvClient(transport = account, session = session).history() }
+            assertEquals(1, account.seen.size)
+            assertEquals(0, session.signedOuts)
         }
     }
 }

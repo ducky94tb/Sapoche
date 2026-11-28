@@ -77,17 +77,30 @@ class TvClient(
     /**
      * Asks as the signed-in person when there is one. A 401 gets one refresh and one retry; if there is no new token or the
      * retry is refused too, the session is told it is signed out and the question is asked signed out instead (null for an
-     * [accountOnly] page, which has no signed-out answer). The token goes in the Authorization header only.
+     * [accountOnly] page, which has no signed-out answer). A refresh that fails (no network, or the TV client refused) keeps
+     * the sign-in: the question is asked signed out this time, and an [accountOnly] page fails as it did. The token goes in
+     * the Authorization header only.
      */
     private suspend fun ask(endpoint: String, accountOnly: Boolean = false, fields: JsonObjectBuilder.() -> Unit): JsonElement? {
-        val token = session?.accessToken()
+        val session = session ?: return if (accountOnly) null else send(endpoint, null, fields)
+        val token = try {
+            session.accessToken()
+        } catch (e: IOException) {
+            if (accountOnly) throw e
+            return send(endpoint, null, fields)
+        }
         if (token == null) return if (accountOnly) null else send(endpoint, null, fields)
         try {
             return send(endpoint, token, fields)
         } catch (e: TvHttpException) {
             if (e.status != 401) throw e
         }
-        val fresh = session.refreshed()
+        val fresh = try {
+            session.refreshed()
+        } catch (e: IOException) {
+            if (accountOnly) throw e
+            return send(endpoint, null, fields)
+        }
         if (fresh != null) {
             try {
                 return send(endpoint, fresh, fields)
