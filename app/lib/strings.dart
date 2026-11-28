@@ -2179,7 +2179,7 @@ abstract final class S {
       _t('Couldn’t sign out. Try again.', 'Không đăng xuất được. Hãy thử lại.');
   static String get tvAccount => _t('Account', 'Tài khoản');
   static String get tvSignOutTitle =>
-      _t('Sign out of Sapoche?', 'Đăng xuất khỏi Sapoche?');
+      _t('Sign out of YouTube on this TV?', 'Đăng xuất YouTube trên TV này?');
   static String get tvLeaveTitle => _t('Leave Sapoche?', 'Thoát Sapoche?');
   static String get tvLeave => _t('Leave', 'Thoát');
   static String get tvStay => _t('Stay', 'Ở lại');

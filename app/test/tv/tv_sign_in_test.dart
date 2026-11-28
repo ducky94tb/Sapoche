@@ -230,7 +230,12 @@ void main() {
     await tester.pump();
     await press(tester, LogicalKeyboardKey.select);
     // Asks first, with the answer that keeps the account focused
-    expect(find.text('Sign out of Sapoche?'), findsOneWidget);
+    // It signs out of the YouTube account on this TV, not out of Sapoche
+    expect(find.text('Sign out of YouTube on this TV?'), findsOneWidget);
+    expect(S.tvSignOutTitle, 'Sign out of YouTube on this TV?');
+    S.current = 'vi';
+    expect(S.tvSignOutTitle, 'Đăng xuất YouTube trên TV này?');
+    S.current = 'en';
     expectFocusedLook(tester, 'Cancel', 'Sign out');
     expect(tv.calls, isNot(contains('signOut')));
     await press(tester, LogicalKeyboardKey.arrowRight);
