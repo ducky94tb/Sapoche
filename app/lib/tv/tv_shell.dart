@@ -8,6 +8,7 @@ import '../data/update_controller.dart';
 import '../strings.dart';
 import '../ui/widgets/motion.dart';
 import 'tv_backend.dart';
+import 'tv_card_view.dart' show TvRoutes;
 import 'tv_focus.dart';
 import 'tv_home.dart';
 import 'tv_models.dart';
@@ -93,6 +94,21 @@ class _TvShellState extends State<TvShell> {
   void _keepFocus() {
     if (!mounted || _menu.hasFocus || _page.hasFocus) return;
     if (!_enterPage()) _focusMenu();
+  }
+
+  /// Home asks again (after a sign-in or a sign-out), and focus is kept once its rows or its message are there.
+  void _reloadHome() {
+    setState(() {
+      _home = widget.tv.home();
+    });
+    _home.then((_) {}, onError: (_) {}).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _keepFocus());
+    });
+  }
+
+  Future<void> _signIn() async {
+    final signedIn = await Navigator.of(context).pushNamed<bool>(TvRoutes.signIn);
+    if (signedIn == true && mounted) _reloadHome();
   }
 
   void _select(TvSection section) {
@@ -193,6 +209,7 @@ class _TvShellState extends State<TvShell> {
                     autofocus: _pageAutofocus,
                     onRetry: () => setState(() => _home = widget.tv.home()),
                     onSearch: () => _select(TvSection.search),
+                    onSignIn: _signIn,
                   ),
                   TvSection.search => TvSearch(
                     tv: widget.tv,
@@ -204,6 +221,7 @@ class _TvShellState extends State<TvShell> {
                     backend: widget.backend,
                     update: widget.update,
                     tv: widget.tv,
+                    onAccountChanged: _reloadHome,
                   ),
                 },
               ),

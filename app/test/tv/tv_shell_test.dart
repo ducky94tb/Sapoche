@@ -301,6 +301,7 @@ void main() {
             ?.findAncestorWidgetOfExactType<FilledButton>(),
         isNotNull,
       );
+      await press(tester, LogicalKeyboardKey.arrowRight); // Sign in has focus first
       await press(tester, LogicalKeyboardKey.select); // to Search
       final focus = FocusManager.instance.primaryFocus;
       expect(focus, isNotNull);

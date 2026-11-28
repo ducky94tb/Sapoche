@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../strings.dart';
 import 'tv_backend.dart';
 import 'tv_card_view.dart';
+import 'tv_focus.dart';
 import 'tv_models.dart';
 import 'tv_row.dart';
 
@@ -15,6 +16,7 @@ class TvHome extends StatelessWidget {
     required this.autofocus,
     required this.onRetry,
     required this.onSearch,
+    required this.onSignIn,
   });
 
   final Future<TvPage> future;
@@ -22,6 +24,7 @@ class TvHome extends StatelessWidget {
   final bool autofocus;
   final VoidCallback onRetry;
   final VoidCallback onSearch;
+  final VoidCallback onSignIn;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<TvPage>(
@@ -49,8 +52,10 @@ class TvHome extends StatelessWidget {
       return TvMessage(
         title: nudge?.title,
         text: nudge?.text ?? '',
-        action: S.tvSearch,
-        onAction: onSearch,
+        action: S.tvSignIn,
+        onAction: onSignIn,
+        secondaryAction: S.tvSearch,
+        onSecondary: onSearch,
         autofocus: autofocus,
       );
     },
@@ -66,6 +71,8 @@ class TvMessage extends StatelessWidget {
     required this.action,
     required this.onAction,
     required this.autofocus,
+    this.secondaryAction,
+    this.onSecondary,
   });
 
   final String? title;
@@ -73,6 +80,10 @@ class TvMessage extends StatelessWidget {
   final String action;
   final VoidCallback onAction;
   final bool autofocus;
+
+  /// A second button beside the first (the first has focus); ← on it moves to the first.
+  final String? secondaryAction;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -98,10 +109,27 @@ class TvMessage extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 24),
-            FilledButton(
-              autofocus: autofocus,
-              onPressed: onAction,
-              child: Text(action),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FilledButton(
+                  autofocus: autofocus,
+                  onPressed: onAction,
+                  child: Text(action),
+                ),
+                if (secondaryAction != null) ...[
+                  const SizedBox(width: 16),
+                  Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    onKeyEvent: tvLeftInGrid,
+                    child: FilledButton.tonal(
+                      onPressed: onSecondary,
+                      child: Text(secondaryAction!),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ],
         ),

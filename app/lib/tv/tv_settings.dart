@@ -10,6 +10,7 @@ import '../ui/widgets/motion.dart';
 import '../ui/widgets/release_notes_text.dart';
 import 'interface_switch.dart';
 import 'tv_backend.dart';
+import 'tv_card_view.dart' show TvRoutes;
 import 'tv_focus.dart';
 
 /// The picture heights on offer; 0 is "Auto", the display's own height. They are the TV's own, apart from the phone's.
@@ -24,6 +25,7 @@ class TvSettings extends StatefulWidget {
     required this.backend,
     required this.update,
     required this.tv,
+    this.onAccountChanged,
   });
 
   final AppSettings settings;
@@ -35,6 +37,9 @@ class TvSettings extends StatefulWidget {
   final TvBackend tv;
   final UpdateController update;
 
+  /// Told when someone signed in or out here, so that Home asks again.
+  final VoidCallback? onAccountChanged;
+
   @override
   State<TvSettings> createState() => _TvSettingsState();
 }
@@ -44,12 +49,16 @@ class _TvSettingsState extends State<TvSettings> {
   /// The picture height chosen, 0 for Auto.
   var _quality = 0;
 
+  /// Whether someone is signed in; null until the TV has said.
+  bool? _signedIn;
+
   @override
   void initState() {
     super.initState();
     widget.tv.videoCeiling().then((height) {
       if (mounted && _qualities.contains(height)) setState(() => _quality = height);
     }, onError: (_) {});
+    _loadAccount();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _first.context != null) _first.requestFocus();
     });
@@ -59,6 +68,52 @@ class _TvSettingsState extends State<TvSettings> {
   void dispose() {
     _first.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadAccount() async {
+    final bool signedIn;
+    try {
+      signedIn = (await widget.tv.account()).signedIn;
+    } catch (_) {
+      if (mounted) setState(() => _signedIn = false);
+      return;
+    }
+    if (mounted) setState(() => _signedIn = signedIn);
+  }
+
+  Future<void> _signIn() async {
+    final ok = await Navigator.of(context).pushNamed<bool>(TvRoutes.signIn);
+    if (ok != true || !mounted) return;
+    setState(() => _signedIn = true);
+    widget.onAccountChanged?.call();
+  }
+
+  Future<void> _signOut() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      animationStyle: Motion.dialog(context),
+      builder: (context) => AlertDialog(
+        title: Text(S.tvSignOutTitle),
+        actions: [
+          TvDialogButton(
+            autofocus: true,
+            onPressed: () => Navigator.pop(context, false),
+            label: S.cancel,
+          ),
+          TvDialogButton(
+            onPressed: () => Navigator.pop(context, true),
+            label: S.tvSignOut,
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    try {
+      await widget.tv.signOut();
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => _signedIn = false);
+    widget.onAccountChanged?.call();
   }
 
   void _pickQuality(int height) {
@@ -148,6 +203,25 @@ class _TvSettingsState extends State<TvSettings> {
                         ),
                     ],
                   ),
+                  if (_signedIn != null)
+                    _Section(
+                      title: S.tvAccount,
+                      child: Row(
+                        children: [
+                          if (_signedIn!) ...[
+                            Text(
+                              S.tvSignedIn,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(width: 24),
+                          ],
+                          _Choice(
+                            label: _signedIn! ? S.tvSignOut : S.tvSignIn,
+                            onSelect: _signedIn! ? _signOut : _signIn,
+                          ),
+                        ],
+                      ),
+                    ),
                   _Updates(update: widget.update),
                   _About(update: widget.update),
                 ],

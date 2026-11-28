@@ -13,6 +13,7 @@ import 'tv_backend.dart';
 import 'tv_card_view.dart';
 import 'tv_channel.dart';
 import 'tv_shell.dart';
+import 'tv_sign_in.dart';
 
 export 'tv_card_view.dart' show TvRoutes;
 
@@ -99,6 +100,10 @@ class _TvAppState extends State<TvApp> {
             tv: widget.tv,
             channelId: route.arguments as String? ?? '',
           ),
+        ),
+        TvRoutes.signIn => MaterialPageRoute<bool>(
+          settings: route,
+          builder: (_) => TvSignInScreen(tv: widget.tv),
         ),
         _ => null,
       },

@@ -2151,6 +2151,20 @@ abstract final class S {
     'Sapoche is a personal project. It is not made by YouTube.',
     'Sapoche là một dự án cá nhân, không phải do YouTube làm ra.',
   );
+  static String get tvSignIn => _t('Sign in', 'Đăng nhập');
+  static String get tvSignInGoTo =>
+      _t('On your phone or computer, go to', 'Trên điện thoại hoặc máy tính, mở');
+  static String get tvSignInEnter => _t('and enter', 'và nhập mã');
+  static String get tvCodeExpired =>
+      _t('The code has expired.', 'Mã đã hết hạn.');
+  static String get tvNewCode => _t('New code', 'Mã mới');
+  static String get tvSignInRefused =>
+      _t('Sign-in was refused.', 'Đăng nhập đã bị từ chối.');
+  static String get tvSignOut => _t('Sign out', 'Đăng xuất');
+  static String get tvSignedIn => _t('Signed in', 'Đã đăng nhập');
+  static String get tvAccount => _t('Account', 'Tài khoản');
+  static String get tvSignOutTitle =>
+      _t('Sign out of Sapoche?', 'Đăng xuất khỏi Sapoche?');
   static String get tvLeaveTitle => _t('Leave Sapoche?', 'Thoát Sapoche?');
   static String get tvLeave => _t('Leave', 'Thoát');
   static String get tvStay => _t('Stay', 'Ở lại');

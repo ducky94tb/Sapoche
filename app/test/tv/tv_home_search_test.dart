@@ -82,9 +82,11 @@ Future<void> pressKey(WidgetTester tester, String name) async {
   await press(tester, LogicalKeyboardKey.select);
 }
 
-/// Home with only the nudge: OK on its Search button.
-Future<void> openSearch(WidgetTester tester) =>
-    press(tester, LogicalKeyboardKey.select);
+/// Home with only the nudge: Sign in has focus, → to its Search button and OK on it.
+Future<void> openSearch(WidgetTester tester) async {
+  await press(tester, LogicalKeyboardKey.arrowRight);
+  await press(tester, LogicalKeyboardKey.select);
+}
 
 Future<FakeTvBackend> openSignedOut(
   WidgetTester tester, {
@@ -107,12 +109,13 @@ void main() {
     expect(find.text('Make it yours'), findsOneWidget);
     expect(find.text('Sign in or search'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Search'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(
       FocusManager.instance.primaryFocus!.context!
           .findAncestorWidgetOfExactType<FilledButton>(),
       isNotNull,
     );
-    await press(tester, LogicalKeyboardKey.select);
+    await openSearch(tester);
     expect(find.byKey(const ValueKey('key-a')), findsOneWidget);
   });
 

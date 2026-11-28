@@ -12,6 +12,9 @@ import 'tv_models.dart';
 abstract final class TvRoutes {
   /// The channel page; the argument is the channel id.
   static const channel = '/tv/channel';
+
+  /// The sign-in screen; it pops true when someone signed in.
+  static const signIn = '/tv/sign-in';
 }
 
 /// Opens [card]: videos, shorts and live streams play full screen on the native player, a channel opens its page.
