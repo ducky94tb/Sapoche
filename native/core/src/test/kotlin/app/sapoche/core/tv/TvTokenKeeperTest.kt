@@ -7,11 +7,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -46,10 +49,12 @@ class TvTokenKeeperTest {
         var revokeGate: CompletableDeferred<Unit>? = null
         var failWith: IOException? = null
         val started = CompletableDeferred<Unit>()
+        val revokeStarted = CompletableDeferred<Unit>()
 
         override suspend fun post(url: String, body: String, contentType: String): Pair<Int, String> {
             if (url == TvAuth.REVOKE_URL) {
                 revokes.incrementAndGet()
+                revokeStarted.complete(Unit)
                 revokeGate?.await()
                 return 200 to "{}"
             }
@@ -63,8 +68,14 @@ class TvTokenKeeperTest {
 
     private var clock = 1_000_000L
 
+    /** Where a keeper revokes the tokens of a sign-out it was told of ([TvTokenKeeper.signedOut]). */
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    @AfterTest
+    fun stopBackground() = background.cancel()
+
     private fun keeper(transport: Transport, storage: Storage) =
-        TvTokenKeeper(TvAuth(transport, { page }, null) { clock }, storage) { clock }
+        TvTokenKeeper({ TvAuth(transport, { page }, null) { clock } }, storage, background) { clock }
 
     private fun tokens(expiresInMs: Long) = TvTokens("old-at", "old-rt", clock + expiresInMs)
 
@@ -294,6 +305,64 @@ class TvTokenKeeperTest {
             keeper.accessToken()
             assertTrue("\"old-id\"" in bodies[0], "the first refresh uses the pair of that time")
             assertTrue("\"new-id\"" in bodies[1], "the second refresh uses the pair of that time")
+        }
+    }
+
+    @Test
+    fun `a sign-out told by the client revokes the refresh token in the background`() {
+        runBlocking {
+            val transport = Transport()
+            val storage = Storage(tokens(expiresInMs = 3_600_000))
+            val keeper = keeper(transport, storage)
+            keeper.signedOut()
+            assertNull(storage.saved)
+            assertEquals(false, keeper.isSignedIn())
+            withTimeout(2_000) { transport.revokeStarted.await() }
+            assertEquals(1, transport.revokes.get())
+        }
+    }
+
+    @Test
+    fun `a sign-out after a refused refresh token revokes nothing more`() {
+        runBlocking {
+            val transport = Transport(400 to """{"error":"invalid_grant"}""")
+            val storage = Storage(tokens(expiresInMs = 10_000))
+            val keeper = keeper(transport, storage)
+            assertNull(keeper.accessToken())
+            keeper.signedOut()
+            background.coroutineContext[kotlinx.coroutines.Job]!!.children.forEach { it.join() }
+            assertEquals(0, transport.revokes.get())
+        }
+    }
+
+    @Test
+    fun `a 401 right after a sign-in gets a real refresh`() {
+        runBlocking {
+            val transport = Transport()
+            val storage = Storage(null)
+            val keeper = keeper(transport, storage)
+            keeper.signIn(TvTokens("at", "rt", clock + 3_600_000))
+            clock += 1_000
+            assertEquals("new-at", keeper.refreshed())
+            assertEquals(1, transport.refreshes.get())
+            assertEquals(true, keeper.isSignedIn())
+        }
+    }
+
+    @Test
+    fun `a sign-out cut short still forgets the tokens`() {
+        runBlocking(Dispatchers.Default) {
+            val transport = Transport().apply { revokeGate = CompletableDeferred() }
+            val storage = Storage(tokens(expiresInMs = 3_600_000))
+            val keeper = keeper(transport, storage)
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val signingOut = launch { keeper.signOut(scope, waitMs = 60_000) }
+            withTimeout(2_000) { transport.revokeStarted.await() }
+            // The caller's scope goes away (the activity is destroyed) while the revoke is waited for
+            signingOut.cancelAndJoin()
+            assertNull(storage.saved)
+            assertEquals(false, keeper.isSignedIn())
+            scope.cancel()
         }
     }
 }

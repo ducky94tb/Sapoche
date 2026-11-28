@@ -3,6 +3,7 @@ package app.sapoche.core.tv
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -25,9 +26,10 @@ interface TvTokenStorage {
 class TvTokenKeeper(
     private val auth: () -> TvAuth,
     private val storage: TvTokenStorage,
+    private val background: CoroutineScope? = null,
     private val now: () -> Long,
 ) : TvSession {
-    constructor(auth: TvAuth, storage: TvTokenStorage, now: () -> Long) : this({ auth }, storage, now)
+    constructor(auth: TvAuth, storage: TvTokenStorage, now: () -> Long) : this({ auth }, storage, null, now)
 
     /** One refresh at a time. */
     private val lock = Mutex()
@@ -79,8 +81,16 @@ class TvTokenKeeper(
         }
     }
 
+    /**
+     * YouTube refused even a fresh access token: the sign-in is forgotten at once, and its refresh token, still live at
+     * Google, is revoked in [background] (best effort, as [signOut] does). Nothing is revoked when there is no scope or the
+     * tokens were already forgotten (a refused refresh token needs no revoke).
+     */
     override fun signedOut() {
+        val (gone, _) = snapshot()
         clear()
+        val refreshToken = gone?.refreshToken ?: return
+        background?.launch { revoke(refreshToken) }
     }
 
     /** Whether someone is signed in on this TV. */
@@ -92,30 +102,37 @@ class TvTokenKeeper(
             generation++
             tokens = fresh
             loaded = true
-            refreshedAtMs = now()
+            // Not "just refreshed": a 401 right after a sign-in gets one real refresh before it is taken for a sign-out
+            refreshedAtMs = null
             storage.save(fresh)
         }
     }
 
     /**
      * Revokes the refresh token, best effort, then forgets the sign-in. The revoke runs in [scope] and is waited for
-     * [waitMs] at most: a slow or failed one never keeps the sign-out from happening at once.
+     * [waitMs] at most: a slow or failed one never keeps the sign-out from happening at once. A caller cancelled while it
+     * waits (its screen went away) still forgets the tokens; the revoke may then be abandoned.
      */
     suspend fun signOut(scope: CoroutineScope, waitMs: Long = REVOKE_WAIT_MS) {
-        val refreshToken = snapshot().first?.refreshToken
-        if (refreshToken != null) {
-            val revoking = scope.async {
-                try {
-                    auth().revoke(refreshToken)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    // Best effort: the tokens are forgotten here either way
-                }
+        try {
+            val refreshToken = snapshot().first?.refreshToken
+            if (refreshToken != null) {
+                val revoking = scope.async { revoke(refreshToken) }
+                withTimeoutOrNull(waitMs) { revoking.await() }
             }
-            withTimeoutOrNull(waitMs) { revoking.await() }
+        } finally {
+            clear()
         }
-        clear()
+    }
+
+    private suspend fun revoke(refreshToken: String) {
+        try {
+            auth().revoke(refreshToken)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Best effort: the tokens are forgotten either way
+        }
     }
 
     /** Must hold [lock]. Answers the new access token, or null when the refresh token was refused. */

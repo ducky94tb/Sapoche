@@ -53,8 +53,8 @@ class TvAccount(context: Context) {
         return auth
     }
 
-    /** What [app.sapoche.core.tv.TvClient] asks for its tokens. */
-    val keeper = TvTokenKeeper(::refreshAuth, store, now)
+    /** What [app.sapoche.core.tv.TvClient] asks for its tokens; a sign-out it reports is revoked in [scope]. */
+    val keeper = TvTokenKeeper(::refreshAuth, store, scope, now)
 
     /** A new code to show; any wait in progress ends as "cancelled". */
     suspend fun start(): TvDeviceCode = withContext(Dispatchers.IO) {
