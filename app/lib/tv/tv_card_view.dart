@@ -15,10 +15,24 @@ abstract final class TvRoutes {
 
   /// The sign-in screen; it pops true when someone signed in.
   static const signIn = '/tv/sign-in';
+
+  /// A playlist's page; the argument is a [TvPageArgs] (the playlist id and its title).
+  static const playlist = '/tv/playlist';
+
+  /// A YouTube page (a browse id such as the history or the list of playlists); the argument is a [TvPageArgs].
+  static const page = '/tv/page';
+}
+
+/// What a pushed playlist or page screen is told: what to ask for, and the title to show above it.
+class TvPageArgs {
+  const TvPageArgs({required this.id, required this.title});
+
+  final String id;
+  final String title;
 }
 
 /// Opens [card]: videos, shorts and live streams play full screen on the native player, a channel opens its page.
-/// Playlists and pages are not shown yet (rows leave them out), so there is nothing to do for them.
+/// A playlist opens its page and a page (a shortcut of the Library) opens a generic page; neither is ever played.
 Future<void> openCard(BuildContext context, TvBackend tv, TvCard card) async {
   switch (card.kind) {
     case TvKind.video || TvKind.short || TvKind.live:
@@ -31,8 +45,16 @@ Future<void> openCard(BuildContext context, TvBackend tv, TvCard card) async {
     case TvKind.channel:
       await Navigator.of(context)
           .pushNamed(TvRoutes.channel, arguments: card.id);
-    case TvKind.playlist || TvKind.page:
-      break;
+    case TvKind.playlist:
+      await Navigator.of(context).pushNamed(
+        TvRoutes.playlist,
+        arguments: TvPageArgs(id: card.id, title: card.title),
+      );
+    case TvKind.page:
+      await Navigator.of(context).pushNamed(
+        TvRoutes.page,
+        arguments: TvPageArgs(id: card.id, title: card.title),
+      );
   }
 }
 

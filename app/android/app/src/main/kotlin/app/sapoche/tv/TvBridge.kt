@@ -91,6 +91,7 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
             "watchLater" -> TvJson.page(io { SapocheApp.tv.watchLater() })
             "liked" -> TvJson.page(io { SapocheApp.tv.liked() })
             "playlist" -> TvJson.playlist(io { SapocheApp.tv.playlist(call.argument<String>("id").orEmpty()) })
+            "page" -> TvJson.page(io { SapocheApp.tv.page(call.argument<String>("id").orEmpty()) })
             "suggest" -> suggest(call.argument<String>("query").orEmpty())
             "voiceSupported" -> voiceSupported()
             // The interface chosen in Settings changed which one shows: the screen starts again from the beginning and the

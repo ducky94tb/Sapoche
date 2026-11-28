@@ -11,12 +11,14 @@ import 'tv_backend.dart';
 import 'tv_card_view.dart' show TvRoutes;
 import 'tv_focus.dart';
 import 'tv_home.dart';
+import 'tv_library.dart';
 import 'tv_models.dart';
 import 'tv_search.dart';
 import 'tv_settings.dart';
+import 'tv_subscriptions.dart';
 
-/// The places of the side menu (phase 2 adds Subscriptions and Library).
-enum TvSection { home, search, settings }
+/// The places of the side menu.
+enum TvSection { home, search, subscriptions, library, settings }
 
 /// The TV interface's frame: the side menu on the left and the chosen section beside it.
 ///
@@ -56,6 +58,10 @@ class _TvShellState extends State<TvShell> {
   /// True while a section chosen in the menu is being built: it takes focus even though the menu still has it.
   var _entering = false;
   late Future<TvPage> _home = widget.tv.home();
+
+  // Asked for when the section is first shown, and again when it is entered from another or the account changes
+  TvSectionRows? _subscriptions;
+  TvSectionRows? _library;
 
   final _menu = FocusScopeNode(debugLabel: 'tv-menu');
   final _page = FocusScopeNode(debugLabel: 'tv-page');
@@ -98,19 +104,67 @@ class _TvShellState extends State<TvShell> {
     if (!_enterPage()) _focusMenu();
   }
 
-  /// Home asks again (after a sign-in or a sign-out), and focus is kept once its rows or its message are there.
-  void _reloadHome() {
-    setState(() {
-      _home = widget.tv.home();
-    });
-    _home.then((_) {}, onError: (_) {}).whenComplete(() {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _keepFocus());
+  TvSectionRows _subscriptionsFuture() =>
+      _subscriptions ??= loadSubscriptions(widget.tv);
+
+  TvSectionRows _libraryFuture() => _library ??= loadLibrary(widget.tv);
+
+  /// Once [shown] is answered (or failed) and built, focus is kept: where the person was in the page it goes to the
+  /// page again (the control they pressed went with the old content, and the menu may have caught focus meanwhile).
+  void _settleFocus(Future<Object?> shown, {required bool wasInPage}) {
+    void settle() {
+      if (!mounted) return;
+      final primary = FocusManager.instance.primaryFocus;
+      final inPage = primary != null && primary != _page && _page.descendants.contains(primary);
+      if (wasInPage && !inPage) {
+        if (!_enterPage()) _focusMenu();
+      } else {
+        _keepFocus();
+      }
+    }
+
+    // Two frames: the rows are built in the first, and take focus themselves in the one after it
+    shown.then((_) {}, onError: (_) {}).whenComplete(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => settle());
+        WidgetsBinding.instance.scheduleFrame();
+      });
     });
   }
 
+  /// Every section asks again (after a sign-in or a sign-out).
+  void _reloadHome({bool? inPage}) {
+    final wasInPage = inPage ?? !_menu.hasFocus;
+    setState(() {
+      _home = widget.tv.home();
+      _subscriptions = null;
+      _library = null;
+    });
+    _settleFocus(switch (_section) {
+      TvSection.subscriptions => _subscriptionsFuture(),
+      TvSection.library => _libraryFuture(),
+      _ => _home,
+    }, wasInPage: wasInPage);
+  }
+
+  /// Subscriptions or Library asks again (Try again).
+  void _reloadSection(TvSection section) {
+    final wasInPage = !_menu.hasFocus;
+    setState(() {
+      if (section == TvSection.subscriptions) _subscriptions = null;
+      if (section == TvSection.library) _library = null;
+    });
+    _settleFocus(
+      section == TvSection.library ? _libraryFuture() : _subscriptionsFuture(),
+      wasInPage: wasInPage,
+    );
+  }
+
   Future<void> _signIn() async {
+    // Asked before the sign-in screen takes the remote: focus was on the button pressed, in the page
+    final inPage = !_menu.hasFocus;
     final signedIn = await Navigator.of(context).pushNamed<bool>(TvRoutes.signIn);
-    if (signedIn == true && mounted) _reloadHome();
+    if (signedIn == true && mounted) _reloadHome(inPage: inPage);
   }
 
   void _select(TvSection section) {
@@ -121,6 +175,9 @@ class _TvShellState extends State<TvShell> {
     setState(() {
       _section = section;
       _entering = true;
+      // Entered from another place: what it shows is asked for again
+      if (section == TvSection.subscriptions) _subscriptions = null;
+      if (section == TvSection.library) _library = null;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _entering = false;
@@ -218,6 +275,22 @@ class _TvShellState extends State<TvShell> {
                     recents: widget.recents,
                     autofocus: _pageAutofocus,
                   ),
+                  TvSection.subscriptions => TvAccountSection(
+                    future: _subscriptionsFuture(),
+                    tv: widget.tv,
+                    autofocus: _pageAutofocus,
+                    signedOutText: S.tvSignInForSubscriptions,
+                    onRetry: () => _reloadSection(TvSection.subscriptions),
+                    onSignIn: _signIn,
+                  ),
+                  TvSection.library => TvAccountSection(
+                    future: _libraryFuture(),
+                    tv: widget.tv,
+                    autofocus: _pageAutofocus,
+                    signedOutText: S.tvSignInForLibrary,
+                    onRetry: () => _reloadSection(TvSection.library),
+                    onSignIn: _signIn,
+                  ),
                   TvSection.settings => TvSettings(
                     settings: widget.settings,
                     backend: widget.backend,
@@ -251,12 +324,16 @@ class _Menu extends StatelessWidget {
   static String _label(TvSection s) => switch (s) {
     TvSection.home => S.tvHome,
     TvSection.search => S.tvSearch,
+    TvSection.subscriptions => S.tvSubscriptions,
+    TvSection.library => S.tvLibrary,
     TvSection.settings => S.tvSettings,
   };
 
   static IconData _icon(TvSection s) => switch (s) {
     TvSection.home => Icons.home_rounded,
     TvSection.search => Icons.search_rounded,
+    TvSection.subscriptions => Icons.subscriptions_rounded,
+    TvSection.library => Icons.video_library_rounded,
     TvSection.settings => Icons.settings_rounded,
   };
 

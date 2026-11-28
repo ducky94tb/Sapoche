@@ -2142,6 +2142,19 @@ abstract final class S {
   // The TV interface
   static String get tvHome => _t('Home', 'Trang chủ');
   static String get tvSearch => _t('Search', 'Tìm kiếm');
+  static String get tvSubscriptions => _t('Subscriptions', 'Đăng ký');
+  static String get tvLibrary => _t('Library', 'Thư viện');
+  static String get tvWatchLater => _t('Watch later', 'Xem sau');
+  static String get tvLiked => _t('Liked videos', 'Video đã thích');
+  static String get tvHistory => _t('History', 'Lịch sử');
+  static String get tvSignInForSubscriptions => _t(
+    'Sign in to see the channels you follow.',
+    'Đăng nhập để xem các kênh bạn đã đăng ký.',
+  );
+  static String get tvSignInForLibrary => _t(
+    'Sign in to see your history, playlists and saved videos.',
+    'Đăng nhập để xem lịch sử, danh sách phát và video đã lưu.',
+  );
   static String get tvSettings => _t('Settings', 'Cài đặt');
   static String get tvInstall => _t('Install', 'Cài đặt');
   static String get tvQualityAuto => _t('Auto', 'Tự động');

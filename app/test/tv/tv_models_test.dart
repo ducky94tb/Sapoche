@@ -72,7 +72,7 @@ void main() {
     expect(withNudge.nudge!.text, 'Sign in');
   });
 
-  test('a page card is kept, and not shown as playable yet', () {
+  test('a page card is kept, and shown with the rest', () {
     final shelf = TvShelf.fromMap({
       'title': 'Row',
       'cards': [
@@ -81,7 +81,7 @@ void main() {
       ],
     });
     expect(shelf.cards.map((c) => c.kind), [TvKind.page, TvKind.video]);
-    expect(tvPlayable(shelf.cards).map((c) => c.id), ['v']);
+    expect(tvPlayable(shelf.cards).map((c) => c.id), ['FEmusic', 'v']);
   });
 
   test('a sign-in code map becomes TvSignInCode', () {

@@ -210,8 +210,10 @@ void main() {
     final tv = FakeTvBackend()..signedInValue = true;
     await open(tester, backend: tv);
     tv.homeValue = rows;
-    // Menu: Home, Search, Settings
+    // Menu: Home, Search, Subscriptions, Library, Settings
     await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select);
@@ -239,8 +241,9 @@ void main() {
     expect(find.text('Signed in'), findsNothing);
     // Home is the nudge again
     await press(tester, LogicalKeyboardKey.arrowLeft);
-    await press(tester, LogicalKeyboardKey.arrowUp);
-    await press(tester, LogicalKeyboardKey.arrowUp);
+    for (var i = 0; i < 4; i++) {
+      await press(tester, LogicalKeyboardKey.arrowUp);
+    }
     await press(tester, LogicalKeyboardKey.select);
     expect(find.text('Make it yours'), findsOneWidget);
   });
@@ -259,6 +262,8 @@ void main() {
   testWidgets('Settings signed out offers Sign in', (tester) async {
     await open(tester);
     await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select);
@@ -297,6 +302,8 @@ void main() {
     final tv = FakeTvBackend();
     await open(tester, backend: tv);
     await press(tester, LogicalKeyboardKey.arrowLeft);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select);

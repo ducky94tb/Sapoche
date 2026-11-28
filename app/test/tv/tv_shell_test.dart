@@ -280,6 +280,8 @@ void main() {
       await systemBack(tester); // menu
       await press(tester, LogicalKeyboardKey.arrowDown);
       await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.arrowDown);
       await press(tester, LogicalKeyboardKey.select); // Settings
       await systemBack(tester); // its menu
       await systemBack(tester); // Home, menu
@@ -310,18 +312,10 @@ void main() {
     },
   );
 
-  testWidgets('a Home of playlists only shows the message, not nothing', (
+  testWidgets('a Home of empty rows shows the message, not nothing', (
     tester,
   ) async {
-    await open(
-      tester,
-      shelves: [
-        TvShelf(
-          title: 'Lists',
-          cards: [card('p1', kind: TvKind.playlist)],
-        ),
-      ],
-    );
+    await open(tester, shelves: [const TvShelf(title: 'Lists', cards: [])]);
     expect(find.text('Lists'), findsNothing);
     expect(
       FocusManager.instance.primaryFocus?.context
@@ -624,6 +618,8 @@ void main() {
     await systemBack(tester); // menu
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select); // Settings
     expect(find.text('Interface'), findsOneWidget);
     await systemBack(tester); // page -> menu
@@ -640,6 +636,8 @@ void main() {
     await press(tester, LogicalKeyboardKey.arrowLeft);
     await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    await press(tester, LogicalKeyboardKey.arrowDown);
     await press(tester, LogicalKeyboardKey.select);
     expect(find.text('Automatic'), findsOneWidget);
     // Focus is on the first language; the remote reaches the choice of TV by the arrows, here put there directly
@@ -649,7 +647,7 @@ void main() {
     expect(settings.interfaceMode, InterfaceMode.tv);
   });
 
-  testWidgets('playlist cards are not shown and an emptied row is dropped', (
+  testWidgets('playlist cards open their page and an empty row is dropped', (
     tester,
   ) async {
     await open(
@@ -662,16 +660,13 @@ void main() {
             card('v1'),
           ],
         ),
-        TvShelf(
-          title: 'Only lists',
-          cards: [card('p2', kind: TvKind.playlist)],
-        ),
+        const TvShelf(title: 'Nothing', cards: []),
       ],
     );
     expect(find.byKey(const ValueKey('card-v1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('card-p1')), findsNothing);
+    expect(find.byKey(const ValueKey('card-p1')), findsOneWidget);
     expect(find.text('Mixed'), findsOneWidget);
-    expect(find.text('Only lists'), findsNothing);
+    expect(find.text('Nothing'), findsNothing);
   });
 
   testWidgets('more rows load when focus nears the bottom, once per token', (

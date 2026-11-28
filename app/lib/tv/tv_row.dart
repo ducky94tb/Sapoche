@@ -92,11 +92,9 @@ class _Slot extends StatelessWidget {
   );
 }
 
-/// The cards a row shows: playlists and pages are left out until their screens exist.
-List<TvCard> tvPlayable(List<TvCard> cards) => [
-  for (final c in cards)
-    if (c.kind != TvKind.playlist && c.kind != TvKind.page) c,
-];
+/// The cards a row shows: every kind has a screen now (videos play, channels, playlists and pages open their page).
+/// Kept as one place to leave a kind out again.
+List<TvCard> tvPlayable(List<TvCard> cards) => List.of(cards);
 
 /// Whether any of [shelves] has a card to show.
 bool tvHasCards(List<TvShelf> shelves) =>
@@ -202,8 +200,7 @@ class _TvRowsState extends State<TvRows> {
     super.dispose();
   }
 
-  /// Playlists are phase 2's; a row left without a card goes.
-
+  /// A row left without a card goes.
   List<_RowData> _build(List<TvShelf> shelves) {
     final rows = [
       for (final s in shelves)

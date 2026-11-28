@@ -101,5 +101,8 @@ void main() {
     final playlist = await tv.playlist('PL1');
     expect(playlist.title, 'Mix');
     expect(sent.last.arguments, {'id': 'PL1'});
+    expect((await tv.page('FEhistory')).shelves.single.title, 'page');
+    expect(sent.last.method, 'page');
+    expect(sent.last.arguments, {'id': 'FEhistory'});
   });
 }

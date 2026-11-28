@@ -132,6 +132,8 @@ class FakeTvBackend implements TvBackend {
   TvPage libraryValue = const TvPage(shelves: []);
   TvPage watchLaterValue = const TvPage(shelves: []);
   TvPage likedValue = const TvPage(shelves: []);
+  /// What [page] answers per browse id; an empty page for the others.
+  final pageValues = <String, TvPage>{};
   TvPlaylistPage playlistValue = const TvPlaylistPage(id: 'PL', title: 'Playlist');
 
   @override
@@ -203,5 +205,11 @@ class FakeTvBackend implements TvBackend {
   Future<TvPlaylistPage> playlist(String id) async {
     await _record('playlist $id');
     return playlistValue;
+  }
+
+  @override
+  Future<TvPage> page(String id) async {
+    await _record('page $id');
+    return pageValues[id] ?? const TvPage(shelves: []);
   }
 }

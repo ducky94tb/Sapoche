@@ -12,10 +12,11 @@ import '../theme/theme.dart';
 import 'tv_backend.dart';
 import 'tv_card_view.dart';
 import 'tv_channel.dart';
+import 'tv_playlist.dart';
 import 'tv_shell.dart';
 import 'tv_sign_in.dart';
 
-export 'tv_card_view.dart' show TvRoutes;
+export 'tv_card_view.dart' show TvPageArgs, TvRoutes;
 
 /// The app as it runs on a TV: Sapoche's dark theme in the owner's accent colour.
 class TvApp extends StatefulWidget {
@@ -104,6 +105,22 @@ class _TvAppState extends State<TvApp> {
         TvRoutes.signIn => MaterialPageRoute<bool>(
           settings: route,
           builder: (_) => TvSignInScreen(tv: widget.tv),
+        ),
+        TvRoutes.playlist => MaterialPageRoute<void>(
+          settings: route,
+          builder: (_) => TvPlaylistScreen(
+            tv: widget.tv,
+            args: route.arguments as TvPageArgs? ??
+                const TvPageArgs(id: '', title: ''),
+          ),
+        ),
+        TvRoutes.page => MaterialPageRoute<void>(
+          settings: route,
+          builder: (_) => TvPageScreen(
+            tv: widget.tv,
+            args: route.arguments as TvPageArgs? ??
+                const TvPageArgs(id: '', title: ''),
+          ),
         ),
         _ => null,
       },

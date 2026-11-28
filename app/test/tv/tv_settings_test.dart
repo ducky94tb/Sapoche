@@ -40,8 +40,10 @@ Future<Rig> open(WidgetTester tester, {int ceiling = 0}) async {
     ),
   );
   await tester.pumpAndSettle();
-  // Menu: Home, Search, Settings
+  // Menu: Home, Search, Subscriptions, Library, Settings
   await press(tester, LogicalKeyboardKey.arrowLeft);
+  await press(tester, LogicalKeyboardKey.arrowDown);
+  await press(tester, LogicalKeyboardKey.arrowDown);
   await press(tester, LogicalKeyboardKey.arrowDown);
   await press(tester, LogicalKeyboardKey.arrowDown);
   await press(tester, LogicalKeyboardKey.select);

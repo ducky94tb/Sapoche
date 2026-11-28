@@ -229,7 +229,7 @@ void main() {
         shelves: [
           TvShelf(
             title: 'Lists',
-            cards: [card('p', kind: TvKind.playlist)],
+            cards: const [],
           ),
         ],
       );

@@ -57,6 +57,9 @@ abstract class TvBackend {
   Future<TvPage> liked();
 
   Future<TvPlaylistPage> playlist(String id);
+
+  /// A YouTube page by its browse id (the Library's shortcuts: history, the list of playlists...).
+  Future<TvPage> page(String id);
 }
 
 class ChannelTvBackend implements TvBackend {
@@ -196,4 +199,8 @@ class ChannelTvBackend implements TvBackend {
   @override
   Future<TvPlaylistPage> playlist(String id) async =>
       TvPlaylistPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('playlist', {'id': id})));
+
+  @override
+  Future<TvPage> page(String id) async =>
+      TvPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('page', {'id': id})));
 }
