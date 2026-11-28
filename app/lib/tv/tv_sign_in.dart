@@ -132,7 +132,7 @@ class _TvSignInScreenState extends State<TvSignInScreen> {
                           const SizedBox(height: 12),
                           Text(
                             code.userCode,
-                            style: theme.textTheme.displayMedium?.copyWith(
+                            style: theme.textTheme.displayLarge?.copyWith(
                               fontWeight: FontWeight.w800,
                               letterSpacing: 10,
                             ),

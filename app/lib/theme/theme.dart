@@ -79,7 +79,10 @@ ThemeData buildTheme(
   final text = Typography.material2021().black
       .apply(fontFamily: fontFamily)
       .copyWith(
+        // Every style is set here: one left out keeps the black of Typography.black, unreadable on the dark look
         displayLarge: _style(40, FontWeight.w800, -1.0, p.text),
+        displayMedium: _style(36, FontWeight.w800, -0.9, p.text),
+        displaySmall: _style(34, FontWeight.w800, -0.8, p.text),
         headlineLarge: _style(34, FontWeight.w800, -0.8, p.text),
         headlineMedium: _style(28, FontWeight.w700, -0.6, p.text),
         headlineSmall: _style(22, FontWeight.w700, -0.4, p.text),
