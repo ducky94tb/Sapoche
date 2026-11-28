@@ -79,10 +79,10 @@ class UpdateClient(
     private val headers: () -> Map<String, String>,
     private val arm32: Boolean = false,
     private val client: OkHttpClient = OkHttpClient.Builder().callTimeout(0, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build(),
-) {
+) : UpdateSource {
 
     /** The newest release, or null when nothing was published yet. */
-    suspend fun latest(): Release? = withContext(Dispatchers.IO) {
+    override suspend fun latest(): Release? = withContext(Dispatchers.IO) {
         client.newCall(request("latest.json")).execute().use { response ->
             if (response.code == 404) return@use null
             if (response.code == 401) throw KeyRefusedException()
@@ -96,7 +96,7 @@ class UpdateClient(
      * kept when it has the announced size and checksum; a wrong file is deleted rather than offered for install.
      * The gzipped copy is fetched when the server has one and unpacked here; if that fails the plain file is fetched.
      */
-    suspend fun download(release: Release, file: File, onProgress: (Long) -> Unit = {}) = withContext(Dispatchers.IO) {
+    override suspend fun download(release: Release, file: File, onProgress: (Long) -> Unit) = withContext(Dispatchers.IO) {
         file.parentFile?.mkdirs()
         if (file.length() > release.size) file.delete()
         if (file.length() < release.size && release.gzFile.isNotEmpty() && release.gzSize > 0) {
@@ -168,13 +168,15 @@ class UpdateClient(
     }
 
     private fun request(name: String, more: Request.Builder.() -> Unit = {}): Request =
-        Request.Builder().url("${baseUrl.trimEnd('/')}/update/$name").also { builder ->
+        // A file given by its full address (a GitHub release asset) is fetched from there
+        Request.Builder().url(if (ABSOLUTE.containsMatchIn(name)) name else "${baseUrl.trimEnd('/')}/update/$name").also { builder ->
             headers().forEach { (key, value) -> builder.header(key, value) }
             builder.more()
         }.build()
 
     companion object {
         private const val BUFFER = 64 * 1024
+        private val ABSOLUTE = Regex("^https?://")
 
         /** What describes the 64-bit file: none of it may leak into a 32-bit release that leaves one out (the gzipped copy). */
         private val FILE_FIELDS = setOf("file", "sha256", "size", "gzFile", "gzSize")

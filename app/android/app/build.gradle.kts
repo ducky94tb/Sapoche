@@ -53,6 +53,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SERVER_URL", "\"$serverUrl\"")
+        // Where in-app updates come from: the GitHub Releases of this repository (owner/name)
+        buildConfigField("String", "GITHUB_REPO", "\"${localProperties.getProperty("sapoche.githubRepo", "ducky94tb/Sapoche")}\"")
         // Invitation links (https://<server>/join/CODE) open the app directly once Android has verified the server
         manifestPlaceholders["serverHost"] = URI(serverUrl).host
         // SAPOCHE_NO_KEY=1 builds the app for the public (a GitHub release): no key inside, it is given one by a setup link
@@ -70,16 +72,25 @@ android {
         }
     }
 
-    // The release key lives next to sapoche.properties and is not committed. Without it the release
-    // build falls back to the debug key, which still installs but cannot update an app signed for real.
-    val releaseKey = localProperties.getProperty("sapoche.keystore")?.let { rootProject.file(it) }?.takeIf { it.exists() }
+    // The release key is never committed. On CI it comes from the RELEASE_* environment (GitHub secrets); here from
+    // ~/.sapoche/keystore.properties (made by the release-signing script), or the older sapoche.keystore entries. Every
+    // published APK must carry this one key: an APK signed with another cannot update the installed app. Without a key
+    // the release build falls back to the debug key, which installs but never updates; CI refuses to publish that.
+    val homeSigning = Properties().apply {
+        File(System.getProperty("user.home"), ".sapoche/keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }
+    fun signing(env: String, home: String, legacy: String): String? =
+        System.getenv(env)?.takeIf { it.isNotEmpty() } ?: homeSigning.getProperty(home) ?: localProperties.getProperty(legacy)
+    val releaseKey = (System.getenv("RELEASE_KEYSTORE_FILE")?.takeIf { it.isNotEmpty() }?.let(::File)
+        ?: homeSigning.getProperty("storeFile")?.let(::File)
+        ?: localProperties.getProperty("sapoche.keystore")?.let { rootProject.file(it) })?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKey != null) {
             create("release") {
                 storeFile = releaseKey
-                storePassword = localProperties.getProperty("sapoche.keystorePassword")
-                keyAlias = localProperties.getProperty("sapoche.keyAlias")
-                keyPassword = localProperties.getProperty("sapoche.keystorePassword")
+                storePassword = signing("RELEASE_KEYSTORE_PASSWORD", "storePassword", "sapoche.keystorePassword")
+                keyAlias = signing("RELEASE_KEY_ALIAS", "keyAlias", "sapoche.keyAlias")
+                keyPassword = signing("RELEASE_KEY_PASSWORD", "keyPassword", "sapoche.keystorePassword")
             }
         }
     }

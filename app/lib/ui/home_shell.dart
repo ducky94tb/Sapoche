@@ -404,7 +404,7 @@ class _HomeShellState extends State<HomeShell>
       fetch: () async {
         final reply = await http.get(
           Uri.parse(
-            'https://api.github.com/repos/tranviethungpv/Sapoche/releases/latest',
+            'https://api.github.com/repos/ducky94tb/Sapoche/releases/latest',
           ),
           headers: const {'Accept': 'application/vnd.github+json'},
         );

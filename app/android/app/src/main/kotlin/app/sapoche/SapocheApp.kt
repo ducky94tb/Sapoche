@@ -17,7 +17,7 @@ import app.sapoche.core.Probe
 import app.sapoche.core.QuickFirstResolver
 import app.sapoche.core.SongNames
 import app.sapoche.core.StreamHosts
-import app.sapoche.core.UpdateClient
+import app.sapoche.core.GithubUpdateClient
 import app.sapoche.core.VideoPicker
 import app.sapoche.core.tv.TvClient
 import app.sapoche.tv.TvAccount
@@ -86,7 +86,7 @@ class SapocheApp : Application() {
         roomKeys = RoomKeys(this)
         chatNotifier = ChatNotifier(this)
         heat = Heat(this)
-        updater = Updater(this, UpdateClient(Config.SERVER, headers = { Config.authHeaders }, arm32 = android.os.Build.SUPPORTED_64_BIT_ABIS.isEmpty()))
+        updater = Updater(this, GithubUpdateClient(BuildConfig.GITHUB_REPO, arm32 = android.os.Build.SUPPORTED_64_BIT_ABIS.isEmpty(), userAgent = "Sapoche/${BuildConfig.VERSION_NAME}"))
         updateNotifier = UpdateNotifier(this)
         watchMetered()
         // The phone's decoders are listed once, now, instead of while a song waits for its picture

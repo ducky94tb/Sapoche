@@ -12,7 +12,7 @@ import androidx.core.content.pm.PackageInfoCompat
 import app.sapoche.core.KeyRefusedException
 import app.sapoche.core.Release
 import app.sapoche.core.ReleaseNote
-import app.sapoche.core.UpdateClient
+import app.sapoche.core.UpdateSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,14 +41,14 @@ data class UpdateState(
 }
 
 /**
- * The app updating itself from the server's private bucket. It only works when somebody looks: a check
+ * The app updating itself from its GitHub Releases (see [app.sapoche.core.GithubUpdateClient]). It only works when somebody looks: a check
  * when the screen opens (at most every [CHECK_EVERY_MS]), nothing in the background, so it costs no battery.
- * The file is checked against the size and checksum the server announced, and against this app's own
+ * The file is checked against the size and checksum the release announced, and against this app's own
  * signing certificate, before it is handed to the system installer.
  */
 class Updater(
     private val context: Context,
-    private val client: UpdateClient,
+    private val client: UpdateSource,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val prefs = context.getSharedPreferences("sapoche", Context.MODE_PRIVATE)

@@ -1,0 +1,32 @@
+{
+  "url": "https://api.github.com/repos/OWNER/REPO/releases/1",
+  "html_url": "https://github.com/OWNER/REPO/releases/tag/v1.59.0",
+  "tag_name": "v1.59.0",
+  "name": "Sapoche v1.59.0",
+  "draft": false,
+  "prerelease": false,
+  "body": "- The TV interface\n- Sign in with a code\n\n<!-- vi -->\n- Giao diện TV\n- Đăng nhập bằng mã",
+  "assets": [
+    {
+      "name": "Sapoche-v1.59.0-arm64.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "size": 31000000,
+      "digest": "sha256:AAAA000000000000000000000000000000000000000000000000000000000064",
+      "browser_download_url": "https://github.com/OWNER/REPO/releases/download/v1.59.0/Sapoche-v1.59.0-arm64.apk"
+    },
+    {
+      "name": "Sapoche-v1.59.0-arm32.apk",
+      "content_type": "application/vnd.android.package-archive",
+      "size": 29000000,
+      "digest": "sha256:bbbb000000000000000000000000000000000000000000000000000000000032",
+      "browser_download_url": "https://github.com/OWNER/REPO/releases/download/v1.59.0/Sapoche-v1.59.0-arm32.apk"
+    },
+    {
+      "name": "sapoche-1.59.0.ipa",
+      "content_type": "application/octet-stream",
+      "size": 40000000,
+      "digest": "sha256:cccc000000000000000000000000000000000000000000000000000000000000",
+      "browser_download_url": "https://github.com/OWNER/REPO/releases/download/v1.59.0/sapoche-1.59.0.ipa"
+    }
+  ]
+}
