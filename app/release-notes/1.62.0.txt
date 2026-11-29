@@ -1,0 +1,2 @@
+YouTube on your phone
+- Leave the app while a video plays and it goes on in a small window over your other apps, with a play / pause button. Close the window to stop it.

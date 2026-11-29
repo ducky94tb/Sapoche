@@ -1,0 +1,2 @@
+YouTube trên điện thoại
+- Đang xem video mà thoát ra ngoài, video sẽ thu vào cửa sổ nhỏ nổi trên các app khác và vẫn phát tiếp, có nút phát/dừng. Đóng cửa sổ để dừng xem.
