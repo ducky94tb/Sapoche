@@ -16,6 +16,9 @@ abstract class TvBackend {
   /// The rows that follow [token], asked through [from], the endpoint whose answer the token came in.
   Future<List<TvShelf>> more(String token, TvEndpoint from);
   Future<TvChannelPage> channel(String id);
+
+  /// The watch page of a video: its details and the related rows.
+  Future<TvWatchPage> watch(String videoId);
   Future<List<String>> suggest(String query);
 
   /// Whether the TV has a speech recognizer to listen with.
@@ -94,6 +97,10 @@ class ChannelTvBackend implements TvBackend {
   @override
   Future<TvChannelPage> channel(String id) async =>
       TvChannelPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('channel', {'id': id})));
+
+  @override
+  Future<TvWatchPage> watch(String videoId) async =>
+      TvWatchPage.fromMap(_asMap(await _channel.invokeMethod<Object?>('watch', {'videoId': videoId})));
 
   @override
   Future<List<String>> suggest(String query) async {

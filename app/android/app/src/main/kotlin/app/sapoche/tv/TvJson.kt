@@ -7,6 +7,7 @@ import app.sapoche.core.tv.TvNudge
 import app.sapoche.core.tv.TvPage
 import app.sapoche.core.tv.TvPlaylist
 import app.sapoche.core.tv.TvShelf
+import app.sapoche.core.tv.TvWatch
 
 /** The maps the TV screens receive over `app.sapoche/tv`. The keys are the Kotlin field names, a contract with lib/tv/tv_models.dart. */
 object TvJson {
@@ -49,6 +50,15 @@ object TvJson {
         "avatarUrl" to channel.avatarUrl,
         "bannerUrl" to channel.bannerUrl,
         "shelves" to shelves(channel.shelves),
+    )
+
+    fun watch(watch: TvWatch): Map<String, Any?> = mapOf(
+        "videoId" to watch.videoId,
+        "title" to watch.title,
+        "channel" to watch.channel,
+        "channelId" to watch.channelId,
+        "date" to watch.date,
+        "related" to shelves(watch.related),
     )
 
     fun playlist(playlist: TvPlaylist): Map<String, Any?> = mapOf(

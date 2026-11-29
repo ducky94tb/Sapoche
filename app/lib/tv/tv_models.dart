@@ -167,6 +167,34 @@ class TvChannelPage {
       );
 }
 
+/// What the watch page shows under a video: its title, channel and date, and the videos YouTube puts beside it.
+class TvWatchPage {
+  final String videoId;
+  final String title;
+  final String? channel;
+  final String? channelId;
+  final String? date;
+  final List<TvShelf> related;
+
+  const TvWatchPage({
+    required this.videoId,
+    required this.title,
+    this.channel,
+    this.channelId,
+    this.date,
+    this.related = const [],
+  });
+
+  factory TvWatchPage.fromMap(Map<Object?, Object?> m) => TvWatchPage(
+        videoId: _text(m['videoId']) ?? '',
+        title: _text(m['title']) ?? '',
+        channel: _text(m['channel']),
+        channelId: _text(m['channelId']),
+        date: _text(m['date']),
+        related: TvShelf.listFrom(m['related']),
+      );
+}
+
 /// A playlist's videos, as `playlist({id})` answers. [more] asks for the next ones.
 class TvPlaylistPage {
   final String id;

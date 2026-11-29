@@ -15,8 +15,12 @@ void main() {
     tv = FakeTvBackend();
   });
 
-  Future<void> pick(InterfaceMode mode, {required bool showingTv}) =>
-      switchInterface(settings: settings, mode: mode, showingTv: showingTv, tv: tv);
+  Future<void> pick(InterfaceMode mode, {required bool showingTv, bool showingYoutube = false}) => switchInterface(
+    settings: settings,
+    mode: mode,
+    showing: showingYoutube ? AppInterface.youtube : (showingTv ? AppInterface.tv : AppInterface.phone),
+    tv: tv,
+  );
 
   test('on a phone, choosing TV reopens the app in the TV interface', () async {
     tv.tv = false;
@@ -59,5 +63,14 @@ void main() {
     };
     await pick(InterfaceMode.tv, showingTv: false);
     expect(storedAtReopen, 'tv');
+  });
+
+  test('on a phone, choosing YouTube reopens the app in the YouTube mode, and Automatic from there reopens too', () async {
+    tv.tv = false;
+    await pick(InterfaceMode.youtube, showingTv: false);
+    expect(tv.calls, contains('reopenInterface'));
+    tv.calls.clear();
+    await pick(InterfaceMode.auto, showingTv: false, showingYoutube: true);
+    expect(tv.calls, contains('reopenInterface'));
   });
 }

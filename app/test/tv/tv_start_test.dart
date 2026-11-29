@@ -11,6 +11,17 @@ void main() {
     }
   });
 
+  test('the interface follows the mode; YouTube only where the app can have it', () {
+    for (final isTv in [true, false]) {
+      expect(appInterface(mode: InterfaceMode.youtube, isTv: isTv, youtubeAvailable: true), AppInterface.youtube);
+      expect(appInterface(mode: InterfaceMode.youtube, isTv: isTv, youtubeAvailable: false), AppInterface.phone);
+      expect(appInterface(mode: InterfaceMode.tv, isTv: isTv, youtubeAvailable: true), AppInterface.tv);
+      expect(appInterface(mode: InterfaceMode.phone, isTv: isTv, youtubeAvailable: true), AppInterface.phone);
+      expect(appInterface(mode: InterfaceMode.auto, isTv: isTv, youtubeAvailable: true), isTv ? AppInterface.tv : AppInterface.phone);
+      expect(useTvInterface(mode: InterfaceMode.youtube, isTv: isTv), isFalse);
+    }
+  });
+
   test('the interface mode is remembered', () async {
     SharedPreferences.setMockInitialValues({});
     final first = await AppSettings.load();

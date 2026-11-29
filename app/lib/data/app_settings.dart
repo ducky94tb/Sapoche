@@ -10,15 +10,25 @@ import 'shelf_stats.dart';
 
 export 'calm.dart' show EffectsLevel;
 
-/// Which interface the app starts in: its own choice by device, the TV one, or the phone one.
-enum InterfaceMode { auto, tv, phone }
+/// Which interface the app starts in: its own choice by device, the TV one, the phone one (music), or YouTube on a phone.
+enum InterfaceMode { auto, tv, phone, youtube }
+
+/// The interfaces the app has.
+enum AppInterface { phone, tv, youtube }
+
+/// The interface the app starts: [InterfaceMode.auto] follows the device, and YouTube is the phone's music app where
+/// the app cannot have it ([youtubeAvailable]: its YouTube side is Android's).
+AppInterface appInterface({required InterfaceMode mode, required bool isTv, required bool youtubeAvailable}) =>
+    switch (mode) {
+      InterfaceMode.tv => AppInterface.tv,
+      InterfaceMode.phone => AppInterface.phone,
+      InterfaceMode.youtube => youtubeAvailable ? AppInterface.youtube : AppInterface.phone,
+      InterfaceMode.auto => isTv ? AppInterface.tv : AppInterface.phone,
+    };
 
 /// Whether the app starts the TV interface: [InterfaceMode.auto] follows the device.
-bool useTvInterface({required InterfaceMode mode, required bool isTv}) => switch (mode) {
-  InterfaceMode.tv => true,
-  InterfaceMode.phone => false,
-  InterfaceMode.auto => isTv,
-};
+bool useTvInterface({required InterfaceMode mode, required bool isTv}) =>
+    appInterface(mode: mode, isTv: isTv, youtubeAvailable: true) == AppInterface.tv;
 
 /// How the full player is drawn: the one Sapoche began with, or one laid out like the players of two other music apps.
 /// The app names them without a brand (`S.playerStyleCards`, `S.playerStyleFullCover`).

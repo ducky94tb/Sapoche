@@ -1001,6 +1001,7 @@ abstract final class S {
   static String get interfaceTv => _t('TV', 'TV');
   static String get interfacePhone =>
       _t('Phone and tablet', 'Điện thoại và máy tính bảng');
+  static String get interfaceYoutube => _t('YouTube', 'YouTube');
   static String get interfaceHelp => _t(
     'The app switches to it at once.',
     'App chuyển sang giao diện này ngay.',
@@ -2203,4 +2204,36 @@ abstract final class S {
   static String get tvSuggestions => _t('Suggestions', 'Gợi ý');
   static String get tvClear => _t('Clear', 'Xóa hết');
   static String get tvVoice => _t('Speak', 'Nói');
+
+  // The YouTube mode on a phone
+  static String get tubeYou => _t('You', 'Bạn');
+  static String get tubeSignInTitle => _t('Sign in to YouTube', 'Đăng nhập YouTube');
+  static String get tubeSignInSteps => _t(
+    'Open the sign-in page, choose your Google account and enter this code:',
+    'Mở trang đăng nhập, chọn tài khoản Google của bạn rồi nhập mã này:',
+  );
+  static String get tubeCopyCode => _t('Copy code', 'Chép mã');
+  static String get tubeCodeCopied => _t('Code copied', 'Đã chép mã');
+  static String get tubeOpenSignIn => _t('Open sign-in page', 'Mở trang đăng nhập');
+  static String get tubeWaiting => _t('Waiting for you to approve…', 'Đang chờ bạn xác nhận…');
+  static String get tubeSignInHint => _t(
+    'Sign in to see your subscriptions, history and playlists.',
+    'Đăng nhập để xem kênh đăng ký, lịch sử và danh sách phát của bạn.',
+  );
+  static String get tubeUpNext => _t('Up next', 'Tiếp theo');
+  static String get tubeRelated => _t('Related', 'Liên quan');
+  static String get tubeVideoQuality => _t('Video quality', 'Chất lượng video');
+  static String get tubeEmbedded => _t(
+    'This video plays in YouTube\'s own player.',
+    'Video này phát bằng trình phát của YouTube.',
+  );
+  static String get tubePlayInYoutube => _t('Play', 'Phát');
+  static String get tubeBrightness => _t('Brightness', 'Độ sáng');
+  static String get tubeVolume => _t('Volume', 'Âm lượng');
+  static String get tubeMusicMode => _t('Music', 'Nghe nhạc');
+  static String get tubeClose => _t('Close', 'Đóng');
+  static String get tubeFullScreen => _t('Full screen', 'Toàn màn hình');
+  static String get tubeExitFullScreen => _t('Exit full screen', 'Thoát toàn màn hình');
+  static String tubeSeekBy(int seconds) =>
+      _t('${seconds < 0 ? '-' : '+'}${seconds.abs()} s', '${seconds < 0 ? '-' : '+'}${seconds.abs()} giây');
 }

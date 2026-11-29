@@ -140,6 +140,7 @@ class _TvSettingsState extends State<TvSettings> {
     InterfaceMode.auto => S.interfaceAuto,
     InterfaceMode.tv => S.interfaceTv,
     InterfaceMode.phone => S.interfacePhone,
+    InterfaceMode.youtube => S.interfaceYoutube,
   };
 
   @override
@@ -190,14 +191,15 @@ class _TvSettingsState extends State<TvSettings> {
                     title: S.interfaceMode,
                     note: S.interfaceHelp,
                     children: [
-                      for (final mode in InterfaceMode.values)
+                      // YouTube's phone layout is made for touch, not for a remote
+                      for (final mode in InterfaceMode.values.where((m) => m != InterfaceMode.youtube))
                         _Choice(
                           label: _modeName(mode),
                           selected: settings.interfaceMode == mode,
                           onSelect: () => switchInterface(
                             settings: settings,
                             mode: mode,
-                            showingTv: true,
+                            showing: AppInterface.tv,
                             tv: widget.tv,
                           ),
                         ),

@@ -62,6 +62,14 @@ class FakeTvBackend implements TvBackend {
     return moreValue;
   }
 
+  TvWatchPage? watchValue;
+
+  @override
+  Future<TvWatchPage> watch(String videoId) async {
+    await _record('watch $videoId');
+    return watchValue ?? TvWatchPage(videoId: videoId, title: 'Title $videoId');
+  }
+
   @override
   Future<TvChannelPage> channel(String id) async {
     await _record('channel $id');

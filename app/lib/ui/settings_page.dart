@@ -2244,6 +2244,7 @@ class _InterfaceRow extends StatelessWidget {
                   (InterfaceMode.auto, S.interfaceAuto),
                   (InterfaceMode.tv, S.interfaceTv),
                   (InterfaceMode.phone, S.interfacePhone),
+                  if (youtubeModeAvailable) (InterfaceMode.youtube, S.interfaceYoutube),
                 ])
                   ButtonSegment(
                     value: mode,
@@ -2258,7 +2259,7 @@ class _InterfaceRow extends StatelessWidget {
               onSelectionChanged: (s) => switchInterface(
                 settings: settings,
                 mode: s.first,
-                showingTv: false,
+                showing: AppInterface.phone,
                 tv: ChannelTvBackend(),
               ),
             ),

@@ -23,6 +23,9 @@ import 'data/sync/sync_ports.dart';
 import 'data/update_controller.dart';
 import 'frame_boost.dart';
 import 'frame_stats.dart';
+import 'tube/tube_app.dart';
+import 'tube/tube_player.dart';
+import 'tv/interface_switch.dart';
 import 'tv/tv_app.dart';
 import 'tv/tv_backend.dart';
 import 'ui/scope.dart';
@@ -50,10 +53,26 @@ Future<void> main() async {
   watchFrames(report: backend.note);
   final settings = await AppSettings.load();
   // On a TV (or when chosen in Settings) the TV interface runs instead; the room, library, stickers and sync are the phone's
-  if (useTvInterface(
+  final interface = appInterface(
     mode: settings.interfaceMode,
     isTv: await ChannelTvBackend().isTv(),
-  )) {
+    youtubeAvailable: youtubeModeAvailable,
+  );
+  // YouTube's mode on a phone, chosen in Settings: YouTube's pages instead of the music app
+  if (interface == AppInterface.youtube) {
+    runApp(
+      TubeApp(
+        tv: ChannelTvBackend(),
+        port: ChannelTubePort(),
+        backend: backend,
+        settings: settings,
+        update: UpdateController(backend),
+        recents: await RecentSearches.load(),
+      ),
+    );
+    return;
+  }
+  if (interface == AppInterface.tv) {
     runApp(
       TvApp(
         tv: ChannelTvBackend(),

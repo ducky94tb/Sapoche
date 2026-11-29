@@ -11,6 +11,7 @@ class MainActivity : FlutterActivity() {
 
     private var bridge: SapocheBridge? = null
     private var tvBridge: app.sapoche.tv.TvBridge? = null
+    private var tubeBridge: app.sapoche.tube.TubeBridge? = null
 
     /**
      * Impeller needs Vulkan 1.1; without it it draws with OpenGL ES, and there the first frame compiles its pipelines for
@@ -27,6 +28,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         bridge = SapocheBridge(this, flutterEngine.dartExecutor.binaryMessenger, flutterEngine.renderer).also { it.onLink(takeLink(intent)); it.onOpenChat(intent) }
         tvBridge = app.sapoche.tv.TvBridge(this, flutterEngine.dartExecutor.binaryMessenger)
+        tubeBridge = app.sapoche.tube.TubeBridge(this, flutterEngine.dartExecutor.binaryMessenger, flutterEngine.renderer)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -72,6 +74,8 @@ class MainActivity : FlutterActivity() {
     override fun onPause() {
         // In the small window over other apps the picture is still seen
         if (!isInPictureInPictureMode) bridge?.setVisible(false)
+        // A YouTube video does not go on unseen
+        tubeBridge?.onPause()
         EventLog.k("app", "left the screen")
         EventLog.flush()
         super.onPause()
@@ -98,6 +102,8 @@ class MainActivity : FlutterActivity() {
         bridge = null
         tvBridge?.dispose()
         tvBridge = null
+        tubeBridge?.dispose()
+        tubeBridge = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

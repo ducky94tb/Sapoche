@@ -74,6 +74,7 @@ class TvBridge(private val activity: FlutterActivity, messenger: BinaryMessenger
                 TvJson.shelves(io { SapocheApp.tv.more(call.argument<String>("token").orEmpty(), from) })
             }
             "channel" -> TvJson.channel(io { SapocheApp.tv.channel(call.argument<String>("id").orEmpty()) })
+            "watch" -> TvJson.watch(io { SapocheApp.tv.watch(call.argument<String>("videoId").orEmpty()) })
             "signInStart" -> TvJson.signInCode(SapocheApp.tvAccount.start())
             "signInWait" -> SapocheApp.tvAccount.await()
             "signInCancel" -> {
