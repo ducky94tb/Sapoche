@@ -53,6 +53,38 @@ class QuickFirstResolverTest {
     }
 
     @Test
+    fun `a video YouTube refused that NewPipe cannot play either is told as unplayable at once`() = runTest {
+        for (status in listOf("UNPLAYABLE", "ERROR")) {
+            val full = Full { throw IllegalStateException("No audio stream available for x") }
+            val error = assertFailsWith<ContentNotAvailableException> {
+                QuickFirstResolver({ throw InnertubeRefused("This video is not available", status) }, full).resolve("x")
+            }
+            assertTrue(error.message!!.contains("This video is not available"))
+            assertTrue(error.cause is IllegalStateException)
+            assertEquals(1, full.asked)
+        }
+    }
+
+    @Test
+    fun `a refusal that only asks for a sign-in still leaves NewPipe's failure as it is`() = runTest {
+        val full = Full { throw IOException("503") }
+        assertFailsWith<IOException> { QuickFirstResolver({ throw InnertubeRefused("bot check", "LOGIN_REQUIRED") }, full).resolve("x") }
+    }
+
+    @Test
+    fun `a refused video whose NewPipe lookup lost the network is offline, not unplayable`() = runTest {
+        val full = Full { throw IOException("failed", UnknownHostException("www.youtube.com")) }
+        val error = assertFailsWith<IOException> { QuickFirstResolver({ throw InnertubeRefused("unavailable", "UNPLAYABLE") }, full).resolve("x") }
+        assertTrue(error.cause is UnknownHostException)
+    }
+
+    @Test
+    fun `a refused video NewPipe can play still plays`() = runTest {
+        val full = Full { resolved("newpipe") }
+        assertEquals("newpipe", QuickFirstResolver({ throw InnertubeRefused("unavailable", "UNPLAYABLE") }, full).resolve("x").via)
+    }
+
+    @Test
     fun `without a network NewPipe is not asked as well`() = runTest {
         val full = Full { resolved("newpipe") }
         assertFailsWith<IOException> { QuickFirstResolver({ throw IOException("failed", UnknownHostException("youtubei.googleapis.com")) }, full).resolve("x") }

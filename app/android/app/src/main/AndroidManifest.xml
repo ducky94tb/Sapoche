@@ -88,6 +88,14 @@
             android:theme="@style/TvPlayerTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true" />
+        <!-- YouTube's embedded player, for a video the TV's player gets no streams for; started by that player only -->
+        <activity
+            android:name=".tv.TvEmbedActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/TvPlayerTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true" />
         <service
             android:name=".PlaybackService"
             android:exported="true"
