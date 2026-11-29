@@ -1,0 +1,3 @@
+On the TV
+- Subscriptions starts with a row of your channels; a red dot marks those with videos you haven't seen. Choose one to open its page.
+- Videos YouTube won't hand to the app, such as videos made for kids, now play in YouTube's own player inside Sapoche instead of showing "can't be played". YouTube may show ads in that player.

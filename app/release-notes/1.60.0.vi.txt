@@ -1,0 +1,3 @@
+Trên TV
+- Mục Đăng ký có thêm hàng các kênh bạn đăng ký ở trên cùng; chấm đỏ đánh dấu kênh có video bạn chưa xem. Chọn một kênh để mở trang của kênh đó.
+- Các video YouTube không cho app lấy, như video dành cho trẻ em, nay phát bằng trình phát của chính YouTube ngay trong Sapoche thay vì báo "không phát được". YouTube có thể chèn quảng cáo trong trình phát đó.
