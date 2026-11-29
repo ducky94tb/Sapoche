@@ -38,7 +38,11 @@ data class TvShelf(
 /** The message YouTube shows instead of rows when nobody is signed in. */
 data class TvNudge(val title: String, val text: String)
 
-data class TvPage(val shelves: List<TvShelf>, val nudge: TvNudge? = null)
+/**
+ * A browse page: its rows, and on Subscriptions the [channels] the person subscribes to (cards of [TvKind.CHANNEL] whose id
+ * is [TvParser.SUBSCRIBED_CHANNEL] and the tab's params: [TvClient.channel] finds the channel's own id from it).
+ */
+data class TvPage(val shelves: List<TvShelf>, val nudge: TvNudge? = null, val channels: List<TvCard> = emptyList())
 
 /** A playlist's page: its [title], its videos, and [more], the token for the next ones (asked through browse). */
 data class TvPlaylist(val id: String, val title: String, val cards: List<TvCard>, val more: String?)

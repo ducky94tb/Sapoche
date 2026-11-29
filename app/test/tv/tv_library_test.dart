@@ -145,6 +145,45 @@ void main() {
   });
 
   testWidgets(
+    'Subscriptions puts the subscribed channels in a row above the feed, and OK opens one',
+    (tester) async {
+      final tv = signedIn()
+        ..subscriptionsValue = TvPage(
+          shelves: [
+            TvShelf(title: 'Today', cards: [card('s1')]),
+          ],
+          channels: [
+            TvCard(kind: TvKind.channel, id: 'subscribed:p1', title: 'Nastya', badges: ['NEW_CONTENT']),
+            TvCard(kind: TvKind.channel, id: 'subscribed:p2', title: 'Lofi Girl'),
+          ],
+        );
+      await open(tester, tv);
+      await goTo(tester, S.tvSubscriptions);
+      expect(find.text(S.tvSubscribedChannels), findsOneWidget);
+      expect(find.text('Nastya'), findsOneWidget);
+      // Only the channel with videos not seen yet has the dot
+      expect(find.byKey(const ValueKey('tv-new-videos')), findsOneWidget);
+      expect(focusedCardId(), 'subscribed:p1');
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(focusedCardId(), 'subscribed:p2');
+      await press(tester, LogicalKeyboardKey.select);
+      expect(tv.calls, contains('channel subscribed:p2'));
+      await back(tester);
+      // Down from the channels is the feed
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(focusedCardId(), 's1');
+    },
+  );
+
+  testWidgets('Subscriptions without channels starts on the feed', (tester) async {
+    final tv = signedIn()..subscriptionsValue = pageOf('Today', [card('s1')]);
+    await open(tester, tv);
+    await goTo(tester, S.tvSubscriptions);
+    expect(find.text(S.tvSubscribedChannels), findsNothing);
+    expect(focusedCardId(), 's1');
+  });
+
+  testWidgets(
     'Library shows History, Watch later, Liked and Playlists rows',
     (tester) async {
       final tv = signedIn()

@@ -154,6 +154,9 @@ class _Picture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (card.kind == TvKind.channel) {
+      return _Avatar(card: card, focused: focused);
+    }
     final scheme = Theme.of(context).colorScheme;
     final url = card.thumbUrl;
     final resume = card.resumePercent;
@@ -222,6 +225,91 @@ class _Picture extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A channel's picture: its round avatar in the middle of the card's 16:9 place, ringed when focused, with a dot when
+/// it has videos the person has not seen yet (YouTube's NEW_CONTENT, on Subscriptions).
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.card, required this.focused});
+
+  /// YouTube's mark of a subscribed channel with videos not seen yet.
+  static const newVideos = 'NEW_CONTENT';
+
+  final TvCard card;
+  final bool focused;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final url = card.thumbUrl;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    const size = TvCardView.width * 9 / 16;
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Center(
+        child: SizedBox.square(
+          dimension: size,
+          child: Stack(
+            children: [
+              // Filled, so that the circle and its ring show whether or not the picture came
+              Positioned.fill(
+                child: AnimatedContainer(
+                  duration: Motion.of(context, 120),
+                  clipBehavior: Clip.antiAlias,
+                  foregroundDecoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: focused ? scheme.primary : Colors.transparent,
+                      width: 3,
+                    ),
+                  ),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scheme.surfaceContainerHighest,
+                  ),
+                  child: url == null || url.isEmpty
+                      ? Center(
+                          child: Icon(
+                            Icons.person_rounded,
+                            size: size / 2,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        )
+                      : Image(
+                          image: ResizeImage.resizeIfNeeded(
+                            (size * dpr).round(),
+                            null,
+                            CachedCover(url),
+                          ),
+                          width: size,
+                          height: size,
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                        ),
+                ),
+              ),
+              if (card.badges.contains(newVideos))
+                Positioned(
+                  right: size * 0.08,
+                  bottom: size * 0.08,
+                  child: Container(
+                    key: const ValueKey('tv-new-videos'),
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE53935),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: scheme.surface, width: 3),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

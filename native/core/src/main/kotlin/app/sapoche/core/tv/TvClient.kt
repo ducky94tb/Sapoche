@@ -63,7 +63,20 @@ class TvClient(
     suspend fun more(token: String, endpoint: TvEndpoint): List<TvShelf> =
         TvParser.more(ask(endpoint.path) { put("continuation", token) }!!).from(endpoint)
 
+    /**
+     * A channel's page. A subscribed channel of Subscriptions ([TvParser.SUBSCRIBED_CHANNEL]) is known there by its tab
+     * alone: its feed is asked first, for the channel's own id. A feed that names no channel fails as a page that would not load.
+     */
     suspend fun channel(id: String): TvChannel {
+        if (id.startsWith(TvParser.SUBSCRIBED_CHANNEL)) {
+            val params = id.removePrefix(TvParser.SUBSCRIBED_CHANNEL)
+            val feed = ask(TvEndpoint.BROWSE.path, accountOnly = true) {
+                put("browseId", "FEsubscriptions")
+                put("params", params)
+            } ?: throw IOException("Signed out: a subscribed channel cannot be found")
+            val channelId = TvParser.feedChannelId(feed) ?: throw IOException("The feed of a subscribed channel names no channel")
+            return channel(channelId)
+        }
         val channel = TvParser.channel(id, ask(TvEndpoint.BROWSE.path) { put("browseId", id) }!!)
         return channel.copy(shelves = channel.shelves.from(TvEndpoint.BROWSE))
     }

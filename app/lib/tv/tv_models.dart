@@ -118,15 +118,25 @@ class TvNudge {
   factory TvNudge.fromMap(Map<Object?, Object?> m) => TvNudge(title: _text(m['title']) ?? '', text: _text(m['text']) ?? '');
 }
 
+/// A browse page: its rows, and on Subscriptions the [channels] the person subscribes to, in YouTube's order (those
+/// with videos not seen yet first). A channel's id there stands for its tab; the channel page finds the real one.
 class TvPage {
   final List<TvShelf> shelves;
   final TvNudge? nudge;
+  final List<TvCard> channels;
 
-  const TvPage({required this.shelves, this.nudge});
+  const TvPage({required this.shelves, this.nudge, this.channels = const []});
 
   factory TvPage.fromMap(Map<Object?, Object?> m) {
     final nudge = _map(m['nudge']);
-    return TvPage(shelves: TvShelf.listFrom(m['shelves']), nudge: nudge == null ? null : TvNudge.fromMap(nudge));
+    return TvPage(
+      shelves: TvShelf.listFrom(m['shelves']),
+      nudge: nudge == null ? null : TvNudge.fromMap(nudge),
+      channels: [
+        for (final c in _list(m['channels']))
+          if (_map(c) case final map?) ?TvCard.tryFromMap(map),
+      ],
+    );
   }
 }
 

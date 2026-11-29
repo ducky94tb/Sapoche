@@ -70,6 +70,46 @@ class TvClientTest {
         assertEquals("bYxIv2ArzHY", watch.videoId)
     }
 
+    /** Answers each question with the next of [answers], and keeps every body asked. */
+    private class Script(private vararg val answers: String) : InnertubeTransport {
+        val bodies = ArrayList<JsonObject>()
+        override suspend fun post(endpoint: String, headers: Map<String, String>, body: String): String {
+            bodies += Json.parseToJsonElement(body).jsonObject
+            return answers[bodies.size - 1]
+        }
+    }
+
+    private class Signed : TvSession {
+        override suspend fun accessToken() = "token"
+        override suspend fun refreshed() = null
+        override fun signedOut() = Unit
+    }
+
+    private val feedOfOneChannel = """{"contents": {"tileRenderer": {"contentType": "TILE_CONTENT_TYPE_VIDEO", "contentId": "v1",
+        "metadata": {"tileMetadataRenderer": {"title": {"simpleText": "t"}}},
+        "onLongPressCommand": {"showMenuCommand": {"menu": {"menuRenderer": {"items": [{"menuNavigationItemRenderer":
+          {"navigationEndpoint": {"browseEndpoint": {"browseId": "UCiC2wfbkgr8DU5uOQFz9OrQ"}}}}]}}}}}}}"""
+
+    @Test
+    fun `a subscribed channel is opened by its id, found in its subscription feed`() = runBlocking {
+        val script = Script(feedOfOneChannel, fixture("channel"))
+        val channel = TvClient(transport = script, session = Signed()).channel(TvParser.SUBSCRIBED_CHANNEL + "PARAMS")
+        assertEquals("FEsubscriptions", script.bodies[0].str("browseId"))
+        assertEquals("PARAMS", script.bodies[0].str("params"))
+        assertEquals("UCiC2wfbkgr8DU5uOQFz9OrQ", script.bodies[1].str("browseId"))
+        assertEquals("UCiC2wfbkgr8DU5uOQFz9OrQ", channel.id)
+        assertTrue(channel.title.isNotEmpty())
+    }
+
+    @Test
+    fun `a subscribed channel whose feed names no channel cannot be opened`() {
+        runBlocking {
+            val script = Script("""{"contents": {}}""")
+            assertFailsWith<IOException> { TvClient(transport = script, session = Signed()).channel(TvParser.SUBSCRIBED_CHANNEL + "PARAMS") }
+            assertEquals(1, script.bodies.size)
+        }
+    }
+
     @Test
     fun `more sends the continuation token to the endpoint it came from`() {
         runBlocking {

@@ -39,6 +39,7 @@ object TvJson {
     fun page(page: TvPage): Map<String, Any?> = mapOf(
         "shelves" to shelves(page.shelves),
         "nudge" to page.nudge?.let(::nudge),
+        "channels" to page.channels.map(::card),
     )
 
     fun channel(channel: TvChannel): Map<String, Any?> = mapOf(

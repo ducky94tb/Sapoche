@@ -18,7 +18,47 @@ object TvParser {
             val title = it.at("title").text() ?: return@let null
             TvNudge(title, it.at("subtitle").text().orEmpty())
         }
-        return TvPage(pageShelves(root), nudge)
+        return TvPage(pageShelves(root), nudge, subscribedChannels(root))
+    }
+
+    /** Prefix of the id of a subscribed channel's card; the rest is the params of its tab on Subscriptions. */
+    const val SUBSCRIBED_CHANNEL = "subscribed:"
+
+    /** Badge of a subscribed channel with videos not seen yet. */
+    const val NEW_VIDEOS = "NEW_CONTENT"
+
+    /**
+     * The channels of Subscriptions' side tabs, in YouTube's order: a tab with a picture that browses FEsubscriptions with
+     * params (the feed of that one channel). "All" and labels that cannot be chosen have no picture.
+     */
+    private fun subscribedChannels(root: JsonElement): List<TvCard> =
+        root.findAll("tvSecondaryNavSectionRenderer").flatMap { it.at("tabs").elements() }.mapNotNull { item ->
+            val tab = item.at("tabRenderer")
+            val endpoint = tab.at("endpoint", "browseEndpoint")
+            if (endpoint.at("browseId").string() != "FEsubscriptions") return@mapNotNull null
+            val params = endpoint.at("params").string()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            val thumb = tab.at("thumbnail", "thumbnails").largest() ?: return@mapNotNull null
+            val title = tab.at("title").let { it.string() ?: it.text() } ?: return@mapNotNull null
+            TvCard(
+                kind = TvKind.CHANNEL,
+                id = SUBSCRIBED_CHANNEL + params,
+                title = title,
+                thumbUrl = thumb,
+                badges = listOfNotNull(NEW_VIDEOS.takeIf { tab.at("presentationStyle", "style").string() == NEW_VIDEOS }),
+            )
+        }
+
+    /**
+     * The id of the channel a subscribed channel's feed is of: the channel most of its videos name, from the video's own
+     * line or its "Go to channel" menu entry. Null when no video names one (a channel with nothing recent).
+     */
+    fun feedChannelId(root: JsonElement): String? {
+        val named = root.findAll("tileRenderer").flatMap { tile ->
+            val menu = tile.at("onLongPressCommand", "showMenuCommand", "menu", "menuRenderer", "items").elements()
+                .mapNotNull { it.at("menuNavigationItemRenderer", "navigationEndpoint", "browseEndpoint", "browseId").string() }
+            (listOfNotNull(card(JsonObject(mapOf("tileRenderer" to tile)))?.channelId) + menu).filter { it.startsWith("UC") }.distinct()
+        }
+        return named.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
     }
 
     /** A playlist's page (PL..., WL, LL): the list's title and its videos, from a `playlistVideoListRenderer`. */
@@ -231,9 +271,10 @@ object TvParser {
         )
     }
 
-    /** The widest picture of a list of `{url, width}`. */
+    /** The widest picture of a list of `{url, width}`; an address without its scheme (`//yt3...`, avatars) gets https. */
     private fun JsonElement?.largest(): String? =
         elements().maxByOrNull { (it.at("width") as? JsonPrimitive)?.intOrNull ?: 0 }.at("url").string()
+            ?.let { if (it.startsWith("//")) "https:$it" else it }
 
     /** A text that is `simpleText` or a list of `runs`, joined. */
     private fun JsonElement?.text(): String? =

@@ -56,6 +56,20 @@ void main() {
     expect(from(null).moreFrom, TvEndpoint.browse);
   });
 
+  test('a page carries its subscribed channels, none when it has no such list', () {
+    final page = TvPage.fromMap({
+      'shelves': [],
+      'channels': [
+        {'kind': 'CHANNEL', 'id': 'subscribed:p1', 'title': 'Nastya', 'thumbUrl': 'https://x/a.jpg', 'badges': ['NEW_CONTENT']},
+        {'kind': 'NOPE', 'id': 'x', 'title': 'dropped'},
+      ],
+    });
+    expect(page.channels.single.id, 'subscribed:p1');
+    expect(page.channels.single.kind, TvKind.channel);
+    expect(page.channels.single.badges, ['NEW_CONTENT']);
+    expect(TvPage.fromMap({'shelves': []}).channels, isEmpty);
+  });
+
   test('a page without nudge has null nudge', () {
     final page = TvPage.fromMap({
       'shelves': [

@@ -2143,6 +2143,7 @@ abstract final class S {
   static String get tvHome => _t('Home', 'Trang chủ');
   static String get tvSearch => _t('Search', 'Tìm kiếm');
   static String get tvSubscriptions => _t('Subscriptions', 'Đăng ký');
+  static String get tvSubscribedChannels => _t('Your channels', 'Kênh đã đăng ký');
   static String get tvLibrary => _t('Library', 'Thư viện');
   static String get tvWatchLater => _t('Watch later', 'Xem sau');
   static String get tvLiked => _t('Liked videos', 'Video đã thích');

@@ -76,11 +76,17 @@ class TvAccountSection extends StatelessWidget {
   );
 }
 
-/// Subscriptions: the feed of the channels the person follows, as YouTube lays it out in rows. An empty feed may be a
-/// sign-out found on the way (YouTube refused the refresh): then it is null, so Sign in shows at once.
+/// Subscriptions: a row of the channels the person follows (OK opens one's page), above the feed of their videos as
+/// YouTube lays it out in rows. An empty feed may be a sign-out found on the way (YouTube refused the refresh): then it
+/// is null, so Sign in shows at once.
 Future<List<TvShelf>?> loadSubscriptions(TvBackend tv) async {
   if (!(await tv.account()).signedIn) return null;
-  final shelves = (await tv.subscriptions()).shelves;
+  final page = await tv.subscriptions();
+  final shelves = [
+    if (page.channels.isNotEmpty)
+      TvShelf(title: S.tvSubscribedChannels, cards: page.channels),
+    ...page.shelves,
+  ];
   if (!tvHasCards(shelves) && !(await tv.account()).signedIn) return null;
   return shelves;
 }

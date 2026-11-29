@@ -41,6 +41,49 @@ class TvParserSignedInTest {
     }
 
     @Test
+    fun `subscriptions lists the subscribed channels of its side tabs, those with new videos marked`() {
+        val channels = page("subscriptions").channels
+        // 100 tabs: All, a label that cannot be chosen, and 98 channels
+        assertEquals(98, channels.size)
+        assertTrue(channels.all { it.kind == TvKind.CHANNEL && it.id.startsWith(TvParser.SUBSCRIBED_CHANNEL) })
+        val first = channels[0]
+        assertEquals("Text 4", first.title)
+        assertEquals(TvParser.SUBSCRIBED_CHANNEL + "opaque-7", first.id)
+        assertEquals("https://example.invalid/14", first.thumbUrl)
+        assertEquals(listOf(TvParser.NEW_VIDEOS), first.badges)
+        assertEquals("Text 72", channels[1].title)
+        assertEquals(emptyList(), channels[1].badges)
+        assertEquals(66, channels.count { TvParser.NEW_VIDEOS in it.badges })
+        // The feed's rows are what they were
+        assertTrue(page("subscriptions").shelves.isNotEmpty())
+    }
+
+    @Test
+    fun `a picture address without its scheme is given https`() {
+        val text = checkNotNull(javaClass.getResource("/tv/signed_in/subscriptions.json")).readText()
+            .replace("\"https://example.invalid/14\"", "\"//example.invalid/14\"")
+        assertEquals("https://example.invalid/14", TvParser.page(kotlinx.serialization.json.Json.parseToJsonElement(text)).channels[0].thumbUrl)
+    }
+
+    @Test
+    fun `only subscriptions has channels`() {
+        for (name in listOf("home", "history", "library", "liked", "watch_later")) assertEquals(emptyList(), page(name).channels, name)
+    }
+
+    @Test
+    fun `a subscribed channel's feed tells the channel's id, the one most of its videos are of`() {
+        fun tile(channel: String) = """{"tileRenderer": {"contentType": "TILE_CONTENT_TYPE_VIDEO", "contentId": "v$channel",
+            "metadata": {"tileMetadataRenderer": {"title": {"simpleText": "t"}}},
+            "onLongPressCommand": {"showMenuCommand": {"menu": {"menuRenderer": {"items": [
+              {"menuNavigationItemRenderer": {"navigationEndpoint": {"browseEndpoint": {"browseId": "$channel"}}}},
+              {"menuNavigationItemRenderer": {"navigationEndpoint": {"browseEndpoint": {"browseId": "FEhistory"}}}}]}}}}}}"""
+        val feed = """{"contents": {"sectionListRenderer": {"contents": [{"shelfRenderer": {"content": {"horizontalListRenderer":
+            {"items": [${tile("UCaaaaaaaaaaaaaaaaaaaaaa")}, ${tile("UCbbbbbbbbbbbbbbbbbbbbbb")}, ${tile("UCaaaaaaaaaaaaaaaaaaaaaa")}]}}}}]}}}"""
+        assertEquals("UCaaaaaaaaaaaaaaaaaaaaaa", TvParser.feedChannelId(kotlinx.serialization.json.Json.parseToJsonElement(feed)))
+        assertNull(TvParser.feedChannelId(kotlinx.serialization.json.Json.parseToJsonElement("""{"contents": {}}""")))
+    }
+
+    @Test
     fun `history gives one row of its videos`() {
         assertWellFormed("history")
         val p = page("history")
