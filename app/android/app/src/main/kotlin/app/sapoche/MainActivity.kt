@@ -65,6 +65,11 @@ class MainActivity : FlutterActivity() {
         super.onConfigurationChanged(newConfig)
     }
 
+    override fun onStart() {
+        super.onStart()
+        tubeBridge?.onStart()
+    }
+
     override fun onResume() {
         super.onResume()
         EventLog.k("app", "on the screen")
@@ -74,8 +79,6 @@ class MainActivity : FlutterActivity() {
     override fun onPause() {
         // In the small window over other apps the picture is still seen
         if (!isInPictureInPictureMode) bridge?.setVisible(false)
-        // A YouTube video does not go on unseen
-        tubeBridge?.onPause()
         EventLog.k("app", "left the screen")
         EventLog.flush()
         super.onPause()
@@ -84,17 +87,21 @@ class MainActivity : FlutterActivity() {
     override fun onStop() {
         // The small window was closed, or the app left while in it
         bridge?.setVisible(false)
+        // A YouTube video does not go on unseen
+        tubeBridge?.onStop()
         super.onStop()
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         bridge?.onUserLeaveHint()
+        tubeBridge?.onUserLeaveHint()
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         bridge?.onPictureInPictureChanged(isInPictureInPictureMode)
+        tubeBridge?.onPictureInPictureChanged()
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {

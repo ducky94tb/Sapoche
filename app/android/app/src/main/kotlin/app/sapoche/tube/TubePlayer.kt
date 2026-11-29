@@ -102,6 +102,12 @@ class TubePlayer(
         player?.pause()
     }
 
+    /** Pause or play, as the small window's button asks. */
+    fun toggle() {
+        val p = player ?: return
+        if (p.playWhenReady && p.playbackState != Player.STATE_ENDED) pause() else play()
+    }
+
     fun seekTo(ms: Long) {
         val p = player ?: return
         val duration = p.duration

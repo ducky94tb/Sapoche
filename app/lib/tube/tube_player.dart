@@ -21,6 +21,7 @@ class TubeState {
     this.height = 0,
     this.error,
     this.embed = false,
+    this.pip = false,
   });
 
   final String? videoId;
@@ -45,6 +46,9 @@ class TubeState {
   /// YouTube gives the app no streams for it: YouTube's embedded player is to play it.
   final bool embed;
 
+  /// The app is in the small window over other apps: only the picture shows.
+  final bool pip;
+
   double get aspectRatio => width > 0 && height > 0 ? width / height : 16 / 9;
 
   factory TubeState.fromMap(Map<Object?, Object?> m) {
@@ -62,6 +66,7 @@ class TubeState {
       height: n(m['height']),
       error: m['error'] as String?,
       embed: m['embed'] == true,
+      pip: m['pip'] == true,
     );
   }
 }
@@ -320,6 +325,7 @@ class TubeController extends ChangeNotifier {
     height: _state.height,
     error: _state.error,
     embed: _state.embed,
+    pip: _state.pip,
   );
 
   void expand() => _setExpanded(true);

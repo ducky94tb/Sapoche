@@ -29,10 +29,22 @@ class TubeBridge(
 
     private var sink: EventChannel.EventSink? = null
     private var last: Map<String, Any?> = emptyMap()
-    private val player = TubePlayer(activity) { state ->
+    private val player: TubePlayer = TubePlayer(activity) { state ->
         follow(state)
+        pip.offer(
+            video = state["videoId"] != null && state["error"] == null && state["embed"] != true,
+            playing = state["playing"] == true,
+            width = state["width"] as? Int ?: 0,
+            height = state["height"] as? Int ?: 0,
+        )
+        send(state)
+    }
+    private val pip = TubePip(activity) { player.toggle() }
+
+    /** Sends [state] to the screens with whether the app is in the small window, which they show only the picture in. */
+    private fun send(state: Map<String, Any?>) {
         last = state
-        sink?.success(state)
+        sink?.success(state + ("pip" to pip.active))
     }
     private var picture: TextureRegistry.SurfaceProducer? = null
 
@@ -157,17 +169,42 @@ class TubeBridge(
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
         sink = events
-        if (last.isNotEmpty()) events.success(last)
+        if (last.isNotEmpty()) events.success(last + ("pip" to pip.active))
     }
 
     override fun onCancel(arguments: Any?) {
         sink = null
     }
 
-    /** The app left the screen: a video does not go on unseen. */
-    fun onPause() = player.pause()
+    /**
+     * The app is no longer seen (the screen went off, the small window was closed, another app on top of the window): a
+     * video does not go on unseen. In the small window the app is paused but still seen, and the video plays on.
+     */
+    fun onStop() {
+        stopped = true
+        if (!pip.active) player.pause()
+    }
+
+    fun onStart() {
+        stopped = false
+    }
+
+    /** The app is not on the screen (stopped), the small window aside. */
+    private var stopped = false
+
+    fun onUserLeaveHint() = pip.onUserLeaveHint()
+
+    /**
+     * The app went into the small window or came back: the screens show only the picture there. Closing the window stops
+     * the app first and tells it it left the window after: the video is paused then, as it is no longer seen.
+     */
+    fun onPictureInPictureChanged() {
+        if (!pip.active && stopped) player.pause()
+        send(last)
+    }
 
     fun dispose() {
+        pip.dispose()
         player.dispose()
         picture?.release()
         picture = null

@@ -160,6 +160,43 @@ void main() {
   });
 
   testWidgets(
+    'in the small window only the picture shows, and the pages come back after',
+    (tester) async {
+      final rig = await open(tester);
+      await playV1(tester, rig);
+      await back(tester);
+      // A page open in the tab is still there when the app comes back
+      await tester.tap(find.byKey(const ValueKey('tube-search-home')));
+      await tester.pumpAndSettle();
+      rig.port.emit(
+        const TubeState(
+          videoId: 'v1',
+          playing: true,
+          width: 1920,
+          height: 1080,
+          pip: true,
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byKey(const ValueKey('tube-pip')), findsOneWidget);
+      expect(find.byType(Texture), findsOneWidget);
+      rig.port.emit(
+        const TubeState(
+          videoId: 'v1',
+          playing: true,
+          width: 1920,
+          height: 1080,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byKey(const ValueKey('tube-mini')), findsOneWidget);
+      expect(find.byKey(const ValueKey('tube-search-field')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'Back shrinks the watch page to the mini player, and a tap on it opens it again',
     (tester) async {
       final rig = await open(tester);

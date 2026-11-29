@@ -210,62 +210,100 @@ class _TubeShellState extends State<TubeShell> {
     const barHeight = 72.0;
     return ListenableBuilder(
       listenable: player,
-      builder: (context, _) => PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _back();
-        },
-        child: Stack(
-          children: [
-            Scaffold(
-              body: IndexedStack(
-                index: _tab.index,
+      // In the small window the pages stay, unseen, so that each tab is where it was when the app comes back
+      builder: (context, _) => Stack(
+        children: [
+          Offstage(
+            offstage: player.state.pip,
+            child: PopScope(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) _back();
+              },
+              child: Stack(
                 children: [
-                  for (final tab in TubeTab.values)
-                    HeroControllerScope.none(
-                      child: Navigator(
-                        key: _navigators[tab],
-                        onGenerateRoute: (route) => _route(tab, route),
-                      ),
-                    ),
-                ],
-              ),
-              bottomNavigationBar: player.fullScreen
-                  ? null
-                  : NavigationBar(
-                      height: barHeight,
-                      selectedIndex: _tab.index,
-                      onDestinationSelected: (i) => _select(TubeTab.values[i]),
-                      destinations: [
-                        NavigationDestination(
-                          key: const ValueKey('tube-tab-home'),
-                          icon: const Icon(Icons.home_outlined),
-                          selectedIcon: const Icon(Icons.home_rounded),
-                          label: S.tvHome,
-                        ),
-                        NavigationDestination(
-                          key: const ValueKey('tube-tab-subscriptions'),
-                          icon: const Icon(Icons.subscriptions_outlined),
-                          selectedIcon: const Icon(Icons.subscriptions_rounded),
-                          label: S.tvSubscriptions,
-                        ),
-                        NavigationDestination(
-                          key: const ValueKey('tube-tab-you'),
-                          icon: const Icon(Icons.account_circle_outlined),
-                          selectedIcon: const Icon(
-                            Icons.account_circle_rounded,
+                  Scaffold(
+                    body: IndexedStack(
+                      index: _tab.index,
+                      children: [
+                        for (final tab in TubeTab.values)
+                          HeroControllerScope.none(
+                            child: Navigator(
+                              key: _navigators[tab],
+                              onGenerateRoute: (route) => _route(tab, route),
+                            ),
                           ),
-                          label: S.tubeYou,
-                        ),
                       ],
                     ),
+                    bottomNavigationBar: player.fullScreen
+                        ? null
+                        : NavigationBar(
+                            height: barHeight,
+                            selectedIndex: _tab.index,
+                            onDestinationSelected: (i) =>
+                                _select(TubeTab.values[i]),
+                            destinations: [
+                              NavigationDestination(
+                                key: const ValueKey('tube-tab-home'),
+                                icon: const Icon(Icons.home_outlined),
+                                selectedIcon: const Icon(Icons.home_rounded),
+                                label: S.tvHome,
+                              ),
+                              NavigationDestination(
+                                key: const ValueKey('tube-tab-subscriptions'),
+                                icon: const Icon(Icons.subscriptions_outlined),
+                                selectedIcon: const Icon(
+                                  Icons.subscriptions_rounded,
+                                ),
+                                label: S.tvSubscriptions,
+                              ),
+                              NavigationDestination(
+                                key: const ValueKey('tube-tab-you'),
+                                icon: const Icon(Icons.account_circle_outlined),
+                                selectedIcon: const Icon(
+                                  Icons.account_circle_rounded,
+                                ),
+                                label: S.tubeYou,
+                              ),
+                            ],
+                          ),
+                  ),
+                  TubeWatchSheet(
+                    bottomBar: barHeight + bottomInset,
+                    openInTab: _openInTab,
+                  ),
+                ],
+              ),
             ),
-            TubeWatchSheet(
-              bottomBar: barHeight + bottomInset,
-              openInTab: _openInTab,
-            ),
-          ],
-        ),
+          ),
+          if (player.state.pip)
+            Positioned.fill(child: _PipPicture(player: player)),
+        ],
+      ),
+    );
+  }
+}
+
+/// The app in the small window over other apps: the picture alone, on black.
+class _PipPicture extends StatelessWidget {
+  const _PipPicture({required this.player});
+
+  final TubeController player;
+
+  @override
+  Widget build(BuildContext context) {
+    final texture = player.texture;
+    final state = player.state;
+    return ColoredBox(
+      key: const ValueKey('tube-pip'),
+      color: Colors.black,
+      child: Center(
+        child: texture == null
+            ? null
+            : AspectRatio(
+                aspectRatio: state.aspectRatio,
+                child: Texture(textureId: texture),
+              ),
       ),
     );
   }
