@@ -33,5 +33,5 @@ Runner/GeneratedPluginRegistrant.*
 !default.pbxuser
 !default.perspectivev3
 
-# Your own Apple Developer team and bundle ids
+# Your own Apple Developer team and bundle ids (see Flutter/Sapoche.xcconfig)
 Flutter/Signing.local.xcconfig
