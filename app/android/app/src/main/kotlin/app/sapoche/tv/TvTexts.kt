@@ -13,6 +13,11 @@ object TvTexts {
         TvRefusal.NO_NETWORK -> t("No connection. Check the network and try again.", "Không có kết nối. Hãy kiểm tra mạng rồi thử lại.")
     }
 
+    val paused get() = t("Paused", "Đang tạm dừng")
+
+    /** Under the time of a video played in YouTube's embedded player: why it looks, and may have ads, like YouTube. */
+    val embedded get() = t("In YouTube's player", "Phát bằng trình phát của YouTube")
+
     val play get() = t("Play", "Phát")
     val pause get() = t("Pause", "Tạm dừng")
     val captions get() = t("Captions", "Phụ đề")

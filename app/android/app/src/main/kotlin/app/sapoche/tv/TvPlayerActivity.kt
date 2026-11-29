@@ -311,6 +311,7 @@ class TvPlayerActivity : Activity() {
                 throw e
             } catch (e: Exception) {
                 EventLog.w("tv", "$videoId cannot be played: ${e.javaClass.simpleName}: ${e.message}")
+                if (TvPlayback.embeds(kind, e)) return@launch handToEmbed(startMs, "${e.javaClass.simpleName}: ${e.message}")
                 refuse(TvPlayback.refusal(kind, e) ?: TvRefusal.CANNOT_PLAY_HERE, technical("${e.javaClass.simpleName}: ${e.message}", null))
                 return@launch
             }
@@ -439,6 +440,8 @@ class TvPlayerActivity : Activity() {
                 EventLog.d("tv", "$videoId trying again with fresh addresses ($retries of $MAX_RETRIES)")
                 SapocheApp.streams.invalidate(videoId)
                 load(position)
+            } else if (TvPlayback.embeds(kind, error)) {
+                handToEmbed(position, "${error.errorCodeName}: ${error.cause?.message}")
             } else {
                 val cause = error.cause
                 refuse(
@@ -480,6 +483,20 @@ class TvPlayerActivity : Activity() {
                 main.post { dropCaptions("they could not be loaded") }
             }
         }
+    }
+
+    /**
+     * The video goes on in YouTube's embedded player ([TvEmbedActivity]), which hands its result to whoever opened this
+     * player; this one ends. For a video whose streams YouTube would not give (made for kids), or that failed otherwise.
+     */
+    private fun handToEmbed(startMs: Long, why: String) {
+        if (isFinishing) return
+        EventLog.d("tv", "${card.videoId} handed to the embedded player from ${startMs / 1000}s ($why)")
+        loadJob?.cancel()
+        next?.cancel()
+        player?.stop()
+        startActivity(TvEmbedActivity.intent(this, card, startMs).addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT))
+        finish()
     }
 
     // ---- What is on screen
@@ -1100,7 +1117,8 @@ class TvPlayerActivity : Activity() {
 
         private fun kindOf(name: String): TvKind = runCatching { TvKind.valueOf(name.uppercase()) }.getOrDefault(TvKind.VIDEO)
 
-        private fun keyOf(keyCode: Int): TvKey? = when (keyCode) {
+        /** The remote's key for [keyCode]; null for any other key. */
+        internal fun keyOf(keyCode: Int): TvKey? = when (keyCode) {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> TvKey.OK
             KeyEvent.KEYCODE_DPAD_LEFT -> TvKey.LEFT
             KeyEvent.KEYCODE_DPAD_RIGHT -> TvKey.RIGHT

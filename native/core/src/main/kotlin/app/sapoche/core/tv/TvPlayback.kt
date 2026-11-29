@@ -36,6 +36,15 @@ object TvPlayback {
     }
 
     /**
+     * Whether a video of [kind] that could not be played here because of [error] is handed to YouTube's embedded player
+     * ([TvEmbed]) instead of a message: a video or a short whose streams YouTube would not give (made for kids) or that
+     * failed otherwise, but not without a network, where the embedded player fails too. A live stream, a playlist or a
+     * channel is not a video to play.
+     */
+    fun embeds(kind: TvKind, error: Throwable?): Boolean =
+        (kind == TvKind.VIDEO || kind == TvKind.SHORT) && (error == null || causes(error).none(::isOffline))
+
+    /**
      * Whether [error] may pass with fresh stream addresses (one expired, or was turned away): not when YouTube or
      * NewPipeExtractor refused the video, nor without a network, where another try ends the same way.
      */
