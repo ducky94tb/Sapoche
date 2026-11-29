@@ -1,0 +1,5 @@
+YouTube trên điện thoại
+- Giao diện mới: Cài đặt > Nâng cao > Giao diện > YouTube. App sẽ mở lên là Trang chủ, Đăng ký và Bạn của YouTube, không quảng cáo.
+- Vuốt video xuống để vừa xem trong cửa sổ nhỏ vừa lướt tiếp; vuốt cửa sổ nhỏ sang ngang để tắt.
+- Vuốt lên để xem toàn màn hình. Khi đó vuốt lên/xuống bên trái để chỉnh độ sáng, bên phải để chỉnh âm lượng, vuốt ngang để tua, vuốt xuống ở giữa để thoát.
+- Chạm hai lần vào một bên để tua 10 giây; chạm tiếp để tua thêm.

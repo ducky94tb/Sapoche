@@ -1,0 +1,5 @@
+YouTube on your phone
+- A new interface: Settings > Advanced > Interface > YouTube. The app then opens on YouTube's Home, Subscriptions and You, without ads.
+- Swipe the video down to keep it playing in a small player while you browse; swipe that player sideways to close it.
+- Swipe up for full screen. There, swipe up or down on the left for brightness, on the right for volume, sideways to move in the video, and down in the middle to leave.
+- Double-tap a side to skip 10 seconds; keep tapping to skip more.
